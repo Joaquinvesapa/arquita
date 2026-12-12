@@ -2,7 +2,10 @@
 // Keep free of @gestion-arca/arca imports so client components can import it safely.
 import type { Kind } from "./gestion-form.ts";
 import {
+  ccmaOutputsLabel,
+  ccmaPeriodText,
   isoToDisplay,
+  type CcmaOutputChoice,
   isRegistralOperation,
   kindsLabel,
   operationTitle,
@@ -22,6 +25,21 @@ export interface HistoryItemInput {
   state: OverallState;
   queued: boolean;
   searchText: string;
+  /** CCMA runs only: their period (YYYY-MM) and outputs. */
+  ccma?: { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null;
+}
+
+/** The history row's second line: what the run gets and its clients. */
+export function historyDetail(
+  item: Pick<HistoryItemInput, "operationId" | "kinds" | "ccma">,
+  clientsCount: number,
+): string {
+  const clients = `${clientsCount} ${clientsCount === 1 ? "cliente" : "clientes"}`;
+  if (item.ccma) {
+    return `${ccmaOutputsLabel(item.ccma.outputs)} · ${clients}`;
+  }
+  if (isRegistralOperation(item.operationId)) return `PDF oficial · ${clients}`;
+  return `${kindsLabel(item.kinds)} · ${clients}`;
 }
 
 /** Maps a run's overall state + queued flag into the history filter buckets. */
@@ -83,7 +101,11 @@ export function filterGestionesHistory<T extends HistoryItemInput>({
     const period = item.dateFrom
       ? `${isoToDisplay(item.dateFrom)} ${isoToDisplay(item.dateTo)}`
       : "";
-    const detail = isRegistralOperation(item.operationId) ? "PDF oficial" : kindsLabel(item.kinds);
+    const detail = item.ccma
+      ? `${ccmaOutputsLabel(item.ccma.outputs)} ${ccmaPeriodText(item.ccma.periodFrom, item.ccma.periodTo)}`
+      : isRegistralOperation(item.operationId)
+        ? "PDF oficial"
+        : kindsLabel(item.kinds);
     const haystack = normalize(
       `${title} ${item.operationLabel} ${period} ${detail} ${item.searchText}`,
     );

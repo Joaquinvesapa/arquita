@@ -2,6 +2,7 @@
 // Keep free of @gestion-arca/arca imports so client components can import it safely.
 import { blockReason } from "./gestion-form.ts";
 import {
+  CCMA_OPERATION_ID,
   CONSTANCIA_OPERATION_ID,
   DATOS_REGISTRALES_OPERATION_ID,
   isRegistralOperation,
@@ -58,6 +59,13 @@ const SERVICE_META: Record<string, ServiceMeta> = {
     output: "PDF oficial",
     icon: "file",
   },
+  [CCMA_OPERATION_ID]: {
+    title: "CCMA",
+    eyebrow: "Cuenta corriente",
+    category: "Cuenta corriente",
+    output: "Excel y PDF de ARCA",
+    icon: "sheet",
+  },
 };
 
 const DEFAULT_META: ServiceMeta = {
@@ -81,6 +89,9 @@ function isRunnableForOperation(client: LauncherClient, operationId: string): bo
   if (blockReason(client) !== null) return false;
   if (isRegistralOperation(operationId)) {
     return client.persons.some((person) => person.registral);
+  }
+  if (operationId === CCMA_OPERATION_ID) {
+    return client.persons.some((person) => person.ccma);
   }
   if (operationId === "mis-comprobantes") {
     return client.persons.some((person) => person.hasService);

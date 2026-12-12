@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   countHistoryStatuses,
   filterGestionesHistory,
+  historyDetail,
   historyStatusOf,
   parseServiceFilter,
   resolveNuevaGestionRedirect,
@@ -138,5 +139,34 @@ describe("history of Datos registrales", () => {
   it("finds the run by its title and by «PDF oficial», like the constancia", () => {
     expect(ids("datos registrales")).toEqual(["d1"]);
     expect(ids("pdf oficial")).toEqual(["d1"]);
+  });
+});
+
+describe("CCMA in the history (design/ccma)", () => {
+  const ccma = makeRun({
+    id: "r9",
+    operationId: "ccma",
+    operationLabel: "CCMA: cuenta corriente de monotributistas y autónomos",
+    dateFrom: "",
+    dateTo: "",
+    kinds: [],
+    ccma: { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx", "pdf"] },
+  });
+
+  it("describes the run by its outputs, like the others by what they get", () => {
+    expect(historyDetail(ccma, 2)).toBe("Excel + PDF de ARCA · 2 clientes");
+    expect(historyDetail(makeRun({ kinds: ["emitidos"] }), 1)).toBe("Emitidos · 1 cliente");
+    expect(historyDetail(makeRun({ operationId: "datos-registrales" }), 3)).toBe(
+      "PDF oficial · 3 clientes",
+    );
+  });
+
+  it("is found by its period and its outputs", () => {
+    const items = [makeRun(), ccma];
+    const find = (query: string) =>
+      filterGestionesHistory({ items, query, service: "all", status: "all" }).map((i) => i.id);
+    expect(find("01/2026")).toEqual(["r9"]);
+    expect(find("pdf de arca")).toEqual(["r9"]);
+    expect(find("CCMA")).toEqual(["r9"]);
   });
 });

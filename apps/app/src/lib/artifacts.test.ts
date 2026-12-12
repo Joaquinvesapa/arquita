@@ -129,3 +129,9 @@ describe("runZipName for Datos registrales", () => {
     );
   });
 });
+
+describe("runZipName for CCMA", () => {
+  it("names the ZIP ccma_<last 8>.zip", () => {
+    expect(runZipName("ccma", "0192-aaaa-bbbbccdd")).toBe("ccma_bbbbccdd.zip");
+  });
+});

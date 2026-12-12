@@ -11,15 +11,16 @@ import * as React from "react";
 import { OverallBadge, ProgressBar, progressTone } from "@/components/gestion-status";
 import type { Kind } from "@/lib/gestion-form";
 import {
+  ccmaPeriodText,
   isoToDisplay,
-  isRegistralOperation,
-  kindsLabel,
   type OverallState,
   type RunProgress,
 } from "@/lib/gestion-states";
 import {
   countHistoryStatuses,
   filterGestionesHistory,
+  historyDetail,
+  type HistoryItemInput,
   type HistoryStatusFilter,
 } from "@/lib/gestiones-history";
 import { serviceDisplayTitle } from "@/lib/services-catalog";
@@ -37,6 +38,7 @@ export interface SerializedGestionItem {
   queued: boolean;
   clientsCount: number;
   searchText: string;
+  ccma: HistoryItemInput["ccma"];
 }
 
 export interface ServiceOption {
@@ -233,9 +235,7 @@ export function GestionesHistory({
                 <tbody>
                   {visible.map((g) => {
                     const title = serviceDisplayTitle(g.operationId, g.operationLabel);
-                    const detail = isRegistralOperation(g.operationId)
-                      ? `PDF oficial · ${g.clientsCount} ${g.clientsCount === 1 ? "cliente" : "clientes"}`
-                      : `${kindsLabel(g.kinds)} · ${g.clientsCount} ${g.clientsCount === 1 ? "cliente" : "clientes"}`;
+                    const detail = historyDetail(g, g.clientsCount);
                     return (
                       <tr
                         key={g.id}
@@ -256,9 +256,11 @@ export function GestionesHistory({
                           {g.launchedAt}
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
-                          {g.dateFrom
-                            ? `${isoToDisplay(g.dateFrom)} – ${isoToDisplay(g.dateTo)}`
-                            : "Sin período"}
+                          {g.ccma
+                            ? ccmaPeriodText(g.ccma.periodFrom, g.ccma.periodTo)
+                            : g.dateFrom
+                              ? `${isoToDisplay(g.dateFrom)} – ${isoToDisplay(g.dateTo)}`
+                              : "Sin período"}
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="flex min-w-[130px] flex-col gap-1.5">

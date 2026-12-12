@@ -4,7 +4,7 @@ import { buenosAiresToday } from "@gestion-arca/arca";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { periodIssues } from "@/lib/gestion-period";
+import { ccmaPeriodCheck, periodIssues, type CcmaPeriodCheck } from "@/lib/gestion-period";
 import { launchGestion, retryFailedJobs, type LaunchResult } from "@/lib/gestiones";
 import { enqueueOperationJob } from "@/lib/queue";
 import { getSessionUser, profileComplete } from "@/lib/session";
@@ -51,6 +51,19 @@ export async function checkGestionPeriodAction(raw: unknown): Promise<PeriodChec
     ok: true,
     issues: periodIssues(parsed.data.dateFrom, parsed.data.dateTo, buenosAiresToday()),
   };
+}
+
+const ccmaPeriodSchema = z.object({ periodFrom: z.string(), periodTo: z.string() });
+
+export type CcmaPeriodCheckResult = ({ ok: true } & CcmaPeriodCheck) | Failure;
+
+/** CCMA period problems and month count as the operation sees them, for the live launcher. */
+export async function checkCcmaPeriodAction(raw: unknown): Promise<CcmaPeriodCheckResult> {
+  const auth = await authorize();
+  if ("error" in auth) return auth;
+  const parsed = ccmaPeriodSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Elegí el mes y el año de las dos puntas." };
+  return { ok: true, ...ccmaPeriodCheck(parsed.data, buenosAiresToday()) };
 }
 
 const retrySchema = z.object({

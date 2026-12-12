@@ -157,6 +157,7 @@ The worker fixes the deletion date (`artifact.deleteAfter`) when it saves the fi
 | Same, when ARCA showed no vigencia          | 120 days after it was saved                         |
 | Mis Comprobantes Excel and CSV              | 6 months (183 days) after it was downloaded         |
 | Datos registrales PDFs                      | 183 days after it was downloaded                    |
+| CCMA Excel and PDF                          | 183 days after it was downloaded                    |
 
 A new operation or document type joins the cleanup by declaring its retention; saving a kind
 without one fails the job (there is no "keep forever"). Files saved before this existed got their

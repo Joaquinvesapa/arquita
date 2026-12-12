@@ -60,10 +60,10 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
 
 - T1 [S1-S3] Screen map `docs/arca/ccma.md` — worker — commit: 51efeff
 - T2 [S2, S3, S6, S7] Launcher design `design/ccma/` — worker (gentle-design) → approved 01 + 04 — commit: this design commit
-- T3 [S1-S5] ARCA operation `packages/arca/src/operations/ccma/` (params, navigation, parse, xlsx, pdf, fake pages,
-  tests) — after T2 — commit: —
-- T4 [S2, S3] App: catalog, launcher, gestión detail, artifacts, docs — after T2 approval — commit: —
-- T5 [S1-S5] Live run on one client with the user's ok; update the map — commit: —
+- T3 [S1-S5, S7] ARCA operation `packages/arca/src/operations/ccma/` (params, navigation, parse, xlsx, pdf, fake pages,
+  tests) — after T2 — commit: dde0a27 (worker + parent: registry test, centered text columns)
+- T4 [S2, S3, S7] App: catalog, launcher, gestión detail, artifacts, docs — worker + parent docs — commit: this app commit
+- T5 [S1-S5] Live run on one client with the user's ok; update the map — fix 4d7b9bc, passed
 
 ## Log
 
@@ -102,9 +102,21 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
   session (it reads the main checkout's `design/`); the artboards were opened in the browser instead.
 - L7 User: "Me gusta la 1, vamos a ir con esa." → S7 (launcher 01, detail 04). Retention (183 days, copied from the
   other gestiones) and the «Sin CCMA» wording stay as drawn unless the user changes them.
+- L8 T3 done in dde0a27: `pnpm check` exit 0 (arca 192 → 193 tests with the alignment test; app 329, worker 49,
+  crypto 9). Excel built by `buildCcmaXlsx` from the recon rows matches the approved v2 sample. Open: `CCMA_SERVICE_ID =
+  "ccam"` is a guess to confirm in T5; the fake follows the map, not live HTML. Slice boundary: map 51efeff, design
+  872cdb5, operation dde0a27.
+- L9 T4: `pnpm check` exit 0 (app 347 passed / 102 DB skipped, arca 193, worker 49, crypto 9), app build exit 0, app DB
+  tests 449/449. Deviations from artboard 04 kept on purpose (shared gestión layout): ZIP in the shared area, run badge
+  reads «Terminó con fallas» when a job is «Sin CCMA», h1 «CCMA» with the date in the breadcrumb. Selecting a client
+  picks its own person (shared helper). Represented persons qualify when ARCA lists a service named «CCMA…»: confirm
+  the exact name in T5 together with `CCMA_SERVICE_ID`. AGENTS.md and docs/deploy.md updated by the parent.
 - L10 User (live run): "Hubo un fallo y es que con murias no encontro deuda pero si hubo deudas cuando investigamos.
   Revisa la causa". Job FAILED with UNEXPECTED_PAGE «CCMA no mostró la última deuda calculada» (01/2026–12/2026).
   Live read-only replay: P04 omits `select#rango` when the range has ≤ 12 períodos (hidden `rango` only); the code
   detected P04 by that selector and always picked 48. Also «Elegir CUIT» lands on P02 and the code re-submitted it.
   Card title `ccam` confirmed. Fixed test-first (RED: 9/15 failing with the live error; GREEN 15/15); `pnpm check`
   exit 0 (arca 197). Commit: the fix commit after this entry.
+- L11 User: "Bien, estamos aprobados y testeados en la app corriendo asi que quiero que vayamos con el issue+PR". T5
+  live run passed in the app. Issue #120. Stack of four layers: feat/ccma-01 map, feat/ccma-02 design, feat/ccma-03
+  operation + short-period fix (`pnpm check` exit 0 on that layer alone), feat/ccma-04 app (top, `Closes #120`).
