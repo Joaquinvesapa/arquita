@@ -47,10 +47,19 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
 - S6 Process. Map in `docs/arca/ccma.md` (no real CUITs, names or amounts); design under `design/ccma/` approved by the
   user before any UI; implementation per `.agents/skills/arca-new-service/references/implementation.md`.
 
+- S7 Launcher and detail. User: "Me gusta la 1, vamos a ir con esa." Launcher = `design/ccma/01-configuracion-arriba.html`
+  (period, outputs and fecha de cálculo note in one card above the clients table); gestión detail =
+  `design/ccma/04-gestion-ccma.html`. 02 and 03 are discarded alternatives. Copy, validation messages, quick period
+  choices, file names (`CCMA_<cuit>_<AAAA-MM>_<AAAA-MM>.xlsx|.pdf`) and states come from those artboards.
+  - Contract for T3/T4: operation id `ccma`; params `{ periodFrom: "YYYY-MM", periodTo: "YYYY-MM", outputs:
+    ("xlsx" | "pdf")[] }` (non-empty, unique) validated by a strict zod schema plus a pure validator exported for the
+    app (same pattern as `validateMisComprobantesPeriod`), messages taken verbatim from artboard 01; artifact kinds
+    `ccma-xlsx` and `ccma-pdf`; a person without CCMA fails with an `ArcaError` the app shows as «Sin CCMA».
+
 ## Tasks
 
-- T1 [S1-S3] Screen map `docs/arca/ccma.md` — worker — commit: —
-- T2 [S2, S3, S6] Launcher design `design/ccma/` — worker (gentle-design) → user approval — commit: —
+- T1 [S1-S3] Screen map `docs/arca/ccma.md` — worker — commit: 51efeff
+- T2 [S2, S3, S6, S7] Launcher design `design/ccma/` — worker (gentle-design) → approved 01 + 04 — commit: this design commit
 - T3 [S1-S5] ARCA operation `packages/arca/src/operations/ccma/` (params, navigation, parse, xlsx, pdf, fake pages,
   tests) — after T2 — commit: —
 - T4 [S2, S3] App: catalog, launcher, gestión detail, artifacts, docs — after T2 approval — commit: —
@@ -87,3 +96,9 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
   usarlas cuando deployemos la app digamos". Fonts are SIL OFL; the worker only writes font names into the xlsx; the
   PDF uses ARCA's Arial/Verdana, covered by Liberation from `playwright install --with-deps` in
   `docker/worker.Dockerfile`.
+- L6 Design (T2): `design/ccma/` artboards 01 «Configuración arriba», 02 «Pasos numerados», 03 «Panel lateral»
+  (launcher directions) and 04 «Gestión CCMA» (finished gestión with files per person, Completado / Fallido / Sin
+  CCMA). Rendered with Playwright, no page errors. Waiting for the user's choice. The canvas cannot show it from this
+  session (it reads the main checkout's `design/`); the artboards were opened in the browser instead.
+- L7 User: "Me gusta la 1, vamos a ir con esa." → S7 (launcher 01, detail 04). Retention (183 days, copied from the
+  other gestiones) and the «Sin CCMA» wording stay as drawn unless the user changes them.
