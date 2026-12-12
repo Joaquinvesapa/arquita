@@ -1,6 +1,7 @@
 export * from "./browser.ts";
 export * from "./errors.ts";
 export * from "./operation.ts";
+export * from "./operations/ccma/index.ts";
 export * from "./operations/constancia-inscripcion/index.ts";
 export * from "./operations/datos-registrales/index.ts";
 export * from "./operations/mis-comprobantes/index.ts";
