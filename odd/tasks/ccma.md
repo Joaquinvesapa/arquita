@@ -1,0 +1,89 @@
+# ccma
+
+New gestión: read ARCA's "CCMA - Cuenta corriente de monotributistas y autónomos" debt report for a chosen
+period and deliver it as a formatted Excel, ARCA's printed page as PDF, or both.
+Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-recon`.
+
+## Specs
+
+- S1 Service. User: "vamos a agregar la generación de un excel del reporte que permite generar el 'CCMA cuenta
+  corriente para monotributistas y autonomos'. Lo que quiero que hagamos es que tenemos que tomar los datos que
+  tenemos del reporte que nos genera el CCMA para un periodo determinado que tenemos que poder setear nosotros y
+  vamos a armar un excel con un formato especifico y tambien tenemos que dar la opcion de poder exportar el PDF que
+  podemos generar utilizando la impresion de la pagina misma del CCMA."
+  - Flow (recon): CCMA popup → `seleccionaCuit.asp` (pick the target CUIT) → `P02_ctacte.asp` «RECÁLCULO DE DEUDA A
+    FECHA» → «CALCULO DE DEUDA» → `P04_ctacte.asp` «ÚLTIMA DEUDA CALCULADA». Read-only: never «VOLANTE DE PAGO».
+- S2 Period. User: "1. Podamos setear un periodo para consultar del CCMA". Período desde / hasta in MM/AAAA, at most
+  48 months (user decision: ARCA shows at most 48 períodos per page, so the PDF is one ARCA print and matches the
+  Excel). Fecha de cálculo = the run date.
+- S3 Outputs. User: "2. Podamos elegir entre imprimir el PDF de la pagina o descargar el excel o ambas." The PDF is
+  ARCA's «ÚLTIMA DEUDA CALCULADA» page printed (its «IMPRIMIR» runs `window.print()` on the same page) with all
+  períodos shown.
+- S4 Excel layout. Requirement (meeting notes): "Judith Vesco solicitó que los reportes exportados a Excel desde el
+  CCMA se organicen separando las columnas de debe y haber en función de los subconceptos, distinguiendo el capital
+  (subconcepto 19) de los intereses (subconcepto 51) (00:20:48). Joaquin Vesco Aparicio acordó estructurar las filas
+  de manera que se unifiquen los datos y faciliten la suma individual de capital o intereses mediante filtros
+  (00:21:47)". User: "en lugar de tener varias filas para los deberes y haberes de un mismo concep, en realidad
+  organicemos un a misma 'deuda' o mes en una sola linea y en la misma tenemos que tener la información del
+  deber/haber para cada concepto."
+  - One sheet. One row per (período, impuesto) in ARCA's order (user decision "Período + impuesto").
+  - Columns: Período | Impuesto | Concepto | a Debe/Haber pair per subconcepto present, sorted by code: "Capital 019",
+    "Intereses 051", any other code as its own pair "Subcpto <code>" (user decision "Columnas propias") | Saldo
+    (ARCA's saldo row as is, negative = deudor; never recomputed: 2 of 125 groups do not equal haber − debe).
+  - Movements of the same subconcepto and side in one group are summed into one cell.
+  - No second "Movimientos" sheet (user decision "No, solo el resumen").
+  - Row 1 totals with `SUBTOTAL(9, …)` (sum of the filtered rows); row 2 title (CUIT, períodos, fecha de cálculo);
+    row 3 headers with autofilter; data from row 4; panes frozen at D4.
+- S5 Format. User: "3. Tenemos que ponerle formato de numeros solamente como tiene el excel que armamos para los
+  comprobantes, el tema de los decimales y la separacion de miles mas que nada". Amounts `#,##0.00`. User: "lo haria
+  con otras fuentes y si podemos con colores como los que tenemos en la app. Tambien hay que tener en cuenta el tamaño
+  de los textos para que no se salgan de las celdas y no se encimen". User: "las fuentes que usemos tenemos que poder
+  usarlas cuando deployemos la app".
+  - Approved sample (v2): Inter text, Source Serif 4 title, IBM Plex Mono amounts (all SIL OFL), 10 pt; header fill
+    `#5652D9` text `#FDFBFF`; totals row `#F0EAFB`; rows banded per período `#F8F5FF`/`#FDFBFF`, grid `#E2D9F2`,
+    gridlines hidden; Saldo bold, `#B3261E` if negative, `#357A54` if positive; title merged across the table;
+    two-line headers ("Capital 019" / "Debe"); widths from the widest formatted value incl. totals; landscape
+    fit-to-width, header row repeated on print.
+- S6 Process. Map in `docs/arca/ccma.md` (no real CUITs, names or amounts); design under `design/ccma/` approved by the
+  user before any UI; implementation per `.agents/skills/arca-new-service/references/implementation.md`.
+
+## Tasks
+
+- T1 [S1-S3] Screen map `docs/arca/ccma.md` — worker — commit: —
+- T2 [S2, S3, S6] Launcher design `design/ccma/` — worker (gentle-design) → user approval — commit: —
+- T3 [S1-S5] ARCA operation `packages/arca/src/operations/ccma/` (params, navigation, parse, xlsx, pdf, fake pages,
+  tests) — after T2 — commit: —
+- T4 [S2, S3] App: catalog, launcher, gestión detail, artifacts, docs — after T2 approval — commit: —
+- T5 [S1-S5] Live run on one client with the user's ok; update the map — commit: —
+
+## Log
+
+- L1 User (original request, verbatim): "Bueno vamos a encarar el armado de un nuevo servicio en el que vamos a
+  agregar la generación de un excel del reporte que permite generar el 'CCMA cuenta corriente para monotributistas y
+  autonomos'. Lo que quiero que hagamos es que tenemos que tomar los datos que tenemos del reporte que nos genera el
+  CCMA para un periodo determinado que tenemos que poder setear nosotros y vamos a armar un excel con un formato
+  especifico y tambien tenemos que dar la opcion de poder exportar el PDF que podemos generar utilizando la impresion
+  de la pagina misma del CCMA. la idea seria armar un excel que nos permita agergar las deudas y los pagos de manera
+  que en lugar de tener varias filas para los deberes y haberes de un mismo concep, en realidad organicemos un a misma
+  'deuda' o mes en una sola linea y en la misma tenemos que tener la información del deber/haber para cada concepto.
+  Te paso las notas que tomo gemini sobre la reunion en la que tome los requerimientos que indica como se tiene que
+  armar el excel: \"Judith Vesco solicitó que los reportes exportados a Excel desde el CCMA se organicen separando
+  las columnas de debe y haber en función de los subconceptos, distinguiendo el capital (subconcepto 19) de los
+  intereses (subconcepto 51) (00:20:48). Joaquin Vesco Aparicio acordó estructurar las filas de manera que se
+  unifiquen los datos y faciliten la suma individual de capital o intereses mediante filtros (00:21:47)\". De igual
+  manera quiero que: 1. Podamos setear un periodo para consultar del CCMA 2. Podamos elegir entre imprimir el PDF de
+  la pagina o descargar el excel o ambas. 3. Tenemos que ponerle formato de numeros solamente como tiene el excel que
+  armamos para los comprobantes, el tema de los decimales y la separacion de miles mas que nada. Vamos a hacer una
+  investigación exaustiva y testeo con el CUIT de Murias que tiene varios datos para tomar y vamos a armar bien el
+  excel antes de diseñar la pantalla. Quiero que me muestres o me ejemplifiques como quedaria armado el excel"
+- L2 Evidence: live read-only recon on 2026-12-12 with a monotributista | autónomo client (memory `arca/ccma-recon`).
+  01/2023–12/2026 → 48 períodos on one page (rango 48); 01/2018–12/2026 → 3 pages; 01/2005–12/2005 → totals 0.00 and
+  no rows. Codes: impuesto 020, 021, AUT; concepto 019; subconcepto 019, 051, 052, 078. No print CSS.
+- L3 User decisions: "Período + impuesto", "Columnas propias" for 052/078, "No, solo el resumen", "Tope de 48 meses".
+- L4 User: "Bien me parece bien solamente que lo haria con otras fuentes y si podemos con colores como los que tenemos
+  en la app. Tambien hay que tener en cuenta el tamaño de los textos para que no se salgan de las celdas y no se
+  encimen" → sample v2 (S5).
+- L5 User: "Bien bueno vamos a seguir asi y quiero que tengas en cuenta que las fuentes que usemos tenemos que poder
+  usarlas cuando deployemos la app digamos". Fonts are SIL OFL; the worker only writes font names into the xlsx; the
+  PDF uses ARCA's Arial/Verdana, covered by Liberation from `playwright install --with-deps` in
+  `docker/worker.Dockerfile`.
