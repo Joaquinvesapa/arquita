@@ -7,6 +7,9 @@ export const CONSTANCIA_OPERATION_ID = "constancia-inscripcion";
 /** Id of the Datos registrales operation (same string as DATOS_REGISTRALES_OPERATION in @gestion-arca/arca). */
 export const DATOS_REGISTRALES_OPERATION_ID = "datos-registrales";
 
+/** Id of the CCMA operation (same string as CCMA_OPERATION in @gestion-arca/arca). */
+export const CCMA_OPERATION_ID = "ccma";
+
 /**
  * Operations that run inside ARCA's Sistema registral: they share the person rule (the own
  * person and the represented ones holding "Sistema registral"), take no period and print PDFs.
@@ -87,6 +90,7 @@ export const OVERALL_LABELS: Record<OverallState, string> = {
 
 /** Label of a job's phase; the Sistema registral operations print a PDF where Mis Comprobantes downloads. */
 export function phaseLabel(phase: Phase, operation?: string): string {
+  if (phase === "down" && operation === CCMA_OPERATION_ID) return "Calculando la deuda";
   return phase === "down" && operation !== undefined && isRegistralOperation(operation)
     ? "Generando PDF"
     : PHASE_LABELS[phase];
@@ -181,6 +185,7 @@ export function jobMessage(
         return "Imprimiendo la constancia de ARCA. Si es monotributista, sigue con la de Opción.";
       }
       if (operation === DATOS_REGISTRALES_OPERATION_ID) return "Esperando el reporte de ARCA…";
+      if (operation === CCMA_OPERATION_ID) return "Calculando la deuda en ARCA…";
       return "Descargando los comprobantes del período.";
     case "done":
       return null;
@@ -250,6 +255,8 @@ export const CONSTANCIA_STATUS_LABELS: Record<ConstanciaStatus, string> = {
 export interface LauncherPersonExtras {
   /** Holds the "Sistema registral" service (the own person always does). */
   registral: boolean;
+  /** Can be chosen for CCMA: the own person always, a represented one holding the service. */
+  ccma: boolean;
   /** Shows the "Monotributista" pill. */
   monotributista: boolean;
   /** Why: the client's marking or a previous constancia. */
@@ -324,5 +331,112 @@ export function estimateDatosRegistralesSeconds(input: {
 export function operationTitle(id: string, label: string): string {
   if (id === CONSTANCIA_OPERATION_ID) return "Constancia de inscripción";
   if (id === DATOS_REGISTRALES_OPERATION_ID) return "Datos registrales";
+  if (id === CCMA_OPERATION_ID) return "CCMA";
   return label;
+}
+
+// ---------------------------------------------------------------------------------------
+// CCMA (design/ccma/01-configuracion-arriba.html and 04-gestion-ccma.html)
+// ---------------------------------------------------------------------------------------
+
+/** What the accountant can get per person (same values as CCMA_OUTPUTS in @gestion-arca/arca). */
+export type CcmaOutputChoice = "xlsx" | "pdf";
+
+export const CCMA_OUTPUT_LABELS: Record<CcmaOutputChoice, string> = {
+  xlsx: "Excel",
+  pdf: "PDF de ARCA",
+};
+
+/** "Excel + PDF de ARCA", always in that order; "Sin salida" when none is chosen. */
+export function ccmaOutputsLabel(outputs: readonly CcmaOutputChoice[]): string {
+  const labels = (["xlsx", "pdf"] as const)
+    .filter((output) => outputs.includes(output))
+    .map((output) => CCMA_OUTPUT_LABELS[output]);
+  return labels.length > 0 ? labels.join(" + ") : "Sin salida";
+}
+
+/** "2026-01" -> "01/2026". */
+function monthToDisplay(period: string): string {
+  const [year, month] = period.split("-");
+  return year && month ? `${month}/${year}` : "—";
+}
+
+/** "01/2026 a 12/2026". */
+export function ccmaPeriodText(periodFrom: string, periodTo: string): string {
+  return `${monthToDisplay(periodFrom)} a ${monthToDisplay(periodTo)}`;
+}
+
+export function ccmaMonthsText(months: number): string {
+  return `${months} ${months === 1 ? "mes" : "meses"}`;
+}
+
+/** The jobs' fechas de cálculo (ISO): one date, or the first and last when they differ. */
+export function ccmaCalculationText(dates: readonly string[]): string | null {
+  if (dates.length === 0) return null;
+  const sorted = [...dates].sort();
+  const first = sorted[0]!;
+  const last = sorted[sorted.length - 1]!;
+  return first === last ? isoToDisplay(first) : `${isoToDisplay(first)} a ${isoToDisplay(last)}`;
+}
+
+/** The code the worker writes when ARCA shows no cuenta corriente for the person. */
+export const NO_CCMA_CODE = "NO_CCMA";
+
+/** A CCMA job as the artboard names it: a NO_CCMA failure is «Sin CCMA», not «Fallido». */
+export type CcmaJobState = Phase | "no-ccma";
+
+export function ccmaJobState(job: { phase: Phase; errorCode: string | null }): CcmaJobState {
+  return job.phase === "fail" && job.errorCode === NO_CCMA_CODE ? "no-ccma" : job.phase;
+}
+
+export const CCMA_STATE_LABELS = {
+  done: "Completado",
+  fail: "Fallido",
+  "no-ccma": "Sin CCMA",
+} as const;
+
+export const NO_CCMA_NOTE =
+  "ARCA no le muestra cuenta corriente: no es monotributista ni autónomo en el período elegido. No hay archivos que bajar.";
+
+export interface CcmaStateCounts {
+  all: number;
+  done: number;
+  fail: number;
+  "no-ccma": number;
+  active: number;
+}
+
+export function countCcmaStates(
+  jobs: readonly { phase: Phase; errorCode: string | null }[],
+): CcmaStateCounts {
+  const counts: CcmaStateCounts = { all: jobs.length, done: 0, fail: 0, "no-ccma": 0, active: 0 };
+  for (const job of jobs) {
+    const state = ccmaJobState(job);
+    if (state === "done" || state === "fail" || state === "no-ccma") counts[state] += 1;
+    else counts.active += 1;
+  }
+  return counts;
+}
+
+/** "3 completados · 1 fallido · 1 sin CCMA": the Trabajos line of the summary. */
+export function ccmaCountsText(counts: CcmaStateCounts): string {
+  const parts: string[] = [];
+  if (counts.done > 0) {
+    parts.push(`${counts.done} ${counts.done === 1 ? "completado" : "completados"}`);
+  }
+  if (counts.fail > 0) parts.push(`${counts.fail} ${counts.fail === 1 ? "fallido" : "fallidos"}`);
+  if (counts["no-ccma"] > 0) parts.push(`${counts["no-ccma"]} sin CCMA`);
+  if (counts.active > 0) parts.push(`${counts.active} en curso`);
+  return parts.join(" · ");
+}
+
+/** ARCA's name for the service starts with "CCMA" (compared ignoring case and spacing). */
+export const CCMA_SERVICE = "CCMA";
+
+/** True when ARCA lists the CCMA service among a represented person's services. */
+export function holdsCcma(services: readonly string[]): boolean {
+  return services.some((service) => {
+    const name = service.trim().replace(/\s+/g, " ").toUpperCase();
+    return name === CCMA_SERVICE || name.startsWith(`${CCMA_SERVICE} `);
+  });
 }

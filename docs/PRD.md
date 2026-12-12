@@ -56,6 +56,7 @@ clients, this work is repetitive, slow, and error-prone.
 - FR-12: The system must offer the operation "Descargar Mis Comprobantes" (Download Mis Comprobantes) as the first operation.
 - FR-15 (addendum, [`odd/tasks/constancia-inscripcion.md`](../odd/tasks/constancia-inscripcion.md)): The system must offer the operation "Constancia de inscripción": ARCA's official constancia (with vigencia and verificador) printed to PDF from Sistema Registral for each chosen person; monotributistas also get the "Opción - Monotributo" constancia.
 - FR-16 (addendum, [`odd/tasks/datos-registrales.md`](../odd/tasks/datos-registrales.md)): The system must offer the operation "Datos registrales": the report ARCA exports from Sistema Registral → Consulta → Datos registrales, stored exactly as ARCA returns it, one PDF per chosen person, kept 183 days after the download.
+- FR-17 (addendum, [`odd/tasks/ccma.md`](../odd/tasks/ccma.md)): The system must offer the operation "CCMA" (cuenta corriente de monotributistas y autónomos): for a chosen period in months (MM/AAAA, at most 48 months, from 04/2000), ARCA's debt calculated on the day the job runs, delivered per chosen person as our Excel, ARCA's printed «Última deuda calculada» page as PDF, or both, kept 183 days after the download.
 
 **Landing page**
 
@@ -88,6 +89,7 @@ clients, this work is repetitive, slow, and error-prone.
 - AC-12 (FR-12): Given a client with a valid key and a period, when "Descargar Mis Comprobantes" runs, then the bulk operation makes that period's receipts available.
 - AC-15 (FR-15): Given a client whose person holds the "Sistema registral" service, when "Constancia de inscripción" runs, then the gestión stores one PDF per constancia with its vigencia and verificador, and the client view shows until when it is valid ("Vence pronto" 7 days or fewer before it ends).
 - AC-16 (FR-16): Given a client whose person holds the "Sistema registral" service, when "Datos registrales" runs, then the gestión stores that person's `resumen_<CUIT>.pdf` exactly as ARCA exported it, and a report that belongs to another CUIT fails the job without storing a file.
+- AC-17 (FR-17): Given a client and a period of at most 48 months with at least one output, when "CCMA" runs, then the gestión stores `CCMA_<CUIT>_<AAAA-MM>_<AAAA-MM>.xlsx` and/or `.pdf` for each person; a period longer than 48 months or no output is rejected before anything is launched, and a person ARCA shows no cuenta corriente for ends as «Sin CCMA» without files.
 - AC-13 (FR-13, FR-14): Given a visitor on the landing page, when they click "Ingresar" (Log in), then they reach the app's login on its own domain.
 
 ## Out of Scope
@@ -95,7 +97,7 @@ clients, this work is repetitive, slow, and error-prone.
 - Accounting firms with multiple users or organizations. For now it is one accountant per account.
 - Operating in ARCA with the accountant's own key and delegated relationships. For now each client's clave fiscal is used.
 - Billing and subscriptions (payments, plans, invoicing for the service).
-- ARCA operations other than "Descargar Mis Comprobantes", "Constancia de inscripción" (FR-15) and "Datos registrales" (FR-16). They are added one at a time, each with its own PRD or addendum.
+- ARCA operations other than "Descargar Mis Comprobantes", "Constancia de inscripción" (FR-15), "Datos registrales" (FR-16) and "CCMA" (FR-17). They are added one at a time, each with its own PRD or addendum.
 - Brand (logo) and final product name. The palette and typography are already defined in [`docs/design-system.md`](design-system.md).
 - Password recovery by email and email verification.
 - Mobile app.

@@ -43,6 +43,7 @@ export default async function GestionesPage({ searchParams }: PageProps<"/gestio
     queued: g.queued,
     clientsCount: g.clientsCount,
     searchText: g.searchText,
+    ccma: g.ccma,
   }));
 
   return (

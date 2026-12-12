@@ -3,7 +3,7 @@
 A system for accountants: each accountant registers their clients with their
 ARCA _clave fiscal_ (ARCA tax password) and runs **bulk operations**, meaning
 headless automations inside ARCA across many clients at once. The operations are
-downloading "Mis Comprobantes", printing the "Constancia de inscripción" and exporting the "Datos registrales" report. It includes a public landing page,
+downloading "Mis Comprobantes", printing the "Constancia de inscripción", exporting the "Datos registrales" report and reading the "CCMA" cuenta corriente (debt) for a period as Excel, ARCA's PDF or both. It includes a public landing page,
 on a separate domain, to attract accountants.
 
 > Provisional name. What to build and in what order: [`docs/PRD.md`](docs/PRD.md).
@@ -105,7 +105,7 @@ resolves it the same way, and with `STORAGE_DIR` unset it reads `apps/worker/sto
 production both share the `worker_storage` volume (see [`docs/deploy.md`](docs/deploy.md)).
 
 Files are not kept forever: each operation declares a retention per file kind (constancia PDFs 90
-days after their vencimiento, Mis Comprobantes Excel and CSV 6 months after the download, Datos registrales PDFs 183 days after the download) and a
+days after their vencimiento, Mis Comprobantes Excel and CSV 6 months after the download, Datos registrales PDFs and CCMA Excel and PDF files 183 days after the download) and a
 daily worker task deletes what is due. Details: _Stored files: retention and cleanup_ in
 [`docs/deploy.md`](docs/deploy.md).
 

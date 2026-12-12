@@ -45,3 +45,13 @@ describe("retention copy for Datos registrales (design/datos-registrales artboar
     });
   });
 });
+
+describe("retention copy for CCMA (design/ccma)", () => {
+  it("explains the 183 days and sends back to Servicios", () => {
+    expect(filesDeletedCallout("ccma")).toEqual({
+      title: "Los archivos de esta gestión ya se eliminaron",
+      body: "Guardamos cada Excel y PDF del CCMA 183 días desde que se bajó y después lo borramos. Los trabajos y sus estados quedan acá. Si los necesitás, volvé a lanzar la gestión desde Servicios.",
+      link: { label: "Ir a Servicios", href: "/servicios" },
+    });
+  });
+});

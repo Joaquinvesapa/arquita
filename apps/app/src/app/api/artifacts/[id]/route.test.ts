@@ -28,6 +28,8 @@ describe("artifact download route content types", () => {
       ["csv", "a.csv", "text/csv"],
       ["xlsx", "a.xlsx", XLSX],
       ["html", "a.html", "text/html"],
+      ["ccma-xlsx", "CCMA_20000000001_2026-01_2026-12.xlsx", XLSX],
+      ["ccma-pdf", "CCMA_20000000001_2026-01_2026-12.pdf", "application/pdf"],
     ];
     for (const [id, fileName, mimeType] of files) {
       await writeFile(join(folder, fileName), "contenido");
@@ -59,5 +61,18 @@ describe("artifact download route content types", () => {
     expect((await download("csv")).headers.get("content-type")).toBe("text/csv");
     expect((await download("xlsx")).headers.get("content-type")).toBe(XLSX);
     expect((await download("html")).headers.get("content-type")).toBe("application/octet-stream");
+  });
+
+  it("serves the CCMA Excel and PDF with their types and file names", async () => {
+    const xlsx = await download("ccma-xlsx");
+    expect(xlsx.headers.get("content-type")).toBe(XLSX);
+    expect(xlsx.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="CCMA_20000000001_2026-01_2026-12\.xlsx"/,
+    );
+    const pdf = await download("ccma-pdf");
+    expect(pdf.headers.get("content-type")).toBe("application/pdf");
+    expect(pdf.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="CCMA_20000000001_2026-01_2026-12\.pdf"/,
+    );
   });
 });

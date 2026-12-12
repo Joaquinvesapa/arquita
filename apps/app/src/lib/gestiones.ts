@@ -1,6 +1,10 @@
 import "server-only";
 import {
   buenosAiresToday,
+  CCMA_KINDS,
+  CCMA_OPERATION,
+  CCMA_OUTPUTS,
+  ccmaMonthCount,
   CONSTANCIA_INSCRIPCION_OPERATION,
   DATOS_REGISTRALES_OPERATION,
   DATOS_REGISTRALES_PDF_KIND,
@@ -23,6 +27,9 @@ import {
 } from "./gestion-form.ts";
 import { isPublicOperation, publicOperationIds } from "./gestion-operations.ts";
 import {
+  ccmaJobState,
+  holdsCcma,
+  type CcmaOutputChoice,
   constanciaMismatch,
   constanciaStatus,
   ENQUEUE_FAILED_CODE,
@@ -54,6 +61,7 @@ const BAD_PERSON_CONSTANCIA =
   "Alguna de las personas elegidas no se puede usar para la Constancia de inscripción.";
 const BAD_PERSON_DATOS_REGISTRALES =
   "Alguna de las personas elegidas no se puede usar para Datos registrales.";
+const BAD_PERSON_CCMA = "Alguna de las personas elegidas no se puede usar para el CCMA.";
 
 /** The Sistema registral operations: same persons, no params; only the error copy differs. */
 const REGISTRAL_LAUNCHES: Record<string, string> = {
@@ -88,6 +96,21 @@ const registralLaunchSchema = z
       .max(MAX_JOBS),
   })
   .passthrough();
+
+const ccmaLaunchSchema = z
+  .object({
+    operation: z.literal(CCMA_OPERATION),
+    targets: z
+      .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
+      .max(MAX_JOBS),
+  })
+  .passthrough();
+
+/**
+ * Issues of the CCMA schema whose message is our Spanish copy (period rules, outputs): shown
+ * as is. Any other issue (unknown key, wrong type, unknown output) is a generic bad input.
+ */
+const CCMA_COPY_ISSUES: ReadonlySet<string> = new Set(["custom", "too_small", "invalid_format"]);
 
 type LaunchTarget = { clientId: string; cuits: string[] };
 
@@ -165,6 +188,17 @@ function constanciaCuits(row: ClientRow): Set<string> {
   return cuits;
 }
 
+/** The persons CCMA can run on: the client's own and the represented ones holding CCMA. */
+function ccmaCuits(row: ClientRow): Set<string> {
+  const cuits = new Set([row.cuit]);
+  if (row.hasRelations) {
+    for (const r of row.representees) {
+      if (holdsCcma(r.services)) cuits.add(r.cuit);
+    }
+  }
+  return cuits;
+}
+
 /** The latest Inscripción per person and the latest constancia of any kind (for the pill). */
 async function loadCertificateFacts(clientIds: string[]) {
   const key = (clientId: string, cuit: string) => `${clientId}:${cuit}`;
@@ -206,6 +240,7 @@ export async function listGestionClients(
   return rows.map((row): LauncherClient => {
     const form = toFormClient(row);
     const registral = constanciaCuits(row);
+    const ccma = ccmaCuits(row);
     return {
       ...form,
       persons: form.persons.map((person) => {
@@ -215,6 +250,7 @@ export async function listGestionClients(
         return {
           ...person,
           registral: registral.has(person.cuit),
+          ccma: ccma.has(person.cuit),
           monotributista: marked || fromConstancia,
           monotributistaWhy: marked ? "marked" : fromConstancia ? "constancia" : null,
           constancia: constanciaStatus(facts.validUntil.get(k) ?? null, today),
@@ -238,6 +274,9 @@ export async function launchGestion(
   const head = z.object({ operation: z.string() }).passthrough().safeParse(raw);
   if (head.success && Object.hasOwn(REGISTRAL_LAUNCHES, head.data.operation)) {
     return launchRegistral(userId, raw, enqueue);
+  }
+  if (head.success && head.data.operation === CCMA_OPERATION) {
+    return launchCcma(userId, raw, enqueue);
   }
 
   const parsed = launchSchema.safeParse(raw);
@@ -293,6 +332,37 @@ async function launchRegistral(
     targets,
     constanciaCuits,
     REGISTRAL_LAUNCHES[operation] ?? BAD_INPUT,
+    enqueue,
+  );
+}
+
+/**
+ * CCMA: the period and outputs go through the operation's own schema (strict: anything else
+ * is rejected); its Spanish messages (48 months, no outputs, ...) reach the accountant as is.
+ */
+async function launchCcma(
+  userId: string,
+  raw: unknown,
+  enqueue: EnqueueOperationJob,
+): Promise<LaunchResult> {
+  const parsed = ccmaLaunchSchema.safeParse(raw);
+  if (!parsed.success || !isPublicOperation(parsed.data.operation)) {
+    return { ok: false, error: BAD_INPUT };
+  }
+  const { operation, targets, ...rest } = parsed.data;
+  const params = getOperation(operation).paramsSchema.safeParse(rest);
+  if (!params.success) {
+    const issues = params.error.issues;
+    const copy = issues.every((issue) => CCMA_COPY_ISSUES.has(issue.code));
+    return { ok: false, error: (copy ? issues[0]?.message : undefined) ?? BAD_INPUT };
+  }
+  return createRun(
+    userId,
+    operation,
+    params.data as Prisma.InputJsonValue,
+    targets,
+    ccmaCuits,
+    BAD_PERSON_CCMA,
     enqueue,
   );
 }
@@ -494,6 +564,26 @@ function readParams(value: unknown): { kinds: Kind[]; dateFrom: string; dateTo: 
   return parsed.success ? parsed.data : { kinds: [], dateFrom: "", dateTo: "" };
 }
 
+const storedCcmaParamsSchema = z.object({
+  periodFrom: z.string(),
+  periodTo: z.string(),
+  outputs: z.array(z.enum(CCMA_OUTPUTS)),
+});
+
+/** A CCMA run's period and outputs; null for any other run (or unreadable params). */
+function readCcmaParams(
+  operation: string,
+  value: unknown,
+): { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null {
+  if (operation !== CCMA_OPERATION) return null;
+  const parsed = storedCcmaParamsSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const { periodFrom, periodTo, outputs } = parsed.data;
+  return { periodFrom, periodTo, outputs: [...outputs] };
+}
+
+const ccmaResultSchema = z.object({ calculationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+
 const resultSchema = z.object({
   kinds: z
     .record(
@@ -532,6 +622,8 @@ export interface GestionListItem {
   clientsCount: number;
   /** Client names and CUITs included in this run (for history search; never credentials). */
   searchText: string;
+  /** CCMA runs only (null otherwise): period (YYYY-MM) and outputs. */
+  ccma: { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null;
 }
 
 /** Count of public runs currently queued or executing, for the sidebar live badge. */
@@ -596,6 +688,7 @@ export async function listGestiones(userId: string): Promise<GestionListItem[]> 
       queued: state === "running" && phases.length > 0 && phases.every((p) => p === "queue"),
       clientsCount: clientIds.size,
       searchText: [...tokens].join(" "),
+      ccma: readCcmaParams(run.operationType, run.params),
     };
   });
 }
@@ -634,6 +727,16 @@ export interface GestionReportView {
   deleteAfter: string | null;
 }
 
+/** One file of a finished CCMA job (design/ccma/04-gestion-ccma.html): Excel first, then PDF. */
+export interface GestionCcmaFileView {
+  output: CcmaOutputChoice;
+  artifactId: string;
+  fileName: string;
+  sizeBytes: number;
+  /** Buenos Aires ISO date the retention cleanup may delete the file. */
+  deleteAfter: string | null;
+}
+
 export interface GestionJobView {
   id: string;
   clientId: string;
@@ -655,6 +758,10 @@ export interface GestionJobView {
   documents: GestionDocumentView[];
   /** Datos registrales runs only (null otherwise and for failed jobs): the job's PDF. */
   report: GestionReportView | null;
+  /** CCMA runs only: the person has no cuenta corriente in ARCA (NO_CCMA), shown «Sin CCMA». */
+  noCcma: boolean;
+  /** CCMA runs only (empty otherwise): the finished job's Excel and PDF. */
+  ccmaFiles: GestionCcmaFileView[];
   /** The retention cleanup deleted this job's files; the job and its status stay. */
   filesDeleted: boolean;
   /** ARCA showed this person as monotributista in a finished constancia job. */
@@ -682,6 +789,15 @@ export interface GestionDetail {
   /** Jobs whose files the retention cleanup deleted. */
   filesDeletedJobs: number;
   retryableJobs: number;
+  /** CCMA runs only (null otherwise). */
+  ccma: {
+    periodFrom: string;
+    periodTo: string;
+    months: number;
+    outputs: CcmaOutputChoice[];
+    /** Distinct fechas de cálculo (ISO) of the finished jobs, sorted. */
+    calculationDates: string[];
+  } | null;
 }
 
 const DOCUMENT_TITLES = {
@@ -741,7 +857,10 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
 
   const isConstancia = run.operationType === CONSTANCIA_INSCRIPCION_OPERATION;
   const isDatosRegistrales = run.operationType === DATOS_REGISTRALES_OPERATION;
-  const usesErrorCode = isConstancia || isDatosRegistrales;
+  const isCcma = run.operationType === CCMA_OPERATION;
+  const usesErrorCode = isConstancia || isDatosRegistrales || isCcma;
+  const ccmaParams = readCcmaParams(run.operationType, run.params);
+  const calculationDates = new Set<string>();
   const params = readParams(run.params);
   let files = 0;
   const jobs = run.jobs.map((job): GestionJobView => {
@@ -810,8 +929,25 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
         };
       }
     }
+    const ccmaFiles: GestionCcmaFileView[] = [];
+    if (isCcma && phase === "done") {
+      for (const output of ["xlsx", "pdf"] as const) {
+        const file = job.artifacts.find((a) => a.kind === CCMA_KINDS[output]);
+        if (!file) continue;
+        ccmaFiles.push({
+          output,
+          artifactId: file.id,
+          fileName: file.fileName,
+          sizeBytes: file.sizeBytes,
+          deleteAfter: file.deleteAfter ? buenosAiresToday(file.deleteAfter) : null,
+        });
+      }
+      files += ccmaFiles.length;
+      const stored = ccmaResultSchema.safeParse(job.result);
+      if (stored.success) calculationDates.add(stored.data.calculationDate);
+    }
     const kinds: GestionKindView[] =
-      phase === "fail" || isConstancia || isDatosRegistrales
+      phase === "fail" || isConstancia || isDatosRegistrales || isCcma
         ? []
         : params.kinds.map((kind) => {
             const artifactOf = (suffix: "csv" | "xlsx") =>
@@ -859,6 +995,8 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
       kinds,
       documents,
       report,
+      noCcma: isCcma && ccmaJobState({ phase, errorCode: job.errorCode }) === "no-ccma",
+      ccmaFiles,
       filesDeleted: job.filesDeletedAt !== null,
       monotributista,
       notice,
@@ -882,5 +1020,12 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
     files,
     filesDeletedJobs: jobs.filter((job) => job.filesDeleted).length,
     retryableJobs: jobs.filter((job) => job.retryable).length,
+    ccma: ccmaParams
+      ? {
+          ...ccmaParams,
+          months: ccmaMonthCount(ccmaParams),
+          calculationDates: [...calculationDates].sort(),
+        }
+      : null,
   };
 }

@@ -31,8 +31,13 @@ import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 
-import { checkGestionPeriodAction, launchGestionAction } from "@/app/(app)/gestiones/actions";
+import {
+  checkCcmaPeriodAction,
+  checkGestionPeriodAction,
+  launchGestionAction,
+} from "@/app/(app)/gestiones/actions";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { CcmaSetup, type CcmaLauncherConfig, type CcmaSetupValue } from "@/components/ccma-setup";
 import { ConstanciaStatus, MonotributistaPill } from "@/components/constancia-status";
 import { ChevronRightIcon, CircleCheckIcon, FileIcon, SheetIcon } from "@/components/gestion-icons";
 import { formatDate } from "@/lib/client-labels";
@@ -54,6 +59,11 @@ import {
 } from "@/lib/gestion-form";
 import { inclusiveDays, periodPresets, yesterdayOf } from "@/lib/gestion-presets";
 import {
+  CCMA_OPERATION_ID,
+  CCMA_SERVICE,
+  ccmaMonthsText,
+  ccmaOutputsLabel,
+  ccmaPeriodText,
   CONSTANCIA_OPERATION_ID,
   DATOS_REGISTRALES_OPERATION_ID,
   estimateConstanciaSeconds,
@@ -117,10 +127,13 @@ export function GestionLauncher({
   clients: allClients,
   operation,
   today,
+  ccma: ccmaConfig,
 }: {
   clients: LauncherClient[];
   operation: GestionOperation;
   today: string;
+  /** CCMA only: the operation's quick choices and copy (design/ccma/01). */
+  ccma?: CcmaLauncherConfig;
 }) {
   const presets = React.useMemo(() => periodPresets(today), [today]);
   const initial = presets[0]!;
@@ -132,17 +145,38 @@ export function GestionLauncher({
   const isDatosRegistrales = operationId === DATOS_REGISTRALES_OPERATION_ID;
   // Shared by the Sistema registral operations: persons with "Sistema registral", no period.
   const isRegistral = isRegistralOperation(operationId);
+  // CCMA: its own period (months), outputs and persons (design/ccma/01).
+  const isCcma = operationId === CCMA_OPERATION_ID && ccmaConfig !== undefined;
+  // Operations with their own setup skip the Mis Comprobantes period and its check.
+  const ownPeriod = isRegistral || isCcma;
   // The service each operation needs decides which persons can be chosen.
   const clients = React.useMemo(
     () =>
-      isRegistral
+      isRegistral || isCcma
         ? allClients.map((c) => ({
             ...c,
-            persons: c.persons.map((p) => ({ ...p, hasService: p.registral })),
+            persons: c.persons.map((p) => ({ ...p, hasService: isCcma ? p.ccma : p.registral })),
           }))
         : allClients,
-    [allClients, isRegistral],
+    [allClients, isRegistral, isCcma],
   );
+  const serviceName = isCcma
+    ? CCMA_SERVICE
+    : isRegistral
+      ? REGISTRAL_SERVICE
+      : MIS_COMPROBANTES_SERVICE;
+  const firstCcmaPreset = ccmaConfig?.presets[0];
+  const [ccmaSetup, setCcmaSetup] = React.useState<CcmaSetupValue>({
+    periodFrom: firstCcmaPreset?.periodFrom ?? "",
+    periodTo: firstCcmaPreset?.periodTo ?? "",
+    outputs: ["xlsx"],
+  });
+  // What the server answered for one CCMA period (issues and month count).
+  const [ccmaVerified, setCcmaVerified] = React.useState<{
+    period: string;
+    issues: string[];
+    months: number;
+  } | null>(null);
   const [kind, setKind] = React.useState<KindChoice>("ambos");
   const [from, setFrom] = React.useState(initial.from);
   const [to, setTo] = React.useState(initial.to);
@@ -166,7 +200,7 @@ export function GestionLauncher({
 
   const periodId = `${from}|${to}`;
   React.useEffect(() => {
-    if (isRegistral || !from || !to) return;
+    if (ownPeriod || !from || !to) return;
     let cancelled = false;
     void checkGestionPeriodAction({ dateFrom: from, dateTo: to }).then((result) => {
       if (!cancelled) {
@@ -176,10 +210,43 @@ export function GestionLauncher({
     return () => {
       cancelled = true;
     };
-  }, [from, to, periodId, isRegistral]);
+  }, [from, to, periodId, ownPeriod]);
+
+  const ccmaPeriodId = `${ccmaSetup.periodFrom}|${ccmaSetup.periodTo}`;
+  React.useEffect(() => {
+    if (!isCcma) return;
+    let cancelled = false;
+    const [periodFrom, periodTo] = ccmaPeriodId.split("|");
+    void checkCcmaPeriodAction({ periodFrom, periodTo }).then((result) => {
+      if (cancelled) return;
+      setCcmaVerified(
+        result.ok
+          ? {
+              period: ccmaPeriodId,
+              issues: result.issues.map((issue) => issue.message),
+              months: result.months,
+            }
+          : { period: ccmaPeriodId, issues: [result.error], months: 0 },
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isCcma, ccmaPeriodId]);
+  // null while the server has not answered for the current months.
+  const ccmaCheck =
+    isCcma && ccmaVerified?.period === ccmaPeriodId
+      ? { issues: ccmaVerified.issues, months: ccmaVerified.months }
+      : null;
+  const ccmaReady =
+    ccmaCheck !== null && ccmaCheck.issues.length === 0 && ccmaSetup.outputs.length > 0;
+  const ccmaPeriodSummary =
+    ccmaCheck && ccmaCheck.issues.length === 0
+      ? `${ccmaPeriodText(ccmaSetup.periodFrom, ccmaSetup.periodTo)} (${ccmaMonthsText(ccmaCheck.months)})`
+      : "—";
 
   // null while the server has not answered for the current dates. Sistema registral has no period.
-  const issues: string[] | null = isRegistral
+  const issues: string[] | null = ownPeriod
     ? []
     : !from || !to
       ? ["Completá las dos fechas."]
@@ -193,17 +260,29 @@ export function GestionLauncher({
   const counts = summarizeSelection(selection);
   const kinds = kindsFor(kind);
   const estimateInput = { clients: counts.clients, persons: counts.persons, kinds: kinds.length };
+  // CCMA: one calculation per person, like Datos registrales' one PDF per person.
   const estimate = isConstancia
     ? estimateConstanciaSeconds(estimateInput)
-    : isDatosRegistrales
+    : isDatosRegistrales || isCcma
       ? estimateDatosRegistralesSeconds(estimateInput)
       : estimateSeconds(estimateInput);
   // kinds: 2 skips the "menos de 1 minuto" shortcut, which is for one download of one kind.
   const estimateText = estimate
-    ? formatEstimate(estimate, isRegistral ? { ...estimateInput, kinds: 2 } : estimateInput)
+    ? formatEstimate(estimate, ownPeriod ? { ...estimateInput, kinds: 2 } : estimateInput)
     : null;
-  const blocker = issues?.[0] ?? (counts.clients === 0 ? "Elegí al menos un cliente." : null);
-  const canLaunch = issues !== null && issues.length === 0 && counts.clients > 0 && !pending;
+  const blocker = isCcma
+    ? counts.clients === 0
+      ? "Elegí al menos un cliente."
+      : ccmaReady
+        ? null
+        : "Revisá el período o la salida."
+    : (issues?.[0] ?? (counts.clients === 0 ? "Elegí al menos un cliente." : null));
+  const canLaunch =
+    issues !== null &&
+    issues.length === 0 &&
+    counts.clients > 0 &&
+    !pending &&
+    (!isCcma || ccmaReady);
 
   const visible = clients.filter((c) => {
     const q = query.trim().toLowerCase();
@@ -246,9 +325,11 @@ export function GestionLauncher({
     startTransition(async () => {
       const targets = Object.entries(selection).map(([clientId, cuits]) => ({ clientId, cuits }));
       const result = await launchGestionAction(
-        isRegistral
-          ? { operation: operationId, targets }
-          : { operation: operationId, kinds, dateFrom: from, dateTo: to, targets },
+        isCcma
+          ? { operation: operationId, ...ccmaSetup, targets }
+          : isRegistral
+            ? { operation: operationId, targets }
+            : { operation: operationId, kinds, dateFrom: from, dateTo: to, targets },
       );
       setConfirmOpen(false);
       if (!result.ok) {
@@ -286,7 +367,10 @@ export function GestionLauncher({
           </span>
           <div>
             <h1 className="text-[30px] leading-tight font-semibold">{displayTitle}</h1>
-            <p className="mt-1 max-w-[64ch] text-muted-foreground">{operation.description}</p>
+            <p className="mt-1 max-w-[64ch] text-muted-foreground">
+              {isCcma ? "Cuenta corriente de monotributistas y autónomos. " : null}
+              {operation.description}
+            </p>
           </div>
         </div>
         <Link
@@ -306,6 +390,14 @@ export function GestionLauncher({
         <div className="mt-6">
           <DatosRegistralesExplanation />
         </div>
+      ) : isCcma && ccmaConfig ? (
+        <CcmaSetup
+          config={ccmaConfig}
+          today={today}
+          value={ccmaSetup}
+          check={ccmaCheck}
+          onChange={setCcmaSetup}
+        />
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[5fr_6fr]">
           <section
@@ -539,7 +631,7 @@ export function GestionLauncher({
                     key={client.id}
                     client={client}
                     constancia={isConstancia}
-                    registral={isRegistral}
+                    serviceName={serviceName}
                     selected={selection[client.id]}
                     open={expanded[client.id]}
                     onToggleClient={(on) => {
@@ -573,14 +665,21 @@ export function GestionLauncher({
           {counts.persons === 1 ? "persona" : "personas"} ={" "}
           {plural(counts.persons, "trabajo", "trabajos")}
         </span>
-        <span>
-          {isConstancia
-            ? "Constancia de inscripción"
-            : isDatosRegistrales
-              ? "Datos registrales"
-              : kindsLabel(kinds)}
-        </span>
-        {!isRegistral && issues !== null && issues.length === 0 ? (
+        {isCcma ? (
+          <>
+            <span className="tabular-nums">{ccmaPeriodSummary}</span>
+            <span>{ccmaOutputsLabel(ccmaSetup.outputs)}</span>
+          </>
+        ) : (
+          <span>
+            {isConstancia
+              ? "Constancia de inscripción"
+              : isDatosRegistrales
+                ? "Datos registrales"
+                : kindsLabel(kinds)}
+          </span>
+        )}
+        {!ownPeriod && issues !== null && issues.length === 0 ? (
           <span className="tabular-nums">
             {isoToDisplay(from)} al {isoToDisplay(to)}
           </span>
@@ -616,7 +715,9 @@ export function GestionLauncher({
                   ? "imprimir sus constancias de inscripción."
                   : isDatosRegistrales
                     ? "exportar sus Datos registrales."
-                    : "descargar sus comprobantes."}
+                    : isCcma
+                      ? "calcular su deuda en el CCMA."
+                      : "descargar sus comprobantes."}
               </p>
               <ul className="rounded-lg border border-border bg-secondary px-3.5 py-1">
                 {[
@@ -633,15 +734,22 @@ export function GestionLauncher({
                           ["Qué obtenés", "1 PDF por persona, tal cual lo exporta ARCA"],
                           ["Se guarda", "183 días desde la descarga"],
                         ]
-                      : [
-                          ["Tipo", kindsLabel(kinds)],
-                          [
-                            "Período",
-                            days === null
-                              ? "—"
-                              : `${isoToDisplay(from)} al ${isoToDisplay(to)} (${plural(days, "día", "días")})`,
-                          ],
-                        ]),
+                      : isCcma
+                        ? [
+                            ["Período", ccmaPeriodSummary],
+                            ["Fecha de cálculo", "El día en que corre cada trabajo"],
+                            ["Qué obtenés por persona", ccmaOutputsLabel(ccmaSetup.outputs)],
+                            ["Se guarda", "183 días desde la descarga"],
+                          ]
+                        : [
+                            ["Tipo", kindsLabel(kinds)],
+                            [
+                              "Período",
+                              days === null
+                                ? "—"
+                                : `${isoToDisplay(from)} al ${isoToDisplay(to)} (${plural(days, "día", "días")})`,
+                            ],
+                          ]),
                   ["Clientes", String(counts.clients)],
                   ["Personas", String(counts.persons)],
                   ["Trabajos", `${counts.persons} (uno por persona)`],
@@ -799,7 +907,7 @@ function personsSummary(
 function ClientRows({
   client,
   constancia,
-  registral,
+  serviceName,
   selected,
   open: openState,
   onToggleClient,
@@ -808,7 +916,7 @@ function ClientRows({
 }: {
   client: LauncherClient;
   constancia: boolean;
-  registral: boolean;
+  serviceName: string;
   selected: string[] | undefined;
   open: boolean | undefined;
   onToggleClient: (on: boolean) => void;
@@ -934,7 +1042,7 @@ function ClientRows({
                       clientId={client.id}
                       person={person}
                       constancia={constancia}
-                      registral={registral}
+                      serviceName={serviceName}
                       first={index === 0}
                       checked={selected?.includes(person.cuit) ?? false}
                       onChange={(value) => onTogglePerson(person.cuit, value)}
@@ -975,7 +1083,7 @@ function PersonRow({
   clientId,
   person,
   constancia,
-  registral,
+  serviceName,
   first,
   checked,
   onChange,
@@ -983,7 +1091,7 @@ function PersonRow({
   clientId: string;
   person: LauncherPerson;
   constancia: boolean;
-  registral: boolean;
+  serviceName: string;
   first: boolean;
   checked: boolean;
   onChange: (value: boolean) => void;
@@ -1026,8 +1134,7 @@ function PersonRow({
           className="col-span-2 col-start-2 flex items-start gap-1.5 text-[13px] text-muted-foreground"
         >
           <Lock className="mt-0.5 size-[15px] flex-none" aria-hidden="true" />
-          No tiene el servicio “{registral ? REGISTRAL_SERVICE : MIS_COMPROBANTES_SERVICE}” delegado
-          en ARCA, por eso no se puede elegir.
+          No tiene el servicio “{serviceName}” delegado en ARCA, por eso no se puede elegir.
         </p>
       ) : null}
     </li>

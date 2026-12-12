@@ -1,6 +1,8 @@
+import { Badge } from "@gestion-arca/ui/components/badge";
 import { buttonVariants } from "@gestion-arca/ui/components/button";
 import {
   ArrowLeft,
+  CircleX,
   Clock,
   Info,
   LoaderCircle,
@@ -15,6 +17,7 @@ import { MonotributistaPill } from "@/components/constancia-status";
 import {
   ArchiveIcon,
   ArrowRightIcon,
+  CircleCheckIcon,
   DownloadIcon,
   FileIcon,
   SheetIcon,
@@ -26,8 +29,18 @@ import { formatDateTime } from "@/lib/client-labels";
 import { clientEditHref } from "@/lib/client-origin";
 import { estimateSeconds, formatEstimate } from "@/lib/gestion-form";
 import {
+  CCMA_OUTPUT_LABELS,
+  CCMA_STATE_LABELS,
+  ccmaCalculationText,
+  ccmaCountsText,
+  ccmaJobState,
+  ccmaMonthsText,
+  ccmaOutputsLabel,
+  ccmaPeriodText,
   CONSTANCIA_OPERATION_ID,
   countByPhase,
+  countCcmaStates,
+  NO_CCMA_NOTE,
   DATOS_REGISTRALES_OPERATION_ID,
   estimateConstanciaSeconds,
   estimateDatosRegistralesSeconds,
@@ -41,6 +54,8 @@ import {
 } from "@/lib/gestion-states";
 import {
   getGestion,
+  type GestionCcmaFileView,
+  type GestionDetail,
   type GestionDocumentView,
   type GestionJobView,
   type GestionKindView,
@@ -55,11 +70,16 @@ const TH = "border-b border-border px-5 py-3 font-semibold";
 const PILL =
   "inline-flex items-center rounded-full border border-border-strong bg-secondary px-2 py-px text-xs font-semibold whitespace-nowrap text-muted-foreground";
 
-type Filter = Phase | "all" | "warn";
+type Filter = Phase | "all" | "warn" | "sin-ccma";
 
-function parseFilter(value: string | string[] | undefined, constancia: boolean): Filter {
+function parseFilter(
+  value: string | string[] | undefined,
+  constancia: boolean,
+  ccma = false,
+): Filter {
   const first = Array.isArray(value) ? value[0] : value;
   if (constancia && first === "aviso") return "warn";
+  if (ccma && first === "sin-ccma") return "sin-ccma";
   return PHASES.find((phase) => phase === first) ?? "all";
 }
 
@@ -71,17 +91,42 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
 
   const constancia = detail.operationId === CONSTANCIA_OPERATION_ID;
   const datos = detail.operationId === DATOS_REGISTRALES_OPERATION_ID;
+  // CCMA: «Sin CCMA» is its own state, not a failure (design/ccma/04-gestion-ccma.html).
+  const ccma = detail.ccma;
   const title = operationTitle(detail.operationId, detail.operationLabel);
-  const filter = parseFilter((await searchParams).estado, constancia);
+  const filter = parseFilter((await searchParams).estado, constancia, ccma !== null);
   const phases = detail.jobs.map((job) => job.phase);
-  const counts = { ...countByPhase(phases), warn: detail.jobs.filter((j) => j.notice).length };
+  const noCcmaJobs = detail.jobs.filter((job) => job.noCcma).length;
+  const byPhase = countByPhase(phases);
+  const counts = {
+    ...byPhase,
+    fail: byPhase.fail - noCcmaJobs,
+    warn: detail.jobs.filter((j) => j.notice).length,
+    "sin-ccma": noCcmaJobs,
+  };
+  const ccmaCounts = ccma
+    ? countCcmaStates(
+        detail.jobs.map((job) => ({
+          phase: job.phase,
+          errorCode: job.noCcma ? "NO_CCMA" : null,
+        })),
+      )
+    : null;
   const { total, done, failed, active } = detail.progress;
   const rows = detail.jobs.filter((job) =>
-    filter === "all" ? true : filter === "warn" ? job.notice !== null : job.phase === filter,
+    filter === "all"
+      ? true
+      : filter === "warn"
+        ? job.notice !== null
+        : filter === "sin-ccma"
+          ? job.noCcma
+          : job.phase === filter && !(filter === "fail" && job.noCcma),
   );
   const monotributistas = detail.jobs.filter((job) => job.phase === "done" && job.monotributista);
   const [launchedDate = "", launchedTime = ""] = formatDateTime(detail.createdAt).split(" ");
-  const blocked = failed - detail.retryableJobs;
+  // «Sin CCMA» jobs need nothing from the accountant: they are not counted as blocked failures.
+  const blocked = failed - noCcmaJobs - detail.retryableJobs;
+  const realFailures = failed - noCcmaJobs;
 
   const waiting = detail.jobs.filter((job) => job.phase !== "done" && job.phase !== "fail");
   const remaining = {
@@ -91,7 +136,7 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
   };
   const remainingEstimate = constancia
     ? estimateConstanciaSeconds(remaining)
-    : datos
+    : datos || ccma
       ? estimateDatosRegistralesSeconds(remaining)
       : estimateSeconds(remaining);
 
@@ -100,20 +145,31 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
       ? remainingEstimate
         ? `Quedan ${formatEstimate(remainingEstimate, remaining)} aproximados`
         : ""
-      : failed > 0
-        ? `${failed} ${failed === 1 ? "trabajo falló" : "trabajos fallaron"}`
+      : realFailures > 0
+        ? `${realFailures} ${realFailures === 1 ? "trabajo falló" : "trabajos fallaron"}`
         : "Terminó sin fallas";
 
-  const filterLabels: [Filter, string][] = [
-    ["all", "Todos"],
-    ["queue", phaseLabel("queue")],
-    ["turn", phaseLabel("turn")],
-    ["login", phaseLabel("login")],
-    ["down", phaseLabel("down", detail.operationId)],
-    ["done", "Listos"],
-    ["fail", "Fallaron"],
-    ...(constancia ? ([["warn", "Con aviso"]] as [Filter, string][]) : []),
-  ];
+  const filterLabels: [Filter, string][] = ccma
+    ? [
+        ["all", "Todos"],
+        ["queue", phaseLabel("queue")],
+        ["turn", phaseLabel("turn")],
+        ["login", phaseLabel("login")],
+        ["down", phaseLabel("down", detail.operationId)],
+        ["done", "Completados"],
+        ["fail", "Fallidos"],
+        ["sin-ccma", "Sin CCMA"],
+      ]
+    : [
+        ["all", "Todos"],
+        ["queue", phaseLabel("queue")],
+        ["turn", phaseLabel("turn")],
+        ["login", phaseLabel("login")],
+        ["down", phaseLabel("down", detail.operationId)],
+        ["done", "Listos"],
+        ["fail", "Fallaron"],
+        ...(constancia ? ([["warn", "Con aviso"]] as [Filter, string][]) : []),
+      ];
 
   return (
     <div className="mx-auto flex max-w-[1180px] flex-col pb-10">
@@ -156,7 +212,9 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
           Resumen de la gestión
         </h2>
         <dl className="grid gap-x-7 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-          {datos ? (
+          {ccma && ccmaCounts ? (
+            <CcmaSummary ccma={ccma} counts={ccmaCounts} />
+          ) : datos ? (
             <div>
               <dt className="text-[13px] font-semibold text-muted-foreground">Qué se descarga</dt>
               <dd className="mt-0.5">Datos registrales</dd>
@@ -203,14 +261,20 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
               </div>
             </>
           )}
-          <div>
-            <dt className="text-[13px] font-semibold text-muted-foreground">Clientes</dt>
-            <dd className="mt-0.5 tabular-nums">{detail.clients}</dd>
-          </div>
-          <div>
-            <dt className="text-[13px] font-semibold text-muted-foreground">Personas (trabajos)</dt>
-            <dd className="mt-0.5 tabular-nums">{total}</dd>
-          </div>
+          {ccma ? null : (
+            <>
+              <div>
+                <dt className="text-[13px] font-semibold text-muted-foreground">Clientes</dt>
+                <dd className="mt-0.5 tabular-nums">{detail.clients}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] font-semibold text-muted-foreground">
+                  Personas (trabajos)
+                </dt>
+                <dd className="mt-0.5 tabular-nums">{total}</dd>
+              </div>
+            </>
+          )}
           {datos ? (
             <div>
               <dt className="text-[13px] font-semibold text-muted-foreground">Se guardan</dt>
@@ -283,7 +347,15 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
             )}
             <p className="mt-1.5 text-[13px] text-muted-foreground">
               {active > 0 ? "Por ahora incluye " : "Incluye "}
-              {datos ? (
+              {ccma ? (
+                <>
+                  <b>
+                    {detail.files} {detail.files === 1 ? "archivo" : "archivos"}
+                  </b>{" "}
+                  de los {done} trabajos completados: {ccmaOutputsLabel(ccma.outputs)}. Cada archivo
+                  se guarda 183 días desde su descarga.
+                </>
+              ) : datos ? (
                 <>
                   <b>{detail.files} PDF</b> de los {done} trabajos listos. Cada PDF se guarda 183
                   días desde su descarga.
@@ -303,7 +375,7 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
             </p>
           </div>
         )}
-        {failed > 0 && active === 0 ? (
+        {realFailures > 0 && active === 0 ? (
           <div>
             <GestionRetry runId={detail.id} count={detail.retryableJobs} />
             <p className="mt-1.5 max-w-[46ch] text-[13px] text-muted-foreground">
@@ -337,57 +409,63 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
           ))}
       </nav>
 
-      <table className="mt-3.5 w-full table-fixed border-collapse border border-border bg-card">
-        <caption className="sr-only">Trabajos de la gestión: uno por cliente y persona</caption>
-        <thead>
-          <tr className="bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase">
-            <th scope="col" className={cn(TH, "w-[30%]")}>
-              Cliente → persona
-            </th>
-            <th scope="col" className={cn(TH, "w-[30%]")}>
-              Estado
-            </th>
-            <th scope="col" className={TH}>
-              {datos
-                ? "Datos registrales en PDF"
-                : constancia
-                  ? "Constancias en PDF"
-                  : "Comprobantes y archivos"}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((job) => (
-            <tr key={job.id} className="border-b border-border align-top last:border-b-0">
-              <td className="px-5 py-3.5">
-                <Who job={job} constancia={constancia} />
-              </td>
-              <td className="px-5 py-3.5">
-                <PhaseBadge phase={job.phase} operation={detail.operationId} />
-                <JobNote job={job} operation={detail.operationId} />
-                {job.retryable ? (
-                  <div className="mt-2">
-                    <GestionRetry
-                      runId={detail.id}
-                      count={1}
-                      job={{ id: job.id, label: `${job.clientName} → ${job.personName}` }}
-                    />
-                  </div>
-                ) : null}
-              </td>
-              <td className="px-5 py-3.5">
-                <Results job={job} constancia={constancia} datos={datos} />
-              </td>
+      {ccma ? (
+        <CcmaTable runId={detail.id} jobs={rows} operation={detail.operationId} />
+      ) : (
+        <table className="mt-3.5 w-full table-fixed border-collapse border border-border bg-card">
+          <caption className="sr-only">Trabajos de la gestión: uno por cliente y persona</caption>
+          <thead>
+            <tr className="bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase">
+              <th scope="col" className={cn(TH, "w-[30%]")}>
+                Cliente → persona
+              </th>
+              <th scope="col" className={cn(TH, "w-[30%]")}>
+                Estado
+              </th>
+              <th scope="col" className={TH}>
+                {datos
+                  ? "Datos registrales en PDF"
+                  : constancia
+                    ? "Constancias en PDF"
+                    : "Comprobantes y archivos"}
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((job) => (
+              <tr key={job.id} className="border-b border-border align-top last:border-b-0">
+                <td className="px-5 py-3.5">
+                  <Who job={job} constancia={constancia} />
+                </td>
+                <td className="px-5 py-3.5">
+                  <PhaseBadge phase={job.phase} operation={detail.operationId} />
+                  <JobNote job={job} operation={detail.operationId} />
+                  {job.retryable ? (
+                    <div className="mt-2">
+                      <GestionRetry
+                        runId={detail.id}
+                        count={1}
+                        job={{ id: job.id, label: `${job.clientName} → ${job.personName}` }}
+                      />
+                    </div>
+                  ) : null}
+                </td>
+                <td className="px-5 py-3.5">
+                  <Results job={job} constancia={constancia} datos={datos} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <p className="mt-3.5 text-[13px] text-muted-foreground">
-        {datos
-          ? "Cada trabajo es un cliente y una persona. El PDF es el reporte de Datos registrales que exporta ARCA, sin cambios."
-          : constancia
-            ? "Cada trabajo es un cliente y una persona. El PDF es la constancia que imprime ARCA, sin cambios. El verificador es el número que ARCA imprime en la constancia: sirve para comprobar que es auténtica. Los avisos son informativos: el trabajo se completó igual. ARCA decide quién es monotributista; si lo marcado no coincide, te lo avisamos."
-            : "Cada trabajo es un cliente y una persona. Los que comparten cliente comparten el ingreso a ARCA. El CSV es el original de ARCA; el Excel lo generamos nosotros a partir de él."}
+        {ccma
+          ? "Los archivos se guardan 183 días. El Excel trae una fila por período e impuesto; el PDF es la página «Última deuda calculada» de ARCA."
+          : datos
+            ? "Cada trabajo es un cliente y una persona. El PDF es el reporte de Datos registrales que exporta ARCA, sin cambios."
+            : constancia
+              ? "Cada trabajo es un cliente y una persona. El PDF es la constancia que imprime ARCA, sin cambios. El verificador es el número que ARCA imprime en la constancia: sirve para comprobar que es auténtica. Los avisos son informativos: el trabajo se completó igual. ARCA decide quién es monotributista; si lo marcado no coincide, te lo avisamos."
+              : "Cada trabajo es un cliente y una persona. Los que comparten cliente comparten el ingreso a ARCA. El CSV es el original de ARCA; el Excel lo generamos nosotros a partir de él."}
       </p>
     </div>
   );
@@ -746,5 +824,212 @@ function KindResult({ job, kind }: { job: GestionJobView; kind: GestionKindView 
         ) : null}
       </span>
     </>
+  );
+}
+
+type CcmaDetail = NonNullable<GestionDetail["ccma"]>;
+
+/** Período, Fecha de cálculo, Salida and Trabajos (design/ccma/04-gestion-ccma.html). */
+function CcmaSummary({
+  ccma,
+  counts,
+}: {
+  ccma: CcmaDetail;
+  counts: ReturnType<typeof countCcmaStates>;
+}) {
+  const calculation = ccmaCalculationText(ccma.calculationDates);
+  const items: [string, React.ReactNode, string, boolean][] = [
+    ["Período", ccmaPeriodText(ccma.periodFrom, ccma.periodTo), ccmaMonthsText(ccma.months), true],
+    [
+      "Fecha de cálculo",
+      calculation ?? "—",
+      calculation ? "El día en que corrió" : "El día en que corre cada trabajo",
+      true,
+    ],
+    [
+      "Salida",
+      ccmaOutputsLabel(ccma.outputs),
+      ccma.outputs.length > 1 ? "Uno de cada por persona" : "Uno por persona",
+      false,
+    ],
+    ["Trabajos", String(counts.all), ccmaCountsText(counts), true],
+  ];
+  return (
+    <>
+      {items.map(([label, value, note, numeric]) => (
+        <div key={label}>
+          <dt className="text-[13px] font-semibold text-muted-foreground">{label}</dt>
+          <dd className={cn("mt-0.5", numeric && "tabular-nums")}>{value}</dd>
+          {note ? <dd className="text-[13px] text-muted-foreground">{note}</dd> : null}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** One row per person: who, the state and the files (design/ccma/04-gestion-ccma.html). */
+function CcmaTable({
+  runId,
+  jobs,
+  operation,
+}: {
+  runId: string;
+  jobs: GestionJobView[];
+  operation: string;
+}) {
+  return (
+    <table className="mt-3.5 w-full table-fixed border-collapse border border-border bg-card">
+      <caption className="sr-only">Resultado por persona</caption>
+      <thead>
+        <tr className="bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase">
+          <th scope="col" className={cn(TH, "w-[30%]")}>
+            Persona
+          </th>
+          <th scope="col" className={cn(TH, "w-[18%]")}>
+            Estado
+          </th>
+          <th scope="col" className={TH}>
+            Archivos
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {jobs.map((job) => {
+          const state = ccmaJobState({
+            phase: job.phase,
+            errorCode: job.noCcma ? "NO_CCMA" : null,
+          });
+          return (
+            <tr key={job.id} className="border-b border-border align-top last:border-b-0">
+              <td className="px-5 py-3.5">
+                <b className="block font-semibold [overflow-wrap:anywhere]">{job.personName}</b>
+                <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
+                  {job.cuit}
+                </span>
+                {job.own ? null : (
+                  <small className="block text-[13px] text-muted-foreground">
+                    representada por {job.clientName}
+                  </small>
+                )}
+              </td>
+              <td className="px-5 py-3.5">
+                {state === "done" ? (
+                  <Badge variant="success">
+                    <CircleCheckIcon aria-hidden="true" />
+                    {CCMA_STATE_LABELS.done}
+                  </Badge>
+                ) : state === "fail" ? (
+                  <Badge variant="failed">
+                    <CircleX aria-hidden="true" />
+                    {CCMA_STATE_LABELS.fail}
+                  </Badge>
+                ) : state === "no-ccma" ? (
+                  <Badge variant="queued">
+                    <Info aria-hidden="true" />
+                    {CCMA_STATE_LABELS["no-ccma"]}
+                  </Badge>
+                ) : (
+                  <>
+                    <PhaseBadge phase={job.phase} operation={operation} />
+                    <JobNote job={job} operation={operation} />
+                  </>
+                )}
+              </td>
+              <td className="px-5 py-3.5">
+                <CcmaFiles runId={runId} job={job} state={state} />
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function CcmaFiles({
+  runId,
+  job,
+  state,
+}: {
+  runId: string;
+  job: GestionJobView;
+  state: ReturnType<typeof ccmaJobState>;
+}) {
+  if (state === "no-ccma") {
+    return <p className="text-[13px] text-muted-foreground">{NO_CCMA_NOTE}</p>;
+  }
+  if (state === "fail") {
+    return (
+      <div className="flex flex-col items-start gap-2.5">
+        <JobNote job={job} operation="ccma" />
+        {job.retryable ? (
+          <GestionRetry
+            runId={runId}
+            count={1}
+            job={{ id: job.id, label: `${job.clientName} → ${job.personName}` }}
+          />
+        ) : null}
+      </div>
+    );
+  }
+  if (job.filesDeleted) {
+    return <span className="text-muted-foreground">{FILES_DELETED_LABEL}</span>;
+  }
+  if (state !== "done") {
+    return (
+      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        {state === "down" ? (
+          <>
+            <LoaderCircle
+              className="size-3.5 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            Calculando la deuda…
+          </>
+        ) : (
+          "Pendiente"
+        )}
+      </span>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {job.ccmaFiles.map((file) => (
+        <CcmaFileCard key={file.artifactId} file={file} />
+      ))}
+    </div>
+  );
+}
+
+function CcmaFileCard({ file }: { file: GestionCcmaFileView }) {
+  const Icon = file.output === "xlsx" ? SheetIcon : FileIcon;
+  return (
+    <div className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-lg border border-border bg-card px-2.5 py-2">
+      <Icon className="size-4 self-start text-primary" aria-hidden="true" />
+      <b className="font-mono text-[13px] font-semibold [overflow-wrap:anywhere]">
+        {file.fileName}
+      </b>
+      <span className="col-start-3 row-span-2 row-start-1 self-center">
+        <a
+          href={`/api/artifacts/${file.artifactId}`}
+          download
+          aria-label={`Descargar ${file.fileName}`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <DownloadIcon aria-hidden="true" />
+          Descargar
+        </a>
+      </span>
+      <small className="col-start-2 text-[13px] text-muted-foreground">
+        {CCMA_OUTPUT_LABELS[file.output]} ·{" "}
+        <span className="tabular-nums">{formatSize(file.sizeBytes)}</span>
+        {file.deleteAfter ? (
+          <>
+            {" · se borra el "}
+            <span className="tabular-nums">{isoToDisplay(file.deleteAfter)}</span>
+          </>
+        ) : null}
+      </small>
+    </div>
   );
 }

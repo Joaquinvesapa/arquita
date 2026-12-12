@@ -27,6 +27,7 @@ function makeClient(over: Partial<LauncherClient> = {}): LauncherClient {
         own: true,
         hasService: true,
         registral: true,
+        ccma: true,
         monotributista: false,
         monotributistaWhy: null,
         constancia: { status: "never", validUntil: null, daysLeft: null },
@@ -58,6 +59,7 @@ describe("buildServiceCatalog", () => {
             own: true,
             hasService: false,
             registral: true,
+            ccma: true,
             monotributista: false,
             monotributistaWhy: null,
             constancia: { status: "never", validUntil: null, daysLeft: null },
@@ -106,19 +108,47 @@ describe("buildServiceCatalog", () => {
 
   it("provides sensible fallback metadata for future operations registered in @gestion-arca/arca", () => {
     const catalog = buildServiceCatalog(
-      [{ id: "ccma", label: "Consultar CCMA", description: "Cuenta corriente." }],
+      [{ id: "future-op", label: "Consultar algo", description: "Algo de ARCA." }],
       [makeClient()],
     );
 
     expect(catalog).toEqual([
       {
-        id: "ccma",
-        title: "Consultar CCMA",
-        description: "Cuenta corriente.",
+        id: "future-op",
+        title: "Consultar algo",
+        description: "Algo de ARCA.",
         eyebrow: "Servicio ARCA",
         category: "Otros",
         output: "Archivos de ARCA",
         icon: "grid",
+        readyClients: 1,
+      },
+    ]);
+  });
+});
+
+describe("buildServiceCatalog for CCMA (design/ccma)", () => {
+  it("has its own card: «CCMA», cuenta corriente, Excel y PDF de ARCA", () => {
+    const catalog = buildServiceCatalog(
+      [
+        {
+          id: "ccma",
+          label: "CCMA: cuenta corriente de monotributistas y autónomos",
+          description: "Bajá la deuda de ARCA de un período.",
+        },
+      ],
+      [makeClient({ id: "c1" }), makeClient({ id: "c2", active: false })],
+    );
+
+    expect(catalog).toEqual([
+      {
+        id: "ccma",
+        title: "CCMA",
+        description: "Bajá la deuda de ARCA de un período.",
+        eyebrow: "Cuenta corriente",
+        category: "Cuenta corriente",
+        output: "Excel y PDF de ARCA",
+        icon: "sheet",
         readyClients: 1,
       },
     ]);
