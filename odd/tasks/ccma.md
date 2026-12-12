@@ -102,3 +102,9 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
   session (it reads the main checkout's `design/`); the artboards were opened in the browser instead.
 - L7 User: "Me gusta la 1, vamos a ir con esa." → S7 (launcher 01, detail 04). Retention (183 days, copied from the
   other gestiones) and the «Sin CCMA» wording stay as drawn unless the user changes them.
+- L10 User (live run): "Hubo un fallo y es que con murias no encontro deuda pero si hubo deudas cuando investigamos.
+  Revisa la causa". Job FAILED with UNEXPECTED_PAGE «CCMA no mostró la última deuda calculada» (01/2026–12/2026).
+  Live read-only replay: P04 omits `select#rango` when the range has ≤ 12 períodos (hidden `rango` only); the code
+  detected P04 by that selector and always picked 48. Also «Elegir CUIT» lands on P02 and the code re-submitted it.
+  Card title `ccam` confirmed. Fixed test-first (RED: 9/15 failing with the live error; GREEN 15/15); `pnpm check`
+  exit 0 (arca 197). Commit: the fix commit after this entry.

@@ -6,7 +6,7 @@ import { CCMA_SERVICE_ID } from "./index.ts";
  * Offline stand-in for the ARCA portal card and CCMA (servicios2.afip.gob.ar/.../ccam/), served
  * through Playwright routing and modelled on docs/arca/ccma.md: the CUIT picker, the CCMA home
  * with its header, P02 «RECÁLCULO DE DEUDA A FECHA» and P04 «ÚLTIMA DEUDA CALCULADA» with the
- * `select#rango` and the ajax table with `#mas0` pagination. Synthetic data only.
+ * `select#rango` (only for ranges over 12 períodos, as ARCA) and the ajax table with `#mas0` pagination. Synthetic data only.
  */
 export interface FakeCcmaMovement {
   subconcepto: string;
@@ -38,6 +38,8 @@ export interface FakeCcmaOptions {
   pageSize?: number;
   /** P02 answers «CALCULO DE DEUDA» with this alert instead of calculating. */
   alert?: string;
+  /** «Elegir CUIT» lands directly on P02 (as live ARCA does) instead of the CCMA home. */
+  landOnP02?: boolean;
 }
 
 export interface FakeCcma {
@@ -51,6 +53,8 @@ export interface FakeCcma {
   defaultCalculationDate: string;
   /** Table reloads: `rango` (select changed) or `mas` (older page). */
   tableRequests: Array<{ direction: string; rango: string }>;
+  /** Requests for P02_ctacte.asp (each one a navigation to the recálculo form). */
+  p02Requests: number;
   /** Times the page called `window.print()` (IMPRIMIR). Must stay 0. */
   printRequests: number;
   /** Forbidden pages requested (VOLANTE DE PAGO and friends). Must stay empty. */
@@ -144,6 +148,7 @@ export async function installFakeCcma(
     defaultCalculationDate: today(),
     tableRequests: [],
     printRequests: 0,
+    p02Requests: 0,
     forbidden: [],
     escaped: [],
   };
@@ -215,12 +220,26 @@ function valida_fecha_calculo(){
 }
 </script>`);
 
+  // ARCA renders «Mostrar N períodos» only when the calculated range has more than 12 períodos;
+  // otherwise `rango` is a hidden input with 12 (live run, docs/arca/ccma.md).
+  const monthIndex = (label: string) => {
+    const [month, year] = label.split("/").map(Number);
+    return (year ?? 0) * 12 + (month ?? 0);
+  };
+  const rangeControl = () => {
+    const last = state.calculations.at(-1);
+    const months = last ? monthIndex(last.perhasta2) - monthIndex(last.perdesde2) + 1 : 0;
+    return months > 12
+      ? `Mostrar <select id="rango" name="rango" onchange="consultar('rango')"><option value="12" selected>12</option><option value="24">24</option><option value="36">36</option><option value="48">48</option></select> períodos`
+      : `<input type="hidden" id="rango" name="rango" value="12">`;
+  };
+
   const p04 = () =>
     html(`${header()}${menu}<h2>ÚLTIMA DEUDA CALCULADA</h2>
 <p>FECHA DE CÁLCULO: ${calculationDate}</p>
 <p>PERÍODO TOTAL CALCULADO ${state.calculations.at(-1)?.perdesde2 ?? ""} - ${state.calculations.at(-1)?.perhasta2 ?? ""}</p>
 <p>Total Saldo Deudor: 0.00</p><p>Total Saldo Acreedor: 0.00</p>
-Mostrar <select id="rango" name="rango" onchange="consultar('rango')"><option value="12" selected>12</option><option value="24">24</option><option value="36">36</option><option value="48">48</option></select> períodos
+${rangeControl()}
 <div id="contenedor">${table()}</div>
 <input type="button" name="IMPR" value="IMPRIMIR" onclick="PrintPage()">
 <input type="button" name="NuevoCalc" value="OTRO CÁLCULO">
@@ -251,7 +270,7 @@ window.print = function () { fetch("fake-print", { method: "POST" }); };
       return ok(
         route,
         html(`<p>Selecciona la CUIT a representar</p>
-<form name="frmCuit" method="post" action="principal.asp">
+<form name="frmCuit" method="post" action="${options.landOnP02 ? "P02_ctacte.asp" : "principal.asp"}">
 <select name="selectCuit">${options.persons.map((cuit) => `<option value="${cuit}">${format(cuit)}</option>`).join("")}</select>
 <input type="button" name="btnEnvia" value="Elegir CUIT" onclick="seleccionaCuit()">
 </form><script>function seleccionaCuit(){ document.frmCuit.submit(); }</script>`),
@@ -270,7 +289,15 @@ window.print = function () { fetch("fake-print", { method: "POST" }); };
       state.printRequests += 1;
       return ok(route, "");
     }
-    if (path === "P02_ctacte.asp") return ok(route, p02());
+    if (path === "P02_ctacte.asp") {
+      const picked = form.get("selectCuit");
+      if (picked) {
+        current = picked;
+        state.selected.push(picked);
+      }
+      state.p02Requests += 1;
+      return ok(route, p02());
+    }
     if (path === "P04_ctacte.asp" && request.method() === "POST" && form.get("calcula") === "S") {
       const calculation = {
         perdesde2: form.get("perdesde2") ?? "",

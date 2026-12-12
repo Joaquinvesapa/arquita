@@ -13,10 +13,7 @@ import { buildCcmaXlsx, CCMA_XLSX_MIME_TYPE } from "./xlsx.ts";
 
 export const CCMA_OPERATION = "ccma";
 
-/**
- * The portal card's `title`. Not captured in the recon (it clicked the card by its `h3`): "ccam"
- * is the service's path on servicios2.afip.gob.ar. Confirm it in the live run (odd/tasks/ccma.md T5).
- */
+/** The portal card's `title` (confirmed in the live run: the service's path on servicios2). */
 export const CCMA_SERVICE_ID = "ccam";
 export const CCMA_KINDS = { xlsx: "ccma-xlsx", pdf: "ccma-pdf" } as const;
 /** Shown by the app as «Sin CCMA» (design/ccma/04-gestion-ccma.html). */
@@ -63,8 +60,11 @@ const PICKER = "select[name=selectCuit]";
 const PICK_BUTTON = "input[name=btnEnvia]";
 const P02_FORM = "form[name=frm] input[name=perdesde2]";
 const CALCULATE = "input[name=CalDeud]";
+/** «Mostrar N períodos»: ARCA renders it only when the range has more than 12 períodos. */
 const RANGE = "select#rango";
 const TABLE = "div#contenedor";
+const P02_URL = /P02_ctacte\.asp/i;
+const P04_URL = /P04_ctacte\.asp/i;
 const OLDER = "#mas0";
 const STALE_MARK = "data-gestion-arca-stale";
 const HEADER_CUIT = /CUIT:\s*(\d{2}-?\d{8}-?\d)/i;
@@ -152,12 +152,14 @@ export function createCcma(options: CcmaOptions = {}) {
 
   /** «CUENTA CORRIENTE» → «Recálculo de Deuda a Fecha» through ARCA's own menu helper. */
   async function openRecalculation(popup: Page): Promise<void> {
+    // «Elegir CUIT» may land directly on P02: navigating again would re-submit the form.
+    if (P02_URL.test(popup.url()) && (await popup.locator(P02_FORM).isVisible())) return;
     try {
       const hasHelper = await popup.evaluate(
         () => typeof Reflect.get(globalThis, "envia") === "function",
       );
       if (hasHelper) {
-        const navigated = popup.waitForURL(/P02_ctacte\.asp/i, { timeout: timeoutMs });
+        const navigated = popup.waitForURL(P02_URL, { timeout: timeoutMs });
         await popup.evaluate(() => {
           (Reflect.get(globalThis, "envia") as (page: string) => void)("P02_ctacte.asp");
         });
@@ -198,9 +200,10 @@ export function createCcma(options: CcmaOptions = {}) {
       } catch {
         throw unexpected("CCMA no aceptó el período");
       }
+      // P04 by its own markers: «Mostrar N períodos» is missing for ranges of up to 12 períodos.
       const p04 = popup
-        .locator(RANGE)
-        .waitFor({ state: "visible", timeout: timeoutMs })
+        .waitForURL(P04_URL, { timeout: timeoutMs })
+        .then(() => popup.locator(TABLE).waitFor({ state: "attached", timeout: timeoutMs }))
         .then(() => "p04" as const);
       p04.catch(() => undefined);
       const outcome = await Promise.race([p04, alerted.then(() => "alert" as const)]).catch(
@@ -212,7 +215,9 @@ export function createCcma(options: CcmaOptions = {}) {
           `ARCA rechazó el cálculo de deuda: ${alertText ?? ""}`.trim(),
         );
       }
-      if (outcome !== "p04") throw unexpected("CCMA no mostró la última deuda calculada");
+      if (outcome !== "p04") {
+        throw unexpected("CCMA no mostró la última deuda calculada después del cálculo");
+      }
     } finally {
       popup.off("dialog", handler);
     }
@@ -297,14 +302,16 @@ export function createCcma(options: CcmaOptions = {}) {
         context.log("debt calculated");
         await assertHeader(popup, targetCuit);
 
-        await pauseStep(signal);
-        await reloadTable(
-          popup,
-          async () => {
-            await popup.locator(RANGE).selectOption("48", { timeout: timeoutMs });
-          },
-          "con 48 períodos",
-        );
+        if ((await popup.locator(RANGE).count()) > 0) {
+          await pauseStep(signal);
+          await reloadTable(
+            popup,
+            async () => {
+              await popup.locator(RANGE).selectOption("48", { timeout: timeoutMs });
+            },
+            "con 48 períodos",
+          );
+        }
         const summary = parseCcmaSummary(
           await popup.locator("body").innerText({ timeout: timeoutMs }),
         );

@@ -51,6 +51,8 @@ afterEach(async () => {
 
 const operation = createCcma({ timeoutMs: 3_000, pauseBetweenSteps: async () => {} });
 const params: CcmaParams = { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx"] };
+/** Over 12 períodos: ARCA shows «Mostrar N períodos» (`select#rango`). */
+const longParams: CcmaParams = { ...params, periodFrom: "2025-01" };
 
 async function execute(fakeOptions: FakeCcmaOptions, target: string, runParams = params) {
   const fake = await installFakeCcma(context, fakeOptions);
@@ -136,10 +138,10 @@ describe("ccma run against a fake CCMA", () => {
   });
 
   it("calculates the period in MM/AAAA, keeps ARCA's fecha de cálculo and shows 48 períodos", async () => {
-    const { fake, run } = await execute({ persons: [OWN], groups }, OWN);
+    const { fake, run } = await execute({ persons: [OWN], groups }, OWN, longParams);
     const result = await run;
     expect(fake.calculations).toEqual([
-      { perdesde2: "01/2026", perhasta2: "12/2026", feccalculo: fake.defaultCalculationDate },
+      { perdesde2: "01/2025", perhasta2: "12/2026", feccalculo: fake.defaultCalculationDate },
     ]);
     expect(fake.tableRequests[0]).toEqual({ direction: "rango", rango: "48" });
     expect(result.calculationDate).toBe(
@@ -150,7 +152,11 @@ describe("ccma run against a fake CCMA", () => {
   });
 
   it("pages older períodos with #mas0 until there are none and keeps every row", async () => {
-    const { fake, saved, run } = await execute({ persons: [OWN], groups, pageSize: 1 }, OWN);
+    const { fake, saved, run } = await execute(
+      { persons: [OWN], groups, pageSize: 1 },
+      OWN,
+      longParams,
+    );
     const result = await run;
     expect(fake.tableRequests).toEqual([
       { direction: "rango", rango: "48" },
@@ -163,6 +169,37 @@ describe("ccma run against a fake CCMA", () => {
     expect([...sheet.matchAll(/<c r="A\d+"[^>]*><is><t>(\d\d\/\d{4})</g)].map((m) => m[1])).toEqual(
       ["12/2026", "12/2026", "11/2026", "10/2026"],
     );
+  });
+
+  for (const periodFrom of ["2026-01", "2026-02"]) {
+    it(`reads a range of up to 12 períodos (${periodFrom}) where ARCA shows no «Mostrar N períodos»`, async () => {
+      const { fake, saved, run } = await execute({ persons: [OWN], groups }, OWN, {
+        ...params,
+        periodFrom,
+      });
+      const result = await run;
+      expect(fake.tableRequests).toEqual([]);
+      expect(result.rows).toBe(4);
+      expect(
+        [...sheetOf(saved[0]!).matchAll(/<c r="A\d+"[^>]*><is><t>(\d\d\/\d{4})</g)].map(
+          (m) => m[1],
+        ),
+      ).toEqual(["12/2026", "12/2026", "11/2026", "10/2026"]);
+    });
+  }
+
+  it("does not reopen P02 when «Elegir CUIT» lands on the recálculo form", async () => {
+    const { fake, run } = await execute({ persons: [OWN], groups, landOnP02: true }, OWN);
+    const result = await run;
+    expect(fake.p02Requests).toBe(1);
+    expect(fake.calculations).toHaveLength(1);
+    expect(result.rows).toBe(4);
+  });
+
+  it("opens P02 from the CCMA home once", async () => {
+    const { fake, run } = await execute({ persons: [OWN], groups }, OWN);
+    await run;
+    expect(fake.p02Requests).toBe(1);
   });
 
   it("fails with ARCA's alert text when the calculation is rejected, without retrying", async () => {
