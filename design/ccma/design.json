@@ -1,0 +1,35 @@
+{
+  "title": "CCMA: lanzamiento y gestión",
+  "brief": "Nueva gestión «CCMA · Cuenta corriente de monotributistas y autónomos»: clientes y personas como en las otras gestiones, período desde/hasta MM/AAAA (hasta 48 meses, desde 04/2000), salida Excel, PDF de ARCA o ambos, fecha de cálculo = día de la corrida; más el detalle de la gestión terminada.",
+  "feature": "odd/tasks/ccma.md",
+  "artboards": [
+    {
+      "file": "01-configuracion-arriba.html",
+      "title": "01 · Nueva gestión: configuración arriba",
+      "tradeoff": "Período, salida y fecha de cálculo en una tarjeta sobre la tabla de clientes; lectura lineal y familiar, pero empuja la tabla hacia abajo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-pasos-numerados.html",
+      "title": "02 · Nueva gestión: tres pasos numerados",
+      "tradeoff": "Período, archivos y clientes como pasos 1-2-3; guía mejor a quien la usa por primera vez, a costa de más altura y scroll.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-panel-lateral.html",
+      "title": "03 · Nueva gestión: panel lateral",
+      "tradeoff": "Clientes a la izquierda y período/salida en un panel fijo a la derecha; todo a la vista en pantallas anchas, panel angosto y se apila en pantallas chicas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-gestion-ccma.html",
+      "title": "04 · Gestión: archivos CCMA por persona",
+      "tradeoff": "Período, fecha de cálculo y salida arriba; por persona sus Excel/PDF con descarga, y estados Completado, Fallido (reintentar) y Sin CCMA explicados en la fila.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
