@@ -1,5 +1,6 @@
 import { ArcaError } from "./errors.ts";
 import type { ArcaOperation } from "./operation.ts";
+import { ccma } from "./operations/ccma/index.ts";
 import { constanciaInscripcion } from "./operations/constancia-inscripcion/index.ts";
 import { datosRegistrales } from "./operations/datos-registrales/index.ts";
 import { misComprobantes } from "./operations/mis-comprobantes/index.ts";
@@ -16,6 +17,7 @@ export const operations: readonly ArcaOperation<any, unknown>[] = [
   misComprobantes,
   constanciaInscripcion,
   datosRegistrales,
+  ccma,
 ];
 
 // oxlint-disable-next-line typescript/no-explicit-any -- heterogeneous registry

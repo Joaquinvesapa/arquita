@@ -7,31 +7,31 @@ and rules: `.agents/skills/arca-new-service/`. Specs and the Excel layout:
 [`odd/tasks/ccma.md`](../../odd/tasks/ccma.md) (S1–S5). No real CUITs, names or amounts here:
 amounts below such as `1,234.56` are illustrative.
 
-| Field         | Value                                                                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Operation id  | `ccma`                                                                                                                                                                                                                                            |
-| Portal card   | `a.panel[role="button"][title="<serviceId>"]` via `openPortalService` (exact `title` not captured yet: recon clicked the card by its `h3` text; confirm in the live run): «CCMA - CUENTA CORRIENTE DE CONTRIBUYENTES MONOTRIBUTISTAS Y AUTONOMOS» |
-| Opens in      | popup on `servicios2.afip.gob.ar/tramites_con_clave_fiscal/ccam/`                                                                                                                                                                                 |
-| Person picker | «Selecciona la CUIT a representar», `select[name=selectCuit]` (option value = CUIT digits) + «Elegir CUIT»; always by CUIT value                                                                                                                  |
-| Output        | Excel (one row per período + impuesto, layout in S4) and/or PDF of «ÚLTIMA DEUDA CALCULADA» printed with all períodos shown                                                                                                                       |
-| Last verified | 2026-12-12, a monotributista / autónomo client with represented persons                                                                                                                                                                           |
+| Field         | Value                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operation id  | `ccma`                                                                                                                                                                    |
+| Portal card   | `a.panel[role="button"][title="ccam"]` via `openPortalService` (title confirmed in the live run): «CCMA - CUENTA CORRIENTE DE CONTRIBUYENTES MONOTRIBUTISTAS Y AUTONOMOS» |
+| Opens in      | popup on `servicios2.afip.gob.ar/tramites_con_clave_fiscal/ccam/`                                                                                                         |
+| Person picker | «Selecciona la CUIT a representar», `select[name=selectCuit]` (option value = CUIT digits) + «Elegir CUIT»; always by CUIT value                                          |
+| Output        | Excel (one row per período + impuesto, layout in S4) and/or PDF of «ÚLTIMA DEUDA CALCULADA» printed with all períodos shown                                               |
+| Last verified | 2026-12-12, a monotributista / autónomo client with represented persons                                                                                                   |
 
 Card description (exact): «Exhibe información de Monotributistas y Autónomos detallando
 mensualmente pagos, obligaciones, saldos e intereses por período del contribuyente.»
 
 ## Flow
 
-| #   | Page (origin + path)                                                       | Action                                            | Selector / URL                                                                                                               | Wait for                             |
-| --- | -------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 1   | `portalcf.cloud.afip.gob.ar/portal/app/mis-servicios`                      | open the card                                     | `h3` «CCMA - CUENTA CORRIENTE…» / `a.panel` (`openPortalService`)                                                            | popup `domcontentloaded`             |
-| 2   | `servicios2.afip.gob.ar/tramites_con_clave_fiscal/ccam/seleccionaCuit.asp` | choose the person by CUIT                         | `select[name=selectCuit]` → `selectOption("<CUIT digits>")`, then `input[name=btnEnvia]` («Elegir CUIT», `seleccionaCuit()`) | header with «CUIT: XX-XXXXXXXX-X»    |
-| 3   | CCMA home                                                                  | check the header CUIT                             | «CUIT: XX-XXXXXXXX-X» must equal the target, else `WRONG_PERSON`                                                             | —                                    |
-| 4   | same                                                                       | «CUENTA CORRIENTE» → «Recálculo de Deuda a Fecha» | menu (`js/mm_menu.js`) or `envia('P02_ctacte.asp')`                                                                          | `form[name=frm]`                     |
-| 5   | `.../ccam/P02_ctacte.asp` «RECÁLCULO DE DEUDA A FECHA»                     | fill the period and date                          | `input[name=perdesde2]`, `input[name=perhasta2]` (MM/AAAA), `input[name=feccalculo]` (DD/MM/AAAA)                            | —                                    |
-| 6   | same                                                                       | «CALCULO DE DEUDA»                                | `input[name=CalDeud]` (`valida_fecha_calculo()` → submit with `calcula=S`)                                                   | P04 page, or an `alert` (see errors) |
-| 7   | `.../ccam/P04_ctacte.asp` «ÚLTIMA DEUDA CALCULADA»                         | show 48 períodos                                  | `select#rango` → `"48"` (`onchange` `consultar('rango')`)                                                                    | `div#contenedor` table reloaded      |
-| 8   | same                                                                       | read the table, page by page                      | `div#contenedor` rows; older: `#mas0`/`#mas1`, newer: `#menos0`/`#menos1`                                                    | table reloaded (synchronous GET)     |
-| 9   | same                                                                       | PDF: print the page                               | `page.pdf()` on the P04 page with rango 48 (equivalent to `input[name=IMPR]` «IMPRIMIR»)                                     | —                                    |
+| #   | Page (origin + path)                                                       | Action                                            | Selector / URL                                                                                                               | Wait for                                |
+| --- | -------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 1   | `portalcf.cloud.afip.gob.ar/portal/app/mis-servicios`                      | open the card                                     | `h3` «CCMA - CUENTA CORRIENTE…» / `a.panel` (`openPortalService`)                                                            | popup `domcontentloaded`                |
+| 2   | `servicios2.afip.gob.ar/tramites_con_clave_fiscal/ccam/seleccionaCuit.asp` | choose the person by CUIT                         | `select[name=selectCuit]` → `selectOption("<CUIT digits>")`, then `input[name=btnEnvia]` («Elegir CUIT», `seleccionaCuit()`) | header with «CUIT: XX-XXXXXXXX-X»       |
+| 3   | `.../ccam/P02_ctacte.asp` (live: «Elegir CUIT» lands here)                 | check the header CUIT                             | «CUIT: XX-XXXXXXXX-X» must equal the target, else `WRONG_PERSON`                                                             | —                                       |
+| 4   | same                                                                       | «CUENTA CORRIENTE» → «Recálculo de Deuda a Fecha» | skipped when already on P02 with `form[name=frm]`; else `envia('P02_ctacte.asp')`                                            | `form[name=frm]`                        |
+| 5   | `.../ccam/P02_ctacte.asp` «RECÁLCULO DE DEUDA A FECHA»                     | fill the period and date                          | `input[name=perdesde2]`, `input[name=perhasta2]` (MM/AAAA), `input[name=feccalculo]` (DD/MM/AAAA)                            | —                                       |
+| 6   | same                                                                       | «CALCULO DE DEUDA»                                | `input[name=CalDeud]` (`valida_fecha_calculo()` → submit with `calcula=S`)                                                   | P04 (URL + `div#contenedor`) or `alert` |
+| 7   | `.../ccam/P04_ctacte.asp` «ÚLTIMA DEUDA CALCULADA»                         | show 48 períodos (only if `select#rango` exists)  | `select#rango` → `"48"` (`onchange` `consultar('rango')`)                                                                    | `div#contenedor` table reloaded         |
+| 8   | same                                                                       | read the table, page by page                      | `div#contenedor` rows; older: `#mas0`/`#mas1`, newer: `#menos0`/`#menos1`                                                    | table reloaded (synchronous GET)        |
+| 9   | same                                                                       | PDF: print the page                               | `page.pdf()` on the P04 page with rango 48 (equivalent to `input[name=IMPR]` «IMPRIMIR»)                                     | —                                       |
 
 Notes:
 
@@ -56,8 +56,14 @@ Notes:
 - **P04 «FILTRO AVANZADO»:** `perDesde1`, `perHasta1`, `select#MonoAut` «TIPO DE CONTRIBUYENTE»
   (Todos | Autonomo | Monotributo | Domestico), `select#tipoMov` «IMPUESTO» (Todos | 020 | 021 |
   AUT), «Consultar», «Detalle Reafectaciones» (popup). Left at their defaults.
-- **`select#rango`** «Mostrar 12 | 24 | 36 | 48 períodos» resets to 12 after every calculation,
-  so step 7 runs after each «CALCULO DE DEUDA».
+- **`select#rango`** «Mostrar 12 | 24 | 36 | 48 períodos» appears only when the calculated range has
+  more than 12 períodos; for up to 12 (live: 01/2026–12/2026) ARCA renders no selector and no
+  «Mostrar N períodos», only a hidden input `rango` = 12, and the table is complete
+  (`existePeriodoMinimo = S`, no `#mas0`). Detect P04 by its URL and `div#contenedor`, never by the
+  selector. When present it resets to 12 after every calculation, so step 7 runs after each
+  «CALCULO DE DEUDA».
+- **Landing after «Elegir CUIT»:** live ARCA goes straight to `P02_ctacte.asp` with the form; calling
+  `envia('P02_ctacte.asp')` there would re-submit the page, so step 4 is skipped.
 - **Table loading:** `div#contenedor` is filled by a synchronous GET
   `ajax/ConsDeuFecSabana.asp?periodo=&rango=&monoAut=&tipoMov=&perDesde1=&perHasta1=&periodoMinimo=&periodoMaximo=&ingreso=sabana`
   (script `ajax/ConsDeuFecSabana.js`, `cargaSabana('mas' | 'menos')`). Hidden inputs
@@ -111,6 +117,7 @@ Nro 27562», «Ajuste Pago Obligacion Mensual Autonomo.».
 
 ## Variants
 
+- **Up to 12 períodos** (e.g. 01/2026–12/2026): no `select#rango`; one table page as shown.
 - **48 períodos** (e.g. 01/2023–12/2026): one table page with rango 48.
 - **Longer periods** (e.g. 01/2018–12/2026, only seen in recon; the operation caps at 48): 3
   pages (48 + 48 + 12) through the `#mas` arrows.

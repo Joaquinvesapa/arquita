@@ -13,6 +13,7 @@ export type ArcaErrorCode =
   | "SERVICE_NOT_ENABLED" // The client lacks the ARCA service the operation needs: do not retry.
   | "PERSON_NOT_AVAILABLE" // ARCA no longer lists the target person for the service: do not retry.
   | "WRONG_PERSON" // ARCA is acting on a person other than the target: stop, download nothing.
+  | "NO_CCMA" // CCMA does not list the target (not monotributista nor autónomo): do not retry.
   | "EXPORT_FORMAT_CHANGED" // ARCA changed a file layout the parser knows: needs a code fix.
   | "INVALID_PARAMS" // The run params failed the operation schema.
   | "UNKNOWN_OPERATION";
