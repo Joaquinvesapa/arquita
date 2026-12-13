@@ -39,11 +39,12 @@ Then:
 
 ## 2. DNS
 
-Create two **A** records pointing to the server IP:
+Create three **A** records pointing to the server IP:
 
 ```
+<your-domain>          A   <IP>     → DOMAIN_LANDING
+www.<your-domain>      A   <IP>     → redirects to DOMAIN_LANDING
 app.<your-domain>      A   <IP>     → DOMAIN_APP
-www.<your-domain>      A   <IP>     → DOMAIN_LANDING (or the root domain)
 ```
 
 Caddy needs DNS to already resolve before it can issue certificates.

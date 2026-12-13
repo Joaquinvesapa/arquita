@@ -20,6 +20,11 @@
 	reverse_proxy landing:3000
 }
 
+# www.<landing domain> redirects to the landing domain (DNS needs a www A record).
+www.{$DOMAIN_LANDING} {
+	redir https://{$DOMAIN_LANDING}{uri} permanent
+}
+
 {$DOMAIN_APP} {
 	import common
 	reverse_proxy app:3001
