@@ -176,7 +176,7 @@ To avoid repeating the flags:
 cd /opt/gestion-arca
 git pull
 dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
-dc image prune -f         # cleans up old images
+docker image prune -f     # cleans up old images (a docker command, not a compose one)
 ```
 
 `NEXT_PUBLIC_*` values are baked in when the image is built: if they change,
