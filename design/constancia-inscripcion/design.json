@@ -1,0 +1,28 @@
+{
+  "title": "Constancia de inscripción: lanzamiento, gestión y ficha del cliente",
+  "brief": "Segunda gestión «Constancia de inscripción»: elegir la operación al lanzar (sin período ni tipo), seguir la gestión con los PDF de ARCA, su vigencia y verificador (Inscripción y, para monotributistas, Opción - Monotributo) y ver en la ficha del cliente hasta cuándo vale la última constancia de cada persona, con aviso antes de que venza.",
+  "feature": "odd/tasks/constancia-inscripcion.md",
+  "artboards": [
+    {
+      "file": "01-nueva-gestion-eleccion-de-operacion.html",
+      "title": "01 · Nueva gestión: elección de operación",
+      "tradeoff": "Misma pantalla única del lanzador aprobado, con la operación como dos tarjetas y los parámetros que cambian según la elegida; una columna extra muestra qué constancia está vigente, a costa de una tabla más ancha.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-gestion-constancias.html",
+      "title": "02 · Gestión: constancias por cliente y persona",
+      "tradeoff": "Un trabajo por persona con sus PDF, vigencia y verificador a la vista y descarga individual o en ZIP; honesto sobre qué falló y por qué, pero cada fila con PDF es más alta que la de comprobantes.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-cliente-constancia.html",
+      "title": "03 · Cliente: constancia de inscripción",
+      "tradeoff": "La última constancia de cada persona con su estado (vigente, vence pronto, vencida, nunca descargada) y el pedido de una nueva desde la ficha; muestra solo la última, no el historial.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

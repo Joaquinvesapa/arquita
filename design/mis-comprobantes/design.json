@@ -1,0 +1,12 @@
+{
+  "title": "Mis Comprobantes: gestión, relaciones y corridas",
+  "brief": "Primera gestión «Descargar Mis Comprobantes»: lanzar una gestión (emitidos, recibidos o ambos; período de hasta 365 días hasta ayer; clientes y personas que representan), marcar y leer las relaciones del cliente desde el Administrador de Relaciones de ARCA, y seguir las corridas con descargas CSV de ARCA y Excel.",
+  "feature": "odd/tasks/mis-comprobantes.md",
+  "artboards": [
+    { "file": "01-asistente-por-pasos.html", "title": "01 · Nueva gestión: asistente por pasos", "tradeoff": "Guía de a un paso y no deja lanzar algo incompleto; para ajustar hay que volver atrás y con muchos clientes el paso 3 se alarga.", "width": 1440, "height": 900 },
+    { "file": "02-tabla-de-clientes.html", "title": "02 · Nueva gestión: tabla de clientes", "tradeoff": "Todo en una pantalla con filas expandibles a personas y resumen fijo abajo; más denso, y la tabla queda debajo de los parámetros.", "width": 1440, "height": 900 },
+    { "file": "03-compositor-con-resumen.html", "title": "03 · Nueva gestión: compositor con resumen en vivo", "tradeoff": "Parámetros a la izquierda y estimación en vivo a la derecha; las personas se eligen en un panel lateral por cliente: más clics, menos ruido.", "width": 1440, "height": 900 },
+    { "file": "04-cliente-relaciones.html", "title": "04 · Cliente: relaciones", "tradeoff": "La lectura de ARCA arranca al guardar y se actualiza a mano desde la ficha: claro para el contador, pero puede quedar desactualizada hasta refrescarla.", "width": 1440, "height": 900 },
+    { "file": "05-gestiones.html", "title": "05 · Gestiones: lista y detalle", "tradeoff": "Un trabajo por cliente y persona, con filtros por estado y archivos por tipo: honesto y escala, pero más denso que una lista por cliente.", "width": 1440, "height": 900 }
+  ]
+}

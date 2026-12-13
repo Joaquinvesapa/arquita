@@ -11,7 +11,7 @@ const base = {
 
 describe("loadEnv", () => {
   it("accepts a valid environment and applies defaults", () => {
-    expect(loadEnv(base)).toMatchObject({ WORKER_CONCURRENCY: 2, HEADLESS: true });
+    expect(loadEnv(base)).toMatchObject({ WORKER_CONCURRENCY: 1, HEADLESS: true });
   });
 
   it("rejects a placeholder encryption key without echoing its value", () => {

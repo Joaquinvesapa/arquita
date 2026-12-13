@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>03 · Servicios: directorio con panel de detalle</title>
+<style>
+:root {
+  --radius: 0.375rem;
+  --background: #f8f5ff;
+  --foreground: #241f4a;
+  --card: #fdfbff;
+  --card-foreground: #241f4a;
+  --secondary: #f0eafb;
+  --secondary-foreground: #241f4a;
+  --muted: #f0eafb;
+  --muted-foreground: #5b547a;
+  --accent: #ece6ff;
+  --accent-foreground: #241f4a;
+  --border: #e2d9f2;
+  --border-strong: #c3b6e3;
+  --input: #8f84bb;
+  --primary: #5652d9;
+  --primary-foreground: #fdfbff;
+  --primary-hover: #4743c4;
+  --destructive: #b3261e;
+  --destructive-foreground: #fdfbff;
+  --scrim: #241f4a66;
+  --ring: #5652d9;
+  --status-queued: #59537a;
+  --status-queued-bg: #ece7f6;
+  --status-running: #7a4f00;
+  --status-running-bg: #fbeac2;
+  --status-success: #357a54;
+  --status-success-bg: #e6f4ea;
+  --status-failed: #b3261e;
+  --status-failed-bg: #fbe0dc;
+  --sidebar: #e5d9f2;
+  --sidebar-foreground: #241f4a;
+  --sidebar-muted-foreground: #534b73;
+  --sidebar-primary: #4f4bd0;
+  --sidebar-primary-foreground: #e5d9f2;
+  --sidebar-accent: #cdc1ff;
+  --sidebar-accent-foreground: #241f4a;
+  --sidebar-hover: #dacdf0;
+  --sidebar-border: #241f4a1f;
+  --sidebar-ring: #4f4bd0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --background: #16142b;
+  --foreground: #f5efff;
+  --card: #1e1b38;
+  --card-foreground: #f5efff;
+  --secondary: #27234a;
+  --secondary-foreground: #f5efff;
+  --muted: #27234a;
+  --muted-foreground: #b9b1d9;
+  --accent: #2c2756;
+  --accent-foreground: #f5efff;
+  --border: #322d57;
+  --border-strong: #4a4478;
+  --input: #6e66a3;
+  --primary: #a594f9;
+  --primary-foreground: #16142b;
+  --primary-hover: #b8aafb;
+  --destructive: #ff9b8f;
+  --destructive-foreground: #16142b;
+  --scrim: #100e22b3;
+  --ring: #cdc1ff;
+  --status-queued: #c9c2e3;
+  --status-queued-bg: #27234a;
+  --status-running: #f2c56b;
+  --status-running-bg: #3a2f14;
+  --status-success: #7cbf98;
+  --status-success-bg: #1a3025;
+  --status-failed: #ff9b8f;
+  --status-failed-bg: #47221f;
+  --sidebar: #100e22;
+  --sidebar-foreground: #f5efff;
+  --sidebar-muted-foreground: #a59dc9;
+  --sidebar-primary: #a594f9;
+  --sidebar-primary-foreground: #100e22;
+  --sidebar-accent: #2c2756;
+  --sidebar-accent-foreground: #f5efff;
+  --sidebar-hover: #1e1b38;
+  --sidebar-border: #f5efff1a;
+  --sidebar-ring: #cdc1ff;
+}
+* { box-sizing: border-box; }
+html {
+  background: var(--background); color: var(--foreground);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+}
+body { margin: 0; width: 1440px; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.i {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+
+/* ---------- Shell ---------- */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 900px; }
+.side {
+  background: var(--sidebar); color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex; flex-direction: column; padding: 16px 0;
+}
+.side :focus-visible { outline-color: var(--sidebar-ring); }
+.s-head { display: flex; align-items: center; height: 48px; padding: 0 12px; margin-bottom: 16px; }
+.brand {
+  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 6px;
+  color: var(--sidebar-foreground); text-decoration: none;
+  font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+  border-radius: calc(var(--radius) + 4px);
+}
+.stamp {
+  width: 36px; height: 36px; border-radius: calc(var(--radius) + 4px);
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  display: grid; place-items: center; font-size: 18px; font-style: italic; flex: none;
+}
+.s-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.s-group {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--sidebar-muted-foreground); font-weight: 600; padding: 20px 28px 6px;
+}
+.item {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  height: 44px; margin: 0 12px; padding: 0 14px;
+  border-radius: calc(var(--radius) + 4px); color: var(--sidebar-muted-foreground);
+  text-decoration: none; white-space: nowrap; background: none; border: 0;
+  font: inherit; cursor: pointer; width: calc(100% - 24px); text-align: left;
+}
+.item:hover { background: var(--sidebar-hover); color: var(--sidebar-foreground); }
+.item[aria-current="page"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600;
+}
+.item[aria-current="page"] .i { color: var(--sidebar-primary); }
+.item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary);
+}
+.item[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.item[aria-disabled="true"]:hover { background: none; color: var(--sidebar-muted-foreground); }
+.item-sub { display: flex; flex-direction: column; line-height: 1.2; }
+.item-sub small { font-size: 11px; font-weight: 500; }
+.sb-live {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  font-size: 12px; font-weight: 600;
+}
+.s-foot {
+  margin-top: auto; display: flex; flex-direction: column; gap: 2px;
+  padding-top: 10px; border-top: 1px solid var(--sidebar-border);
+  margin-left: 12px; margin-right: 12px;
+}
+.s-foot .item { margin: 0; width: 100%; }
+
+.col { display: grid; grid-template-rows: 60px minmax(0, 1fr); min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 48px; border-bottom: 1px solid var(--border);
+}
+.who {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--foreground);
+  text-decoration: none; font-weight: 600; padding: 4px 14px 4px 4px;
+  border-radius: 999px; margin-left: -4px; min-height: 44px;
+}
+.who:hover { background: var(--accent); }
+.who small { font-weight: 400; color: var(--muted-foreground); font-size: 13px; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-foreground);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;
+}
+
+.content { padding: 32px 48px 40px; min-width: 0; }
+.wrap { max-width: 1140px; margin: 0 auto; }
+
+/* ---------- Split Master-Detail Layout ---------- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 390px;
+  gap: 24px;
+  align-items: start;
+}
+.page-head h1 { font-size: 32px; line-height: 1.15; }
+.page-head p { margin: 6px 0 0; color: var(--muted-foreground); }
+
+.search-box { position: relative; margin-top: 18px; }
+.search-input {
+  width: 100%; min-height: 44px; padding: 0 16px 0 40px;
+  font: inherit; font-size: 14px; color: var(--foreground);
+  background: var(--card); border: 1px solid var(--input);
+  border-radius: var(--radius);
+}
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-ico {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  width: 17px; height: 17px; color: var(--muted-foreground); pointer-events: none;
+}
+.list-meta {
+  margin-top: 10px; font-size: 13px; color: var(--muted-foreground);
+  display: flex; justify-content: space-between;
+}
+
+/* ---------- 2-Col Compact Directory Cards ---------- */
+.dir-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dir-card {
+  width: 100%; text-align: left; font: inherit;
+  background: var(--card); color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.dir-card:hover { border-color: var(--border-strong); background: var(--secondary); }
+.dir-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.dir-card.is-soon { border-style: dashed; opacity: 0.85; }
+.dir-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dir-eyebrow {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted-foreground);
+}
+.dir-card h2 { font-size: 17px; line-height: 1.25; }
+.dir-card p { margin: 0; font-size: 13.5px; color: var(--muted-foreground); line-height: 1.45; }
+
+/* ---------- Sticky Inspector Panel ---------- */
+.inspector {
+  position: sticky; top: 24px;
+  background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 22px 22px 20px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.ins-head { display: flex; flex-direction: column; gap: 8px; }
+.ins-head h2 { font-size: 23px; line-height: 1.2; }
+.ins-head p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+  font-size: 12px; font-weight: 600; padding: 2px 10px 2px 8px;
+  border-radius: 999px; white-space: nowrap;
+}
+.badge .i { width: 14px; height: 14px; stroke-width: 2; }
+.b-ok { color: var(--status-success); background: var(--status-success-bg); }
+.b-run { color: var(--status-running); background: var(--status-running-bg); }
+.b-err { color: var(--status-failed); background: var(--status-failed-bg); }
+.b-q { color: var(--status-queued); background: var(--status-queued-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 1.2s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ins-block {
+  border-top: 1px solid var(--border); padding-top: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ins-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted-foreground); margin: 0;
+}
+.kv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.kv-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kv-list span { color: var(--muted-foreground); }
+.kv-list b { font-weight: 600; color: var(--foreground); }
+
+.run-mini { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.run-mini a {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: var(--radius);
+  background: var(--secondary); border: 1px solid var(--border);
+  text-decoration: none; color: var(--foreground); font-size: 13px;
+}
+.run-mini a:hover { border-color: var(--border-strong); background: var(--accent); }
+.run-mini small { display: block; color: var(--muted-foreground); font-size: 12px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 500; font-size: 14px; padding: 0 16px; min-height: 40px;
+  border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.btn .i { width: 17px; height: 17px; }
+.btn-p { background: var(--primary); color: var(--primary-foreground); width: 100%; }
+.btn-p:hover { background: var(--primary-hover); }
+.btn-p[disabled] { opacity: 0.55; cursor: not-allowed; }
+.btn-s { background: var(--card); color: var(--foreground); border-color: var(--input); width: 100%; }
+.btn-s:hover { background: var(--secondary); }
+.inline-link { color: var(--primary); font-weight: 600; font-size: 13px; text-underline-offset: 2px; }
+
+.empty-box {
+  margin-top: 14px; padding: 36px 20px; text-align: center;
+  background: var(--card); border: 1px dashed var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+}
+.empty-box p { margin: 8px 0 14px; color: var(--muted-foreground); font-size: 14px; }
+
+.toast {
+  padding: 10px 14px; border-radius: var(--radius);
+  background: var(--accent); border: 1px solid var(--primary);
+  font-size: 13.5px; color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-card, .spin { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1120px) {
+  .split { grid-template-columns: 1fr; }
+  .inspector { position: static; }
+}
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 72px minmax(0, 1fr); }
+  .brand span:not(.stamp), .s-group, .item > span:not(.i-wrap), .item-sub, .sb-live { display: none; }
+  .item { justify-content: center; padding: 0; }
+  .topbar, .content { padding-left: 24px; padding-right: 24px; }
+}
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .dir-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Navegación principal">
+    <div class="s-head">
+      <a href="#servicios" class="brand" onclick="return false">
+        <span class="stamp" aria-hidden="true">g</span>
+        <span>gestión arca</span>
+      </a>
+    </div>
+    <nav class="s-nav" aria-label="Principal">
+      <ul>
+        <li>
+          <a class="item" href="#panel" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+            <span>Panel</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#clientes" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span>Clientes</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#servicios" aria-current="page" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+            <span>Servicios</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#gestiones" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+            <span>Gestiones</span>
+            <span class="sb-live num">1</span>
+          </a>
+        </li>
+        <li>
+          <span class="item" aria-disabled="true">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+            <span class="item-sub"><span>Archivos</span><small>Próximamente</small></span>
+          </span>
+        </li>
+      </ul>
+      <div class="s-group">Estudio</div>
+      <ul>
+        <li>
+          <a class="item" href="#perfil" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <span>Mi perfil</span>
+          </a>
+        </li>
+        <li>
+          <span class="item" aria-disabled="true">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
+            <span class="item-sub"><span>Configuración</span><small>Próximamente</small></span>
+          </span>
+        </li>
+      </ul>
+    </nav>
+    <div class="s-foot">
+      <button type="button" class="item" id="theme-btn">
+        <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        <span id="theme-lbl">Modo oscuro</span>
+      </button>
+      <button type="button" class="item" onclick="return false">
+        <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="col">
+    <header class="topbar" aria-label="Usuario">
+      <a href="#perfil" class="who" onclick="return false">
+        <span class="avatar" aria-hidden="true">JR</span>
+        <span>Julieta Romero</span>
+        <small>· Estudio Romero &amp; Asoc.</small>
+      </a>
+      <span style="font-size:13px;color:var(--muted-foreground)">Seleccioná una tarjeta para inspeccionar clientes y corridas antes de entrar</span>
+    </header>
+
+    <main id="contenido" class="content">
+      <div class="wrap split">
+        <!-- Left: Compact ARCA Directory -->
+        <section aria-labelledby="h-dir">
+          <div class="page-head">
+            <h1 id="h-dir">Servicios</h1>
+            <p>Directorio de operaciones en ARCA. Revisá requisitos e historial en el panel antes de configurar.</p>
+          </div>
+
+          <div class="search-box">
+            <label for="dir-q" class="sr-only">Buscar servicios por nombre, servicio ARCA o formato</label>
+            <svg class="i search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="dir-q" type="search" class="search-input" placeholder="Buscar por nombre, servicio ARCA o formato (CSV, PDF)…" />
+          </div>
+          <div class="list-meta" aria-live="polite">
+            <span id="dir-count">6 servicios (2 activos · 4 próximos demo)</span>
+            <span>Orden alfabético</span>
+          </div>
+
+          <div class="dir-grid" id="dir-grid"></div>
+
+          <div class="empty-box" id="dir-empty" hidden>
+            <h3>Sin servicios coincidentes</h3>
+            <p>Probá con otro término o limpiá la búsqueda.</p>
+            <button type="button" class="btn btn-s" style="width:auto" id="dir-reset">Limpiar búsqueda</button>
+          </div>
+        </section>
+
+        <!-- Right: Sticky Inspector -->
+        <aside class="inspector" id="inspector" aria-label="Detalle del servicio seleccionado" aria-live="polite"></aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const CATALOG = [
+  {
+    id: "mis-comprobantes",
+    eyebrow: "Mis Comprobantes",
+    title: "Mis Comprobantes",
+    shortDesc: "Emitidos y recibidos de un período en CSV de ARCA y Excel.",
+    fullDesc: "Descarga los comprobantes emitidos y recibidos de cada persona dentro de un rango de fechas, en el CSV original de ARCA y en una planilla Excel lista para importar.",
+    active: true,
+    arcaService: "Mis Comprobantes",
+    outputs: "CSV de ARCA + Excel (.xlsx)",
+    retention: "6 meses desde la descarga",
+    ready: 12,
+    missingRelation: 2,
+    unverified: 1,
+    runs: [
+      { id: "run-104", when: "Hoy, 16:45", meta: "Nov 2026 · 8/14 trabajos", state: "running", label: "En curso" },
+      { id: "run-099", when: "04/12, 18:15", meta: "Nov 2026 · 11/12 trabajos", state: "failed", label: "Fallido" },
+      { id: "run-095", when: "02/12, 11:08", meta: "Oct 2026 · 14/14 trabajos", state: "success", label: "Completado" }
+    ]
+  },
+  {
+    id: "constancia-inscripcion",
+    eyebrow: "Sistema registral",
+    title: "Constancia de inscripción",
+    shortDesc: "PDF oficial de ARCA con vigencia, verificador y opción monotributo.",
+    fullDesc: "Imprime la constancia de inscripción oficial desde Sistema Registral con su fecha de vigencia y verificador. Para monotributistas también descarga la constancia de opción.",
+    active: true,
+    arcaService: "Sistema registral",
+    outputs: "PDF oficial de ARCA",
+    retention: "90 días tras el vencimiento",
+    ready: 14,
+    missingRelation: 0,
+    unverified: 1,
+    runs: [
+      { id: "run-105", when: "Hoy, 16:52", meta: "6 trabajos en cola", state: "queued", label: "En cola" },
+      { id: "run-101", when: "Hoy, 09:42", meta: "10/10 trabajos", state: "success", label: "Completado" },
+      { id: "run-091", when: "28/11, 15:30", meta: "15/15 trabajos", state: "success", label: "Completado" }
+    ]
+  },
+  {
+    id: "ccma",
+    eyebrow: "Cuenta corriente",
+    title: "CCMA · Monotributistas y Autónomos",
+    shortDesc: "Saldos, pagos, obligaciones e intereses por período.",
+    fullDesc: "Consulta la cuenta corriente de contribuyentes monotributistas y autónomos para resumir deuda exigible, saldos a favor e intereses mensuales.",
+    active: false,
+    arcaService: "CCMA",
+    outputs: "Resumen + PDF",
+    retention: "Por definir",
+    ready: 0, missingRelation: 0, unverified: 0, runs: []
+  },
+  {
+    id: "comprobantes-en-linea",
+    eyebrow: "Facturación",
+    title: "Comprobantes en Línea",
+    shortDesc: "Puntos de venta habilitados y duplicados electrónicos.",
+    fullDesc: "Revisa los puntos de venta habilitados de cada cliente y descarga duplicados de facturas emitidas desde el servicio web de ARCA.",
+    active: false,
+    arcaService: "Comprobantes en Línea",
+    outputs: "PDF",
+    retention: "Por definir",
+    ready: 0, missingRelation: 0, unverified: 0, runs: []
+  },
+  {
+    id: "domicilio-fiscal",
+    eyebrow: "Notificaciones",
+    title: "Domicilio Fiscal Electrónico",
+    shortDesc: "Bandeja centralizada de comunicaciones y avisos de ARCA.",
+    fullDesc: "Recorre el Domicilio Fiscal Electrónico de cada cliente para listar comunicaciones nuevas o sin leer sin entrar manualmente cuenta por cuenta.",
+    active: false,
+    arcaService: "e-Ventanilla / DFE",
+    outputs: "Listado + PDF",
+    retention: "Por definir",
+    ready: 0, missingRelation: 0, unverified: 0, runs: []
+  },
+  {
+    id: "presentacion-ddjj",
+    eyebrow: "Declaraciones juradas",
+    title: "Presentación de DDJJ y Pagos",
+    shortDesc: "Acuses de recibo y comprobantes de presentaciones.",
+    fullDesc: "Descarga en lote los acuses de recibo y comprobantes de pago de declaraciones juradas presentadas durante un período.",
+    active: false,
+    arcaService: "Presentación de DDJJ y Pagos",
+    outputs: "PDF",
+    retention: "Por definir",
+    ready: 0, missingRelation: 0, unverified: 0, runs: []
+  }
+];
+
+let selectedId = "mis-comprobantes";
+let query = "";
+let launchNotice = false;
+
+function badgeFor(state, label) {
+  if (state === "running") {
+    return `<span class="badge b-run"><svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>${label}</span>`;
+  }
+  if (state === "success") {
+    return `<span class="badge b-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>${label}</span>`;
+  }
+  if (state === "failed") {
+    return `<span class="badge b-err"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>${label}</span>`;
+  }
+  return `<span class="badge b-q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${label}</span>`;
+}
+
+function renderList() {
+  const q = query.trim().toLowerCase();
+  const list = q
+    ? CATALOG.filter((s) => (s.title + " " + s.shortDesc + " " + s.eyebrow + " " + s.outputs).toLowerCase().includes(q))
+    : CATALOG;
+
+  document.getElementById("dir-empty").hidden = list.length > 0;
+  document.getElementById("dir-count").textContent =
+    list.length === 0 ? "0 resultados" : `${list.length} servicios mostrados`;
+
+  document.getElementById("dir-grid").innerHTML = list.map((s) => `
+    <button
+      type="button"
+      class="dir-card ${s.active ? "" : "is-soon"}"
+      data-select="${s.id}"
+      aria-pressed="${s.id === selectedId}"
+    >
+      <div class="dir-top">
+        <span class="dir-eyebrow">${s.eyebrow}</span>
+        ${s.active
+          ? '<span class="badge b-ok" style="font-size:11px;padding:1px 8px">Activo</span>'
+          : '<span class="badge b-q" style="font-size:11px;padding:1px 8px">Próximamente</span>'}
+      </div>
+      <h2>${s.title}</h2>
+      <p>${s.shortDesc}</p>
+    </button>`).join("");
+
+  document.querySelectorAll("[data-select]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedId = btn.dataset.select;
+      launchNotice = false;
+      renderList();
+      renderInspector();
+    });
+  });
+}
+
+function renderInspector() {
+  const s = CATALOG.find((x) => x.id === selectedId) || CATALOG[0];
+  const el = document.getElementById("inspector");
+
+  el.innerHTML = `
+    <div class="ins-head">
+      ${s.active
+        ? '<span class="badge b-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Disponible para lanzar</span>'
+        : '<span class="badge b-q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Próximamente (ilustrativo)</span>'}
+      <h2>${s.title}</h2>
+      <p>${s.fullDesc}</p>
+    </div>
+
+    <div class="ins-block">
+      <p class="ins-label">Qué entrega y requisitos</p>
+      <ul class="kv-list">
+        <li><span>Servicio en ARCA</span><b>${s.arcaService}</b></li>
+        <li><span>Archivos</span><b>${s.outputs}</b></li>
+        <li><span>Retención</span><b>${s.retention}</b></li>
+      </ul>
+    </div>
+
+    ${s.active ? `
+    <div class="ins-block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="ins-label">Clientes del estudio (15)</p>
+        <a href="#clientes" class="inline-link" onclick="return false">Ver clientes</a>
+      </div>
+      <ul class="kv-list">
+        <li><span>Listos para correr</span><b class="num" style="color:var(--status-success)">${s.ready} clientes</b></li>
+        <li><span>Sin relación en ARCA</span><b class="num">${s.missingRelation}</b></li>
+        <li><span>Clave sin verificar</span><b class="num">${s.unverified}</b></li>
+      </ul>
+    </div>
+
+    <div class="ins-block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="ins-label">Últimas corridas de este servicio</p>
+        <a href="#gestiones" class="inline-link" onclick="return false">Ver todas</a>
+      </div>
+      <ul class="run-mini">
+        ${s.runs.map((r) => `
+          <li>
+            <a href="#gestiones/${r.id}" onclick="return false">
+              <div><strong>${r.when}</strong><small class="num">${r.meta}</small></div>
+              ${badgeFor(r.state, r.label)}
+            </a>
+          </li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="ins-block" style="gap:8px">
+      ${launchNotice ? `<div class="toast">Abre <code>/servicios/${s.id}</code> directo en la configuración del servicio (sin volver a elegir operación).</div>` : ""}
+      <button type="button" class="btn btn-p" id="go-config">
+        Configurar y lanzar
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+    ` : `
+    <div class="ins-block">
+      <p style="margin:0;font-size:13.5px;color:var(--muted-foreground)">
+        Este servicio todavía no está implementado en <code>packages/arca</code>. Se muestra solo para evaluar cómo escala el panel cuando haya más servicios.
+      </p>
+      <button type="button" class="btn btn-p" disabled>No disponible todavía</button>
+    </div>
+    `}
+  `;
+
+  const goBtn = document.getElementById("go-config");
+  if (goBtn) {
+    goBtn.addEventListener("click", () => {
+      launchNotice = true;
+      renderInspector();
+    });
+  }
+}
+
+document.getElementById("dir-q").addEventListener("input", (e) => { query = e.target.value; renderList(); });
+document.getElementById("dir-reset").addEventListener("click", () => {
+  query = "";
+  document.getElementById("dir-q").value = "";
+  renderList();
+});
+
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("theme-lbl").textContent = dark ? "Modo oscuro" : "Modo claro";
+});
+
+renderList();
+renderInspector();
+</script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Nueva gestión: Datos registrales · gestión arca</title>
+<style>
+:root{
+  --background:#f8f5ff;--foreground:#241f4a;--card:#fdfbff;--secondary:#f0eafb;--muted:#f0eafb;
+  --muted-foreground:#5b547a;--accent:#ece6ff;--border:#e2d9f2;--border-strong:#c3b6e3;
+  --primary:#5652d9;--primary-foreground:#fdfbff;--primary-hover:#4743c4;--ring:#5652d9;--scrim:#241f4a66;
+  --status-success:#357a54;--status-success-bg:#e6f4ea;
+  --sidebar:#e5d9f2;--sidebar-foreground:#241f4a;--sidebar-muted-foreground:#534b73;--sidebar-primary:#4f4bd0;
+  --sidebar-primary-foreground:#e5d9f2;--sidebar-accent:#cdc1ff;--sidebar-accent-foreground:#241f4a;
+  --sidebar-hover:#dacdf0;--sidebar-border:#241f4a1f;--sidebar-ring:#4f4bd0;
+  --radius:0.375rem;--radius-xl:calc(var(--radius) + 4px);
+  --font-sans:Inter,ui-sans-serif,system-ui,sans-serif;--font-serif:"Source Serif 4",Georgia,serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --frame-max:1280px;--gap:16px;
+  color-scheme:light;
+}
+.dark{
+  --background:#16142b;--foreground:#f5efff;--card:#1e1b38;--secondary:#27234a;--muted:#27234a;
+  --muted-foreground:#b9b1d9;--accent:#2c2756;--border:#322d57;--border-strong:#4a4478;
+  --primary:#a594f9;--primary-foreground:#16142b;--primary-hover:#b8aafb;--ring:#cdc1ff;--scrim:#100e22b3;
+  --status-success:#7cbf98;--status-success-bg:#1a3025;
+  --sidebar:#100e22;--sidebar-foreground:#f5efff;--sidebar-muted-foreground:#a59dc9;--sidebar-primary:#a594f9;
+  --sidebar-primary-foreground:#100e22;--sidebar-accent:#2c2756;--sidebar-accent-foreground:#f5efff;
+  --sidebar-hover:#1e1b38;--sidebar-border:#f5efff1a;--sidebar-ring:#cdc1ff;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--background);color:var(--foreground);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:absolute;left:16px;top:-60px;z-index:50;padding:10px 14px;border-radius:var(--radius);background:var(--primary);color:var(--primary-foreground);text-decoration:none}
+.skip:focus{top:12px}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;border-radius:var(--radius-xl);color:var(--sidebar-foreground);text-decoration:none;font:600 19px/1 var(--font-serif);white-space:nowrap}
+.stamp{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:var(--radius-xl);background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);font:italic 600 18px/1 var(--font-serif)}
+
+/* Navigation */
+.side{display:flex;flex-direction:column;min-height:0;color:var(--sidebar-foreground)}
+.side :focus-visible{outline-color:var(--sidebar-ring)}
+.nav{flex:1;min-height:0;overflow:auto;padding:4px 0}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.group{margin:0;padding:18px 16px 6px;color:var(--sidebar-muted-foreground);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:var(--radius-xl);background:none;color:var(--sidebar-foreground);text-decoration:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--sidebar-hover)}
+.item[aria-current="page"]{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);font-weight:600}
+.item[aria-current="page"]::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--sidebar-primary)}
+.item[aria-current="page"] .ic{color:var(--sidebar-primary)}
+.item[aria-disabled="true"]{cursor:default}
+.item[aria-disabled="true"]:hover{background:none}
+.item .txt{display:flex;flex-direction:column;line-height:1.2}
+.item .soon{font-size:11px;color:var(--sidebar-muted-foreground);font-weight:400}
+.item[aria-disabled="true"] .lbl{color:var(--sidebar-muted-foreground)}
+.side-foot{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--sidebar-border)}
+.i-sun{display:none}.dark .i-sun{display:block}.dark .i-moon{display:none}
+.drawer-head{display:none}
+
+/* User chip */
+.userchip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 4px;border-radius:999px;color:var(--foreground);font-weight:600;text-decoration:none}
+.userchip:hover{background:var(--accent)}
+.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:600}
+.menu-btn{display:none;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:none;cursor:pointer}
+.menu-btn:hover{background:var(--accent)}
+.mobile-brand{display:none}
+
+/* Page content */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted-foreground);font-size:14px}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline;color:var(--foreground)}
+.crumbs [aria-current]{color:var(--foreground)}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 24px}
+h1{margin:0 0 4px;font:600 30px/1.2 var(--font-serif);letter-spacing:-.01em}
+.meta{margin:0;color:var(--muted-foreground)}
+.meta .badge{margin-left:8px;vertical-align:1px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 7px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--status-success-bg);color:var(--status-success)}
+.badge .ic{width:14px;height:14px}
+.tag{display:inline-block;margin-top:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--border-strong);background:var(--secondary);font-size:12px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--radius);border:1px solid transparent;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn .ic{width:18px;height:18px}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-outline{border-color:var(--border-strong);background:transparent;color:var(--foreground)}
+.btn-outline:hover{background:var(--accent)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:14px}
+.summary{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface-inner);padding:20px 22px}
+.summary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.summary dt{font-size:13px;font-weight:600}
+.summary dd{margin:6px 0 0;font-size:16px}
+.summary dd small{display:block;color:var(--muted-foreground);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.progress{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.progress-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.progress-row strong{font-size:18px;font-weight:600}
+.progress-row span{color:var(--muted-foreground);font-size:13px}
+.bar{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;background:var(--status-success);border-radius:inherit}
+.actions{margin:24px 0 20px}
+.hint{margin:8px 0 0;color:var(--muted-foreground);font-size:13.5px}
+.hint b{color:var(--foreground)}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:none;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--primary);font-weight:600}
+.chip .n{color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden;background:var(--surface-inner)}
+th{background:var(--secondary);text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);padding:12px 18px}
+td{padding:16px 18px;border-top:1px solid var(--border);vertical-align:top}
+.who b{display:block;font-weight:600}
+.who .arrow{color:var(--muted-foreground);font-weight:400}
+.cuit{font:13px/1.6 var(--font-mono);color:var(--muted-foreground)}
+.pdfs{display:flex;flex-direction:column;gap:8px}
+.pdf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-xl)}
+.pdf>.ic{color:var(--muted-foreground);align-self:start}
+.pdf b{display:block;font-weight:600}
+.pdf small{display:block;color:var(--muted-foreground);font-size:13px}
+.pdf small span{color:var(--foreground);font-weight:600}
+
+/* Narrow screens: rail becomes a drawer */
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+@media (max-width:1023px){
+  .menu-btn{display:inline-flex}
+  .mobile-brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--font-serif)}
+  .mobile-brand .stamp{width:32px;height:32px;font-size:16px}
+  .summary dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{position:fixed;z-index:40;inset:0 auto 0 0;width:min(300px,86vw);padding:12px;background:var(--sidebar);border-right:1px solid var(--sidebar-border);border-radius:0;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+  .side.open{transform:none;visibility:visible;transition:transform .22s ease}
+  .scrim.open{opacity:1;visibility:visible;transition:opacity .2s}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 12px;margin-bottom:4px;border-bottom:1px solid var(--sidebar-border)}
+  .icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--radius-xl);background:none;color:var(--sidebar-foreground);cursor:pointer}
+  .icon-btn:hover{background:var(--sidebar-hover)}
+}
+@media (max-width:720px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{border-top:1px solid var(--border)}tr:first-child{border-top:0}
+  td{border-top:0;padding:10px 16px}
+}
+
+/* Sketch controls (not part of the product) */
+.tweaks{position:fixed;right:16px;bottom:16px;z-index:60;width:280px;border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--card);font-size:13px}
+.tweaks summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style-position:inside}
+.tweaks .body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+.tweaks label{display:flex;flex-direction:column;gap:4px}
+.tweaks label span{display:flex;justify-content:space-between}
+.tweaks input[type=range]{accent-color:var(--primary)}
+.tweaks output{font-family:var(--font-mono)}
+.tweaks .copied{color:var(--status-success);min-height:1em;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* Current shell: flush top and bottom, side borders only */
+.outer{height:100dvh;padding:0 12px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);max-width:calc(50vw + 640px);height:100%;margin:0 auto;border-inline:1px solid var(--border);overflow:hidden;background:var(--card)}
+.brand-cell{display:flex;align-items:center;padding:0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px 0 36px;border-bottom:1px solid var(--border)}
+.side{padding:12px}
+.main{min-width:0;overflow:auto;padding:28px 36px 40px}
+.main .crumbs-m{display:none;margin-bottom:4px}
+/* Navigation on paper instead of lilac */
+.side .item:hover{background:var(--accent)}
+.side .item[aria-disabled="true"]:hover{background:none}
+
+.app{border:0;background:transparent}
+.side-foot{border-top-color:var(--border)}
+.top{margin:8px 8px 0 0;background:var(--card);border:1px solid var(--border);border-radius:calc(var(--radius) + 6px) calc(var(--radius) + 6px) 0 0}
+.main{margin:0 8px 8px 0;background:var(--card);border:1px solid var(--border);border-top:0;border-radius:0 0 calc(var(--radius) + 6px) calc(var(--radius) + 6px)}
+.side .item:hover{background:var(--accent)}
+.side .item[aria-current="page"]{background:var(--card);box-shadow:inset 0 0 0 1px var(--border)}
+
+@media (max-width:1023px){
+  .outer{padding:0}
+  .app{grid-template-columns:minmax(0,1fr);border:0;background:var(--card)}
+  .brand-cell{display:none}
+  .top{padding:0 12px;justify-content:flex-start}
+  .top .userchip{margin-left:auto}
+  .top .crumbs{display:none}
+  .main .crumbs-m{display:flex}
+  .main{padding:20px}
+  .side{padding:12px;background:var(--card);border-right:1px solid var(--border)}
+  .top,.main{margin:0;border:0;border-radius:0}.top{border-bottom:1px solid var(--border)}
+}
+
+/* Status tokens (design/system.md) */
+:root{--status-queued:#59537a;--status-queued-bg:#ece7f6;--status-failed:#b3261e;--status-failed-bg:#fbe0dc;--destructive:#b3261e}
+.dark{--status-queued:#c9c2e3;--status-queued-bg:#27234a;--status-failed:#ff9b8f;--status-failed-bg:#47221f;--destructive:#ff9b8f}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.muted{color:var(--muted-foreground);font-size:13px}
+.lx{max-width:1140px;margin:0 auto;display:flex;flex-direction:column}
+.head-id{display:flex;gap:14px;align-items:flex-start}
+.svc-ic{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-top:2px;border-radius:var(--radius-xl);background:var(--accent);color:var(--primary)}
+.lead{max-width:64ch}
+.card{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card)}
+.explain{padding:16px;display:flex;flex-direction:column;gap:14px}
+.explain-title{margin:0;font-size:14px;font-weight:600}
+.explain-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.explain-list li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.explain-list b{display:block;font-weight:600}
+.explain-list div>span{display:block;font-size:14px;color:var(--muted-foreground)}
+.dot{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--accent);color:var(--primary)}
+.dot .ic{width:18px;height:18px}
+.note{display:flex;gap:6px;align-items:flex-start;margin:0;padding:8px 10px;border-radius:var(--radius);background:var(--accent);font-size:13px}
+.note .ic{width:16px;height:16px;margin-top:2px}
+.clients{margin-top:24px}
+.cl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.cl-head h2{margin:0;font-size:18px;font-weight:600}
+.cl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.search{position:relative;flex:1;min-width:220px}
+.search .ic{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted-foreground);pointer-events:none}
+.search input{width:100%;min-height:40px;padding:0 12px 0 36px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--foreground);font:inherit}
+.search input::placeholder{color:var(--muted-foreground)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:none;color:var(--foreground)}.btn-ghost:hover{background:var(--accent)}
+.btn-lg{min-height:44px;padding:0 20px}
+.tbl-wrap{overflow-x:auto}
+.ltable{border:0;border-radius:0;background:transparent}
+.ltable th{padding:10px 14px;border-bottom:1px solid var(--border)}
+.ltable td{padding:10px 14px;border-top:0;border-bottom:1px solid var(--border)}
+.ltable tbody tr:last-child td{border-bottom:0}
+.c-check{width:44px;padding-right:0!important}
+.c-exp{width:52px}
+.cb{width:18px;height:18px;margin:2px 0 0;accent-color:var(--primary);cursor:pointer}
+.cb:disabled{cursor:not-allowed}
+tr.on>td{background:var(--accent)}
+tr.off>td{background:var(--secondary)}
+.cname{display:block;font-weight:600}
+tr.off .cname{font-weight:500;color:var(--muted-foreground)}
+.mono{font:14px/1.5 var(--font-mono);font-variant-numeric:tabular-nums}
+.warn{display:flex;gap:6px;align-items:flex-start;margin:4px 0 0;font-size:13px;font-weight:500;color:var(--destructive)}
+.warn .ic{width:15px;height:15px;margin-top:2px}
+.badge.queued{background:var(--status-queued-bg);color:var(--status-queued)}
+.badge.failed{background:var(--status-failed-bg);color:var(--status-failed)}
+.pill{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;border:1px solid var(--border-strong);background:var(--secondary);font-size:12px;font-weight:600;color:var(--muted-foreground);white-space:nowrap}
+.exp{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--muted-foreground);cursor:pointer}
+.exp:hover{background:var(--secondary);color:var(--foreground)}
+.exp .ic{width:16px;height:16px;transition:transform .15s}
+.exp[aria-expanded="true"] .ic{transform:rotate(90deg)}
+.sub>td{padding:0!important;background:var(--card)}
+.sub-in{margin-left:58px;border-left:2px solid var(--primary)}
+.persons{list-style:none;margin:0;padding:0}
+.persons li{display:grid;grid-template-columns:18px 1fr;gap:4px 12px;align-items:start;padding:10px 14px}
+.persons li+li{border-top:1px solid var(--border)}
+.persons label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;cursor:pointer}
+.persons label b{font-weight:600}
+.persons li.off label{cursor:not-allowed;color:var(--muted-foreground)}
+.persons li.off label b{font-weight:500}
+.persons .why{grid-column:2;display:flex;gap:6px;align-items:flex-start;margin:0;font-size:13px;color:var(--muted-foreground)}
+.persons .why .ic{width:15px;height:15px;margin-top:2px}
+.readon{margin:8px 14px 12px;font-size:13px;color:var(--muted-foreground)}
+.readon a{color:var(--primary);font-weight:500}
+.empty{margin:0;padding:32px 20px;text-align:center;color:var(--muted-foreground)}
+.empty b{display:block;margin-bottom:4px;color:var(--foreground)}
+.sumbar{position:sticky;bottom:-40px;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px;padding:14px 0;border-top:1px solid var(--border);background:var(--card)}
+.sumbar b{font-weight:600}
+.blocker{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--destructive)}
+.blocker .ic{width:16px;height:16px}
+.grow{flex:1}
+.dlg{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:24px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);color:var(--foreground)}
+.dlg::backdrop{background:var(--scrim)}
+.dlg h2{margin:12px 0 8px;font:600 20px/1.3 var(--font-serif)}
+.dlg p{margin:0 0 14px;color:var(--muted-foreground)}
+.dlg p b{color:var(--foreground)}
+.dlg-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent);color:var(--primary)}
+.dlg-ic.ok{background:var(--status-success-bg);color:var(--status-success)}
+.facts{list-style:none;margin:0 0 14px;padding:4px 14px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--secondary)}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--border)}
+.facts li:last-child{border-bottom:0}
+.facts span{color:var(--muted-foreground)}
+.facts b{text-align:right;font-weight:600}
+.bullets{margin:0;padding-left:20px;font-size:14px;color:var(--muted-foreground);display:flex;flex-direction:column;gap:4px}
+.bullets b{color:var(--foreground)}
+.dlg-foot{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:20px}
+.queue{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--radius-xl)}
+.queue li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.queue li:last-child{border-bottom:0}
+.queue .q-who{flex:1;min-width:180px}
+.queue b{display:block}
+.queue small{display:block;font-size:13px;color:var(--muted-foreground)}
+.key-m{display:none}
+@media (max-width:720px){
+  .key-m{display:block;margin-top:4px}
+  .ltable,.ltable thead,.ltable tbody,.ltable tr,.ltable th,.ltable td{display:revert}
+  .ltable thead{display:table-header-group}
+  .ltable td,.ltable th{padding:10px 8px}
+  .ltable th:nth-child(3),.ltable td:nth-child(3){display:none}
+  .sub-in{margin-left:16px}
+  .sumbar{bottom:-20px}
+  .sumbar .btn-lg{width:100%;justify-content:center}
+  .sumbar .btn-ghost{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="outer"><div class="app">
+  <div class="brand-cell"><a class="brand" href="#"><span class="stamp" aria-hidden="true">g</span><span>gestión arca</span></a></div>
+  <header class="top" aria-label="Barra superior"><button class="menu-btn js-menu" type="button" aria-controls="side" aria-expanded="false"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menú</span></button>
+<span class="mobile-brand" aria-hidden="true"><span class="stamp">g</span>gestión arca</span><nav class="crumbs" aria-label="Ruta"><a href="#">Servicios</a><span aria-hidden="true">/</span><span aria-current="page">Datos registrales</span></nav><a class="userchip" href="#" aria-label="Laura Benítez, ir a Mi perfil"><span class="avatar" aria-hidden="true">LB</span><span>Laura Benítez</span></a></header>
+  <aside class="side" id="side" aria-label="Navegación"><div class="drawer-head"><a class="brand" href="#"><span class="stamp" aria-hidden="true">g</span><span>gestión arca</span></a><button class="icon-btn js-close" type="button" aria-label="Cerrar menú"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><nav class="nav" aria-label="Principal">
+  <ul>
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span class="lbl">Panel</span></a></li>
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Clientes</span></a></li>
+    <li><a class="item" href="#" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span class="lbl">Servicios</span></a></li>
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="lbl">Gestiones</span></a></li>
+    <li><a class="item" role="link" aria-disabled="true"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="txt"><span class="lbl">Archivos</span><span class="soon">Próximamente</span></span></a></li>
+  </ul>
+  <p class="group" id="g-estudio">Estudio</p>
+  <ul aria-labelledby="g-estudio">
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="lbl">Mi perfil</span></a></li>
+    <li><a class="item" role="link" aria-disabled="true"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span class="txt"><span class="lbl">Configuración</span><span class="soon">Próximamente</span></span></a></li>
+  </ul>
+</nav><div class="side-foot">
+  <button class="item js-theme" type="button"><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="lbl js-theme-label">Modo oscuro</span></button>
+  <button class="item" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span class="lbl">Cerrar sesión</span></button>
+</div></aside>
+  <main class="main" id="contenido" tabindex="-1"><div class="crumbs-m"><nav class="crumbs" aria-label="Ruta (móvil)"><a href="#">Servicios</a><span aria-hidden="true">/</span><span aria-current="page">Datos registrales</span></nav></div>
+<div class="lx">
+<div class="page-head">
+  <div class="head-id">
+    <span class="svc-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg></span>
+    <div>
+      <h1>Datos registrales</h1>
+      <p class="meta lead">Bajá el reporte de Datos registrales de ARCA, en PDF, para cada cliente y las personas que representa.</p>
+    </div>
+  </div>
+  <a class="btn btn-outline" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Historial de este servicio</a>
+</div>
+
+<section class="card explain" aria-labelledby="t-op">
+  <h2 id="t-op" class="sr-only">Qué vas a obtener</h2>
+  <p class="explain-title">Qué vas a obtener</p>
+  <ul class="explain-list">
+    <li><span class="dot" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></span><div><b>Un PDF por persona: el reporte de Datos registrales</b><span>Tal cual lo exporta ARCA desde Sistema registral → Consulta → Datos registrales → Exportar. No lo editamos ni lo armamos de nuevo.</span></div></li>
+    <li><span class="dot" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><div><b>Lo guardamos 183 días</b><span>Contados desde la descarga. Después el archivo se borra; la gestión y su resultado quedan en el historial.</span></div></li>
+  </ul>
+  <p class="note"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Sin período ni tipo: ARCA arma el reporte con los datos de hoy. Solo se ofrecen las personas que tienen el servicio “Sistema registral” delegado en ARCA.</span></p>
+</section>
+
+<section class="sr-only" aria-labelledby="t-per"><h2 id="t-per">Personas</h2><p>Al elegir un cliente se eligen su persona y las representadas que tienen Sistema registral. Podés destildar personas desde la fila de cada cliente.</p></section>
+
+<section class="card clients" aria-labelledby="t-cl">
+  <div class="cl-head"><h2 id="t-cl">Clientes</h2><span class="muted js-avail">0 clientes elegidos de 3 disponibles</span></div>
+  <div class="cl-tools">
+    <div class="search"><label for="q" class="sr-only">Buscar cliente</label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Buscar por nombre o CUIT" autocomplete="off"></div>
+    <fieldset class="filters"><legend class="sr-only">Filtro</legend>
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">Todos <span class="n">5</span></button>
+      <button class="chip" type="button" data-filter="relations" aria-pressed="false">Con relaciones <span class="n">2</span></button>
+      <button class="chip" type="button" data-filter="off" aria-pressed="false">No disponibles <span class="n">2</span></button>
+    </fieldset>
+    <button class="btn btn-outline btn-sm js-all-btn" type="button">Elegir los 3 activos con clave</button>
+  </div>
+  <div class="tbl-wrap">
+  <table class="ltable">
+    <caption class="sr-only">Clientes disponibles para la gestión</caption>
+    <thead><tr><th scope="col" class="c-check"><input type="checkbox" class="cb js-all" aria-label="Seleccionar todos los clientes activos con clave"></th><th scope="col">Cliente</th><th scope="col">Clave fiscal</th><th scope="col">Personas</th><th scope="col" class="c-exp"><span class="sr-only">Ver personas</span></th></tr></thead>
+    <tbody class="js-rows"></tbody>
+  </table>
+  <p class="empty js-empty" role="status" hidden><b>No hay clientes que coincidan</b>Probá con otra parte del nombre o cambiá el filtro.</p>
+  </div>
+</section>
+
+<section class="sumbar" aria-label="Resumen de la gestión">
+  <span><b class="num js-nc">0</b> <span class="js-lc">clientes</span></span>
+  <span><b class="num js-np">0</b> <span class="js-lp">personas = 0 trabajos</span></span>
+  <span>Datos registrales</span>
+  <span class="js-est" hidden></span>
+  <span class="blocker js-blocker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Elegí al menos un cliente.</span>
+  <span class="grow"></span>
+  <a class="btn btn-ghost" href="#">Volver a Servicios</a>
+  <button class="btn btn-primary btn-lg js-launch" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Lanzar Datos registrales</button>
+</section>
+</div>
+
+<dialog class="dlg js-confirm" aria-labelledby="dc-t">
+  <span class="dlg-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+  <h2 id="dc-t">¿Lanzar Datos registrales?</h2>
+  <p>Vamos a <b>entrar a ARCA con la clave fiscal de cada cliente</b> elegido para exportar sus Datos registrales.</p>
+  <ul class="facts">
+    <li><span>Servicio</span><b>Datos registrales</b></li>
+    <li><span>Qué obtenés</span><b>1 PDF por persona, tal cual lo exporta ARCA</b></li>
+    <li><span>Se guarda</span><b>183 días desde la descarga</b></li>
+    <li><span>Clientes</span><b class="num js-dc">0</b></li>
+    <li><span>Personas</span><b class="num js-dp">0</b></li>
+    <li><span>Trabajos</span><b class="num js-dj">0</b></li>
+    <li><span>Duración estimada</span><b class="js-de">—</b></li>
+  </ul>
+  <ul class="bullets">
+    <li><b>Entramos de a un cliente por vez,</b> con una pausa de 45 a 120 segundos entre ingresos para no saturar a ARCA.</li>
+    <li>Las claves se usan solo para entrar y nunca se muestran.</li>
+    <li>Podés cerrar esta pantalla: la gestión sigue en segundo plano y la ves en Gestiones.</li>
+  </ul>
+  <div class="dlg-foot"><button class="btn btn-outline js-cancel" type="button">Cancelar</button><button class="btn btn-primary js-go" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Lanzar gestión</button></div>
+</dialog>
+
+<dialog class="dlg js-done" aria-labelledby="dd-t">
+  <span class="dlg-ic ok" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+  <h2 id="dd-t">Gestión lanzada</h2>
+  <p>Esto no es instantáneo: va a tardar <b class="js-de2">unos minutos</b>. Podés cerrar esta pantalla y volver cuando quieras.</p>
+  <ul class="queue js-queue"></ul>
+  <div class="dlg-foot"><button class="btn btn-outline js-close-done" type="button">Cerrar</button><a class="btn btn-primary" href="02-gestion-datos-registrales.html">Ver la gestión</a></div>
+</dialog>
+</main>
+</div></div>
+<div class="scrim" aria-hidden="true"></div>
+<script>
+(() => {
+  const root = document.documentElement;
+  // Theme
+  if (matchMedia("(prefers-color-scheme: dark)").matches) root.classList.add("dark");
+  const label = document.querySelector(".js-theme-label");
+  const paint = () => { label.textContent = root.classList.contains("dark") ? "Modo claro" : "Modo oscuro"; };
+  paint();
+  document.querySelector(".js-theme").addEventListener("click", () => { root.classList.toggle("dark"); paint(); });
+
+  // Drawer on narrow screens
+  const side = document.getElementById("side"), scrim = document.querySelector(".scrim");
+  const menu = document.querySelector(".js-menu");
+  const open = () => { side.classList.add("open"); scrim.classList.add("open"); menu.setAttribute("aria-expanded", "true"); side.querySelector(".js-close").focus(); };
+  const close = () => { if (!side.classList.contains("open")) return; side.classList.remove("open"); scrim.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); menu.focus(); };
+  menu.addEventListener("click", open);
+  side.querySelector(".js-close").addEventListener("click", close);
+  scrim.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) close(); });
+})();
+
+// Launcher sketch: clients, persons with Sistema registral, counts, confirm and launched.
+(() => {
+  const I = {
+    ok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
+    lock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    chev: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>',
+  };
+  const clients = [
+    { id: "c1", name: "Martín Gómez Herrera", cuit: "20-28417365-3", key: "ok", persons: [{ name: "Martín Gómez Herrera", cuit: "20-28417365-3", own: true, reg: true }] },
+    { id: "c2", name: "Carolina Rivas", cuit: "27-31864022-9", key: "ok", readOn: "02/12/2026", persons: [
+      { name: "Carolina Rivas", cuit: "27-31864022-9", own: true, reg: true },
+      { name: "Rivas Hnos. SRL", cuit: "30-71584236-4", own: false, reg: true },
+      { name: "Sucesión de Héctor Rivas", cuit: "33-70981245-9", own: false, reg: false },
+    ] },
+    { id: "c3", name: "Lucía Fernández Ocampo", cuit: "27-35190488-1", key: "ok", readOn: "28/11/2026", persons: [
+      { name: "Lucía Fernández Ocampo", cuit: "27-35190488-1", own: true, reg: true },
+      { name: "Panadería La Espiga SA", cuit: "30-71236590-8", own: false, reg: true },
+    ] },
+    { id: "c4", name: "Ramiro Ortiz Vidal", cuit: "20-30417726-5", key: "rejected", persons: [] },
+    { id: "c5", name: "Agustina Molina", cuit: "27-29854031-7", key: "inactive", persons: [] },
+  ];
+  const BLOCK = { rejected: "ARCA rechazó su clave fiscal. Cargá la clave nueva en su ficha.", inactive: "Está inactivo. Reactivalo en su ficha para incluirlo." };
+  const off = (c) => c.key !== "ok";
+  const runnable = clients.filter((c) => !off(c));
+  const sel = {}; // client id -> array of CUITs
+  const open = {};
+  let filter = "all", query = "";
+  const $ = (s) => document.querySelector(s);
+  const rows = $(".js-rows");
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const digits = (s) => s.replace(/\D/g, "");
+
+  function keyBadge(c) {
+    if (c.key === "inactive") return '<span class="pill">Inactivo</span>';
+    if (c.key === "rejected") return `<span class="badge failed">${I.x}Clave rechazada</span>`;
+    return `<span class="badge">${I.ok}Clave aceptada</span>`;
+  }
+  function personsText(c) {
+    if (off(c)) return "—";
+    const s = sel[c.id];
+    if (!s) return c.persons.length > 1 ? plural(c.persons.length - 1, "persona representada", "personas representadas") : "Solo su persona";
+    return c.persons.length === 1 ? "Solo su persona" : `${s.length} de ${c.persons.length} personas`;
+  }
+  function visible() {
+    const q = query.trim().toLowerCase(), qd = digits(query);
+    return clients.filter((c) => {
+      if (filter === "relations" && c.persons.length < 2) return false;
+      if (filter === "off" && !off(c)) return false;
+      if (!q) return true;
+      return c.name.toLowerCase().includes(q) || (qd && digits(c.cuit).includes(qd)) || c.persons.some((p) => p.name.toLowerCase().includes(q) || (qd && digits(p.cuit).includes(qd)));
+    });
+  }
+  function render() {
+    const vis = visible();
+    rows.innerHTML = vis.map((c) => {
+      const on = !!sel[c.id], o = off(c);
+      const canExp = !o && c.persons.length > 1;
+      const isOpen = on && canExp && open[c.id] !== false;
+      let h = `<tr class="${on ? "on" : ""}${o ? " off" : ""}">
+        <td class="c-check"><input id="c-${c.id}" type="checkbox" class="cb" data-client="${c.id}" ${on ? "checked" : ""} ${o ? "disabled" : ""} aria-labelledby="c-${c.id}-n"${o ? ` aria-describedby="c-${c.id}-w"` : ""}></td>
+        <td><span id="c-${c.id}-n" class="cname">${c.name}</span><span class="mono">${c.cuit}</span><span class="key-m">${keyBadge(c)}</span>${o ? `<p id="c-${c.id}-w" class="warn">${c.key === "inactive" ? I.lock : I.x}<span>${BLOCK[c.key]}</span></p>` : ""}</td>
+        <td>${keyBadge(c)}</td>
+        <td><span>${personsText(c)}</span>${!o && c.readOn ? `<small class="muted" style="display:block">Leídas el ${c.readOn}</small>` : ""}</td>
+        <td class="c-exp">${canExp ? `<button type="button" class="exp" data-exp="${c.id}" aria-expanded="${isOpen}" aria-controls="sub-${c.id}" aria-label="Personas de ${c.name}">${I.chev}</button>` : ""}</td></tr>`;
+      if (isOpen) {
+        h += `<tr class="sub" id="sub-${c.id}"><td colspan="5"><div class="sub-in"><ul class="persons" aria-label="Personas de ${c.name}">${c.persons.map((p) => {
+          const id = `p-${c.id}-${digits(p.cuit)}`, pOff = !p.reg, chk = sel[c.id].includes(p.cuit);
+          return `<li class="${pOff ? "off" : ""}"><input id="${id}" type="checkbox" class="cb" data-person="${c.id}|${p.cuit}" ${chk ? "checked" : ""} ${pOff ? `disabled aria-describedby="${id}-w"` : ""}>
+            <label for="${id}"><b>${p.name}</b><span class="mono">${p.cuit}</span><span class="pill">${p.own ? "Propia" : "Representada"}</span></label>
+            ${pOff ? `<p id="${id}-w" class="why">${I.lock}<span>No tiene el servicio “Sistema registral” delegado en ARCA, por eso no se puede elegir.</span></p>` : ""}</li>`;
+        }).join("")}</ul><p class="readon">Relaciones leídas de ARCA el ${c.readOn}. Si cambiaron, actualizalas desde su <a href="#">ficha</a>.</p></div></td></tr>`;
+      }
+      return h;
+    }).join("");
+    $(".js-empty").hidden = vis.length > 0;
+    counts();
+  }
+  function counts() {
+    const nc = Object.keys(sel).length;
+    const np = Object.values(sel).reduce((n, s) => n + s.length, 0);
+    $(".js-nc").textContent = nc; $(".js-lc").textContent = nc === 1 ? "cliente" : "clientes";
+    $(".js-np").textContent = np; $(".js-lp").textContent = `${np === 1 ? "persona" : "personas"} = ${plural(np, "trabajo", "trabajos")}`;
+    $(".js-avail").textContent = `${plural(nc, "cliente elegido", "clientes elegidos")} de ${runnable.length} disponibles`;
+    const all = $(".js-all");
+    all.checked = nc === runnable.length; all.indeterminate = nc > 0 && nc < runnable.length;
+    const est = nc ? `entre ${nc * 2} y ${nc * 3 + np} minutos` : null;
+    $(".js-est").hidden = !est; $(".js-est").textContent = est ? `Tarda ${est}` : "";
+    $(".js-blocker").hidden = nc > 0;
+    $(".js-launch").disabled = np === 0;
+    $(".js-dc").textContent = nc; $(".js-dp").textContent = np; $(".js-dj").textContent = `${np} (uno por persona)`;
+    $(".js-de").textContent = est ?? "—";
+  }
+  const pick = (c, on) => { if (on) { sel[c.id] = c.persons.filter((p) => p.reg).map((p) => p.cuit); open[c.id] = true; } else delete sel[c.id]; };
+  rows.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.client) { pick(clients.find((c) => c.id === t.dataset.client), t.checked); render(); document.getElementById(t.id).focus(); }
+    if (t.dataset.person) {
+      const [cid, cuit] = t.dataset.person.split("|");
+      const s = sel[cid].filter((x) => x !== cuit);
+      if (t.checked) s.push(cuit);
+      if (s.length) sel[cid] = s; else delete sel[cid];
+      render(); document.getElementById(t.id)?.focus();
+    }
+  });
+  rows.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-exp]"); if (!b) return;
+    const c = clients.find((x) => x.id === b.dataset.exp);
+    const isOpen = b.getAttribute("aria-expanded") === "true";
+    if (!sel[c.id] && !isOpen) pick(c, true); else open[c.id] = !isOpen;
+    render(); rows.querySelector(`[data-exp="${c.id}"]`).focus();
+  });
+  const selectAll = (on) => { runnable.forEach((c) => pick(c, on)); render(); };
+  $(".js-all").addEventListener("change", (e) => selectAll(e.target.checked));
+  $(".js-all-btn").addEventListener("click", () => selectAll(true));
+  $("#q").addEventListener("input", (e) => { query = e.target.value; render(); });
+  document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  const confirm = $(".js-confirm"), done = $(".js-done");
+  $(".js-launch").addEventListener("click", () => confirm.showModal());
+  $(".js-cancel").addEventListener("click", () => confirm.close());
+  $(".js-go").addEventListener("click", () => {
+    const jobs = [];
+    for (const c of clients) for (const p of c.persons) if (sel[c.id]?.includes(p.cuit)) jobs.push({ name: p.name, cuit: p.cuit, via: p.own ? null : c.name });
+    const preview = jobs.slice(0, 4);
+    $(".js-queue").innerHTML = preview.map((j) => `<li><span class="q-who"><b>${j.name}</b><small><span class="mono">${j.cuit}</span>${j.via ? ` · representado por ${j.via}` : ""}</small></span><span class="badge queued">${I.clock}En cola</span></li>`).join("") + (jobs.length > preview.length ? `<li class="muted">y ${jobs.length - preview.length} más en cola</li>` : "");
+    $(".js-de2").textContent = $(".js-de").textContent;
+    confirm.close(); done.showModal();
+    Object.keys(sel).forEach((k) => delete sel[k]); render();
+  });
+  $(".js-close-done").addEventListener("click", () => done.close());
+  render();
+})();
+</script>
+</body>
+</html>

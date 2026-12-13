@@ -23,15 +23,28 @@ model User {
   // Better Auth username plugin: stored lowercased; displayUsername keeps the original casing.
   username        String?   @unique
   displayUsername String?
+  firstName     String?
+  lastName      String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  avatar        UserAvatar?
 
   clients       Client[]
   operationRuns OperationRun[]
 
   @@map("user")
+}
+
+/// Profile photo, re-encoded to WebP 256x256 by the app. Served by /api/avatar/[userId].
+model UserAvatar {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  updatedAt DateTime @updatedAt
+
+  @@map("user_avatar")
 }
 
 model Session {
@@ -85,6 +98,12 @@ model Verification {
 // Domain
 // ---------------------------------------------------------------------------
 
+/// Condición frente al IVA of a client.
+enum IvaCondition {
+  MONOTRIBUTISTA
+  RESPONSABLE_INSCRIPTO
+}
+
 /// A taxpayer managed by the accountant.
 model Client {
   id         String          @id @default(uuid(7))
@@ -94,15 +113,50 @@ model Client {
   cuit       String
   name       String
   notes      String?
-  archivedAt DateTime?
+  /// Optional: null = "No aplica" (neither monotributista nor responsable inscripto).
+  ivaCondition IvaCondition?
+  /// Inactive clients are kept (no delete) but are not offered when choosing clients for a gestión.
+  active     Boolean         @default(true)
+  /// The accountant's check "tiene relaciones además de la suya": when true, the
+  /// persons this clave represents are read from ARCA's Administrador de Relaciones.
+  hasRelations Boolean       @default(false)
+  /// Last successful read of the relations from ARCA. Null = never synced.
+  relationsSyncedAt DateTime?
+  /// ArcaErrorCode of the last failed relations read. Null after a success.
+  relationsSyncError String?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   credential ArcaCredential?
   jobs       OperationJob[]
+  representees ClientRepresentee[]
+  registrationCertificates RegistrationCertificate[]
 
   @@unique([userId, cuit])
   @@index([userId])
   @@map("client")
+}
+
+/// A person listed under "Representados por el Usuario" in ARCA's Administrador de
+/// Relaciones for the client's clave. It is read-only data synced from ARCA (it
+/// includes the client's own CUIT when ARCA lists it) and tells each gestión which
+/// persons it can act on: a gestión offers only persons holding the service it needs.
+model ClientRepresentee {
+  id        String   @id @default(uuid(7))
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// 11-digit CUIT of the represented person, without dashes.
+  cuit      String
+  /// ARCA's relation detail shows only CUITs, so the name may be filled in later.
+  name      String?
+  /// ARCA service names delegated to the client for this person, exactly as ARCA
+  /// writes them (e.g. "Mis Comprobantes").
+  services  String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, cuit])
+  @@index([clientId])
+  @@map("clientsRepresentees")
 }
 
 /// The client's own ARCA clave fiscal. The password is stored only as an
@@ -118,6 +172,17 @@ model ArcaCredential {
   /// Result of the last login attempt made by the worker.
   lastLoginOk        Boolean?
   lastLoginAt        DateTime?
+  /// ARCA session (Playwright storageState) saved after a login, encrypted with
+  /// @gestion-arca/crypto (aad = "arca-session:<client id>"). It holds live
+  /// cookies that can impersonate the client: never logged, never sent to the
+  /// browser, cleared when ARCA rejects the clave.
+  sessionCiphertext  String?
+  /// When the session above was created by a login; it expires 30 min later.
+  sessionSavedAt     DateTime?
+  /// ArcaErrorCode of the last login that did not succeed for a reason other than
+  /// a rejected clave (captcha, token, lock, ARCA down after every retry, unknown
+  /// page). Null after a successful login and when the clave or CUIT changes.
+  lastLoginError     String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -131,6 +196,14 @@ enum OperationRunStatus {
   PARTIAL
   FAILED
   CANCELLED
+}
+
+/// Where a RUNNING job is: waiting for its login turn, logging in to ARCA, or
+/// running the operation itself.
+enum OperationJobStep {
+  WAITING
+  LOGIN
+  OPERATION
 }
 
 enum OperationJobStatus {
@@ -167,18 +240,28 @@ model OperationJob {
   run        OperationRun       @relation(fields: [runId], references: [id], onDelete: Cascade)
   clientId   String
   client     Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// CUIT the job acts on: the client's own CUIT or a represented person's.
+  targetCuit String
   status     OperationJobStatus @default(QUEUED)
+  /// Phase of a RUNNING job, shown to the accountant. Null before the worker starts.
+  step       OperationJobStep?
   attempts   Int                @default(0)
   /// Human-readable error for the accountant; never contains credentials.
   error      String?
+  /// ArcaErrorCode or app-side code of the last failure; null when not failed.
+  errorCode  String?
   result     Json?
+  /// When the retention cleanup deleted this job's files. The job and its status stay;
+  /// null = nothing deleted yet.
+  filesDeletedAt DateTime?
   startedAt  DateTime?
   finishedAt DateTime?
   createdAt  DateTime           @default(now())
   updatedAt  DateTime           @updatedAt
   artifacts  Artifact[]
+  registrationCertificates RegistrationCertificate[]
 
-  @@unique([runId, clientId])
+  @@unique([runId, clientId, targetCuit])
   @@index([clientId])
   @@map("operation_job")
 }
@@ -195,7 +278,47 @@ model Artifact {
   mimeType  String
   sizeBytes Int
   createdAt DateTime     @default(now())
+  /// When the worker's daily cleanup may delete the file and this row, fixed when it is saved
+  /// from the retention its operation declares. Null only on rows of an unknown kind.
+  deleteAfter DateTime?
+  registrationCertificate RegistrationCertificate?
 
+  @@index([deleteAfter])
   @@index([jobId])
   @@map("artifact")
+}
+
+enum RegistrationCertificateKind {
+  INSCRIPCION
+  OPCION_MONOTRIBUTO
+}
+
+/// One "Constancia de inscripción" PDF printed from ARCA's Sistema Registral, with
+/// the vigencia and verificador read from the page. The latest per
+/// (clientId, targetCuit, kind) is the one the client view shows.
+model RegistrationCertificate {
+  id             String                      @id @default(uuid(7))
+  jobId          String
+  job            OperationJob                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         Client                      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// 11-digit CUIT of the person the constancia is about (the client's own or a represented one).
+  targetCuit     String
+  kind           RegistrationCertificateKind
+  /// Vigencia of the constancia; null when the page did not show it.
+  validFrom      DateTime?                   @db.Date
+  validUntil     DateTime?                   @db.Date
+  verifier       String?
+  /// Time (HH:MM:SS) printed on the constancia, as written.
+  issuedAt       String?
+  /// The stored PDF; null once the retention cleanup deleted it (vigencia and verificador stay).
+  artifactId     String?                     @unique
+  artifact       Artifact?                   @relation(fields: [artifactId], references: [id], onDelete: SetNull)
+  /// Whether ARCA showed this person as monotributista in that job.
+  monotributista Boolean
+  createdAt      DateTime                    @default(now())
+
+  @@index([jobId])
+  @@index([clientId, targetCuit, kind, createdAt(sort: Desc)])
+  @@map("registrationCertificates")
 }

@@ -1,11 +1,18 @@
 "use client";
 
-import { SIDEBAR_NARROW_QUERY, SIDEBAR_STORAGE_KEY } from "@gestion-arca/ui/lib/sidebar-state";
 import { cn } from "@gestion-arca/ui/lib/utils";
-import { Pin } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import * as React from "react";
 
-type SidebarContextValue = { pinned: boolean; togglePinned: () => void };
+/** Viewports at or above this width show the sidebar as a fixed column. */
+const WIDE_QUERY = "(min-width: 1024px)";
+
+type SidebarContextValue = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  panelId: string;
+};
 
 const SidebarContext = React.createContext<SidebarContextValue | null>(null);
 
@@ -15,124 +22,153 @@ function useSidebar(): SidebarContextValue {
   return ctx;
 }
 
-function readPinned(): boolean {
-  try {
-    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
-    if (stored !== null) return stored === "true";
-  } catch {
-    // Storage unavailable: fall back to the viewport rule.
-  }
-  return !window.matchMedia(SIDEBAR_NARROW_QUERY).matches;
-}
-
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-/** The server (and the first client render) assume pinned; React re-syncs before paint. */
-function getServerPinned(): boolean {
-  return true;
-}
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || target.closest("input, textarea, select") !== null;
-}
-
 type SidebarProps = {
-  /** Panel content: SidebarHeader, SidebarNav, SidebarFooter. */
-  children: React.ReactNode;
-  /** Page content, placed in the main column next to the sidebar. */
+  /** Brand link; shown in the top-left cell (wide) and in the drawer head (narrow). */
+  brand: React.ReactNode;
+  /** Content of the top bar. Include a <SidebarTrigger /> (visible only on narrow screens). */
+  topBar: React.ReactNode;
+  /** Page content, rendered inside the scrolling <main id="contenido">. */
   content: React.ReactNode;
-  /**
-   * Rendered first inside the shell. Pass the pre-paint init script from a Server
-   * Component here (see apps/app/src/app/(app)/layout.tsx).
-   */
-  prelude?: React.ReactNode;
+  /** Navigation and footer: SidebarNav, SidebarFooter. */
+  children: React.ReactNode;
   "aria-label"?: string;
 };
 
+/**
+ * Single centered frame: brand and top bar on the first row, navigation and content on the
+ * second. Below 1024px the navigation becomes a left drawer opened from <SidebarTrigger />.
+ */
 function Sidebar({
-  children,
+  brand,
+  topBar,
   content,
-  prelude,
-  "aria-label": ariaLabel = "Barra lateral",
+  children,
+  "aria-label": ariaLabel = "Navegación",
 }: SidebarProps) {
-  const pinned = React.useSyncExternalStore(subscribe, readPinned, getServerPinned);
+  const [open, setOpenState] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+  const panelId = React.useId();
 
-  const togglePinned = React.useCallback(() => {
-    try {
-      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(!readPinned()));
-    } catch {
-      // Not persisted; the choice is not kept.
-    }
-    for (const listener of listeners) listener();
+  // Set when the drawer is dismissed (Esc, close button, backdrop): focus goes back to the trigger.
+  const restoreFocus = React.useRef(false);
+
+  const setOpen = React.useCallback((next: boolean) => {
+    restoreFocus.current = !next;
+    setOpenState(next);
   }, []);
 
   React.useEffect(() => {
+    if (open) {
+      closeRef.current?.focus();
+    } else if (restoreFocus.current) {
+      // After the commit: the trigger lives in the top bar, which is inert while the drawer is open.
+      restoreFocus.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open]);
+
+  React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "[" || event.repeat) return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (isTypingTarget(event.target)) return;
-      togglePinned();
+      if (open && event.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [togglePinned]);
+  }, [open, setOpen]);
 
-  const value = React.useMemo(() => ({ pinned, togglePinned }), [pinned, togglePinned]);
+  React.useEffect(() => {
+    const query = window.matchMedia(WIDE_QUERY);
+    function onChange(event: MediaQueryListEvent) {
+      if (event.matches) setOpenState(false);
+    }
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  const value = React.useMemo(
+    () => ({ open, setOpen, triggerRef, panelId }),
+    [open, setOpen, panelId],
+  );
+
+  function onPanelClick(event: React.MouseEvent<HTMLElement>) {
+    if (open && event.target instanceof Element && event.target.closest("a[href]")) {
+      setOpenState(false);
+    }
+  }
 
   return (
     <SidebarContext.Provider value={value}>
-      <div className="sb-shell" data-pinned={String(pinned)} suppressHydrationWarning>
-        {prelude}
-        <aside className="sb-side" aria-label={ariaLabel}>
-          <div className="sb-panel">{children}</div>
-        </aside>
-        {content}
+      <div className="sh-outer">
+        <div className="sh-frame">
+          <div className="sh-brand-cell" inert={open}>
+            {brand}
+          </div>
+          <header className="sh-top" aria-label="Barra superior" inert={open}>
+            {topBar}
+          </header>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- delegated close for links inside the drawer; links are the interactive elements. */}
+          <aside
+            id={panelId}
+            className="sh-side"
+            data-open={open}
+            aria-label={ariaLabel}
+            onClick={onPanelClick}
+          >
+            <div className="sh-drawer-head">
+              {brand}
+              <button
+                ref={closeRef}
+                type="button"
+                className="sh-icon-btn"
+                aria-label="Cerrar menú"
+                onClick={() => setOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            {children}
+          </aside>
+          <main id="contenido" className="sh-main" inert={open}>
+            {content}
+          </main>
+        </div>
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- pointer-only backdrop; Esc and the close button are the keyboard paths. */}
+        <div
+          className="sh-scrim"
+          data-open={open}
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+        />
       </div>
     </SidebarContext.Provider>
   );
 }
 
-type SidebarHeaderProps = {
-  /** Brand block (usually a link with a stamp and a SidebarLabel). */
-  children: React.ReactNode;
-};
-
-function SidebarHeader({ children }: SidebarHeaderProps) {
-  const { pinned, togglePinned } = useSidebar();
+/** "Menú" button for the top bar; visible only on narrow screens. */
+function SidebarTrigger({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"button">, "children" | "onClick">) {
+  const { open, setOpen, triggerRef, panelId } = useSidebar();
   return (
-    <div className="sb-head">
-      {children}
-      <button
-        type="button"
-        className="sb-pin"
-        aria-pressed={pinned}
-        title={
-          pinned
-            ? "Desfijar: se achica a íconos y se abre al pasar el mouse ( [ )"
-            : "Fijar barra lateral ( [ )"
-        }
-        onClick={togglePinned}
-      >
-        <Pin aria-hidden="true" />
-        <span className="sr-only">Fijar barra lateral</span>
-      </button>
-    </div>
+    <button
+      ref={triggerRef}
+      type="button"
+      className={cn("sh-menu-btn", className)}
+      aria-controls={panelId}
+      aria-expanded={open}
+      onClick={() => setOpen(true)}
+      {...props}
+    >
+      <Menu aria-hidden="true" />
+      <span>Menú</span>
+    </button>
   );
 }
 
-/** Text that fades out when the sidebar is collapsed. */
+/** Brand text next to the stamp. */
 function SidebarLabel({ className, ...props }: React.ComponentProps<"span">) {
-  return <span className={cn("sb-lbl", className)} {...props} />;
+  return <span className={className} {...props} />;
 }
 
 function SidebarNav({ className, ...props }: React.ComponentProps<"nav">) {
@@ -143,13 +179,8 @@ function SidebarList({ className, ...props }: React.ComponentProps<"ul">) {
   return <ul className={className} {...props} />;
 }
 
-/** Group title; becomes a short divider when the sidebar is collapsed. */
 function SidebarGroupLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="sb-group">
-      <span className="sb-lbl">{children}</span>
-    </div>
-  );
+  return <div className="sb-group">{children}</div>;
 }
 
 type SidebarItemProps = {
@@ -159,12 +190,14 @@ type SidebarItemProps = {
   href?: string;
   /** Not available yet: not a link, exposed as a disabled link, shows "Próximamente". */
   disabled?: boolean;
+  /** Text under the label of a disabled item. Defaults to "Próximamente". */
+  disabledHint?: string;
   active?: boolean;
   /** Small muted number at the end (e.g. clients). */
   count?: React.ReactNode;
   /** Pill at the end (e.g. "1 en curso"). */
   badge?: React.ReactNode;
-  /** Dot over the icon, visible even when collapsed. */
+  /** Dot over the icon. */
   live?: boolean;
   /** Link component, e.g. next/link. Defaults to <a>. */
   linkComponent?: React.ElementType;
@@ -176,6 +209,7 @@ function SidebarItem({
   label,
   href,
   disabled = false,
+  disabledHint = "Próximamente",
   active = false,
   count,
   badge,
@@ -189,12 +223,12 @@ function SidebarItem({
         {icon}
         {live ? <span className="sb-dot" /> : null}
       </span>
-      <span className="sb-text sb-lbl">
+      <span className="sb-text">
         <span>{label}</span>
-        {disabled ? <span className="sb-soon">Próximamente</span> : null}
+        {disabled ? <span className="sb-soon">{disabledHint}</span> : null}
       </span>
-      {count != null ? <span className="sb-count sb-lbl tabular-nums">{count}</span> : null}
-      {badge != null ? <span className="sb-live sb-lbl tabular-nums">{badge}</span> : null}
+      {count != null ? <span className="sb-count tabular-nums">{count}</span> : null}
+      {badge != null ? <span className="sb-live tabular-nums">{badge}</span> : null}
     </>
   );
 
@@ -254,55 +288,38 @@ function SidebarButton({
       <span className="sb-icon" aria-hidden="true">
         {icon}
       </span>
-      <span className="sb-text sb-lbl">
+      <span className="sb-text">
         <span>{label}</span>
       </span>
     </button>
   );
 }
 
-type SidebarUserProps = {
-  name: string;
-  detail?: string;
-  /** Trailing action (e.g. a sign-out form with an icon button). */
-  action?: React.ReactNode;
-};
-
-function SidebarUser({ name, detail, action }: SidebarUserProps) {
-  const initials =
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "?";
-  return (
-    <div className="sb-user">
-      <span className="sb-avatar" aria-hidden="true">
-        {initials}
-      </span>
-      <div className="sb-user-text sb-lbl">
-        <b>{name}</b>
-        {detail ? <span>{detail}</span> : null}
-      </div>
-      {action ? <div className="sb-lbl">{action}</div> : null}
-    </div>
-  );
-}
-
 // Icons for the app shell, re-exported so apps do not need their own lucide-react dependency.
-export { Folder, LayoutDashboard, LogOut, Play, SlidersHorizontal, Users } from "lucide-react";
+export {
+  CircleAlert,
+  Folder,
+  History,
+  Info,
+  LayoutDashboard,
+  LayoutGrid,
+  LogOut,
+  Play,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  User,
+  Users,
+} from "lucide-react";
 
 export {
   Sidebar,
   SidebarButton,
   SidebarFooter,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarItem,
   SidebarLabel,
   SidebarList,
   SidebarNav,
-  SidebarUser,
-  useSidebar,
+  SidebarTrigger,
 };

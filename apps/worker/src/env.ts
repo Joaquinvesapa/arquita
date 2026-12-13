@@ -25,7 +25,8 @@ const envSchema = z.object({
     { message: "must be 32 random bytes encoded as base64 (openssl rand -base64 32)" },
   ),
   STORAGE_DIR: z.string().min(1).default("./storage"),
-  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
+  // One ARCA session at a time by default (behavior profile, docs/arca-automation-research.md).
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(1),
   HEADLESS: booleanString.default(true),
 });
 

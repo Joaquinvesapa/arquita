@@ -1,28 +1,28 @@
 name: Release
-description: Llevar development a main y publicar una versión.
+description: Take development to main and publish a version.
 title: "release: vX.Y.Z"
 labels: [release]
 body:
   - type: input
     id: version
     attributes:
-      label: Versión
+      label: Version
       placeholder: v0.1.0
     validations:
       required: true
   - type: textarea
     id: changes
     attributes:
-      label: Qué incluye
-      description: PRs e issues mergeados en development desde la última versión.
+      label: What it includes
+      description: PRs and issues merged into development since the last version.
     validations:
       required: true
   - type: textarea
     id: checklist
     attributes:
-      label: Pasos
+      label: Steps
       value: |
-        - [ ] PR development → main con `Closes #<este issue>`, mergeado con merge commit
-        - [ ] Tag `vX.Y.Z` sobre el merge commit en main
-        - [ ] Deploy verificado
-        - [ ] Cerrar este issue (los PRs a main no cierran issues solos)
+        - [ ] PR development → main with `Closes #<this issue>`, merged with a merge commit
+        - [ ] Tag `vX.Y.Z` on the merge commit in main
+        - [ ] Deploy verified
+        - [ ] Close this issue (PRs to main do not close issues automatically)

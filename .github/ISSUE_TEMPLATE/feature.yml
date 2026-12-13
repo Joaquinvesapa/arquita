@@ -1,24 +1,24 @@
-name: Funcionalidad o cambio
-description: Algo nuevo, una mejora o una tarea técnica.
+name: Feature or change
+description: Something new, an improvement or a technical task.
 labels: [enhancement]
 body:
   - type: textarea
     id: goal
     attributes:
-      label: Qué queremos lograr
-      description: El problema o la necesidad, no la solución.
+      label: What we want to achieve
+      description: The problem or the need, not the solution.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Criterios de aceptación
-      description: Cómo sabemos que está terminado.
+      label: Acceptance criteria
+      description: How we know it is done.
       placeholder: "- [ ] ..."
     validations:
       required: true
   - type: textarea
     id: notes
     attributes:
-      label: Notas
-      description: Contexto, enlaces, decisiones, fuera de alcance.
+      label: Notes
+      description: Context, links, decisions, out of scope.

@@ -1,0 +1,42 @@
+{
+  "title": "Perfil del contador y carga de clientes",
+  "brief": "Perfil del usuario (nombre, apellido, email, usuario y foto; obligatorio en el primer ingreso) con su nombre arriba a la izquierda junto a la barra lateral, y carga de clientes (nombre, CUIT, condición IVA, clave fiscal cifrada, activo/inactivo). Si se sale con cambios sin guardar, se pide confirmación con un modal propio. Elegidas: perfil 02; clientes = lista 03 + formulario 04 (crear/editar) + ficha 05 (ver).",
+  "feature": "odd/tasks/perfil-y-clientes.md",
+  "artboards": [
+    {
+      "file": "01-perfil-una-columna.html",
+      "title": "Perfil · una columna con barra de guardado",
+      "tradeoff": "Simple y lineal, ideal para el primer ingreso obligatorio; la barra de guardado aparece solo con cambios. No muestra una vista previa de cómo te ven.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-perfil-dos-columnas.html",
+      "title": "Perfil · dos columnas con vista previa (elegida)",
+      "tradeoff": "La tarjeta muestra en vivo cómo te ven y cuenta los cambios pendientes. Arranca con el modal de salir sin guardar abierto. Más pesada para un formulario de 4 campos.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-clientes-lista.html",
+      "title": "Clientes · lista",
+      "tradeoff": "Búsqueda, filtros y estado de la clave de un vistazo; cada fila lleva a la ficha o a editar. Sin panel lateral: crear y editar suman una navegación.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-clientes-formulario.html",
+      "title": "Clientes · formulario de alta y edición",
+      "tradeoff": "Una sola página para crear y editar, con espacio para explicar cómo se protege la clave fiscal. Pide confirmación si salís con cambios sin guardar.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-clientes-ficha.html",
+      "title": "Clientes · ficha (ver)",
+      "tradeoff": "Vista de solo lectura con datos, estado de la clave y últimas gestiones; desde acá se edita o se activa/desactiva. Una pantalla más en el recorrido.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

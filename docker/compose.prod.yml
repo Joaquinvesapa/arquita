@@ -55,6 +55,10 @@ services:
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
       NEXT_PUBLIC_LANDING_URL: ${NEXT_PUBLIC_LANDING_URL}
+      # Same files the worker writes; the app only reads them for downloads.
+      STORAGE_DIR: /data/storage
+    volumes:
+      - worker_storage:/data/storage:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -84,7 +88,9 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY}
-      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      # false = headful Chromium under Xvfb (see docker/worker.Dockerfile CMD).
+      HEADLESS: ${HEADLESS:-false}
       STORAGE_DIR: /data/storage
     depends_on:
       migrate:

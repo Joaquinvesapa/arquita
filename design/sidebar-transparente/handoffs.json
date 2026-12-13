@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "03-navegacion-sobre-el-fondo.html",
+  "handoffs": {
+    "03-navegacion-sobre-el-fondo.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-08T21:37:01.896Z",
+      "startedAt": "2026-12-08T21:37:08.280Z",
+      "implementedAt": "2026-12-08T21:38:58.182Z",
+      "note": "CSS-only in packages/ui/src/styles/globals.css; nav on --background, top bar + main as one --card sheet, drawer on --background.",
+      "previewUrl": "http://localhost:3001/"
+    }
+  }
+}

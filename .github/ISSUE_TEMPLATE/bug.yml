@@ -1,29 +1,29 @@
 name: Bug
-description: Algo que no funciona como debería.
+description: Something that does not work as it should.
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
-      label: Qué pasa
-      description: Lo que viste, con el mensaje de error exacto si hay.
+      label: What happens
+      description: What you saw, with the exact error message if there is one.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Qué debería pasar
+      label: What should happen
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Cómo reproducirlo
+      label: How to reproduce it
       placeholder: "1. ...\n2. ..."
     validations:
       required: true
   - type: input
     id: where
     attributes:
-      label: Dónde
-      description: App, entorno (local / producción) y versión o commit.
+      label: Where
+      description: App, environment (local / production) and version or commit.

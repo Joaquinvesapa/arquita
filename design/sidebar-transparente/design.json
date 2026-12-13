@@ -1,0 +1,27 @@
+{
+  "title": "Barra lateral sin fondo lila",
+  "brief": "La barra lateral deja de tener el fondo lila (--sidebar) que la hace ver como un recorte de la pantalla y pasa a ser \"transparente\": sobre el mismo papel que el contenido o sobre el fondo de la página. Parte del marco actual, ya pegado arriba y abajo. Pantalla de ejemplo: detalle de una gestión de Constancia de inscripción.",
+  "artboards": [
+    {
+      "file": "01-mismo-papel-con-linea.html",
+      "title": "01 · Mismo papel, con línea",
+      "tradeoff": "Saca el lila y deja solo una línea fina entre navegación y contenido: el cambio más chico y la división sigue clara; el ítem activo queda como la única mancha lila.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-sin-divisiones.html",
+      "title": "02 · Sin divisiones",
+      "tradeoff": "Sin línea vertical: la navegación se separa del contenido solo por aire y una única línea horizontal cruza todo el marco. Lo más abierto; la navegación se distingue menos, sobre todo en pantallas con poco contenido.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-navegacion-sobre-el-fondo.html",
+      "title": "03 · Navegación sobre el fondo, contenido en hoja",
+      "tradeoff": "La navegación queda sobre el fondo de la página, sin caja, y el contenido es una hoja con borde y esquinas redondeadas; el ítem activo es del mismo papel que la hoja. Lo más liviano y con más jerarquía; vuelve un margen fino (8px) solo alrededor de la hoja.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

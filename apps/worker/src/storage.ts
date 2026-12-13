@@ -1,7 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 
-import type { ArtifactInput, SavedArtifact } from "@gestion-arca/arca";
+import {
+  deleteAfterFor,
+  type ArcaOperation,
+  type ArtifactInput,
+  type SavedArtifact,
+} from "@gestion-arca/arca";
 
 /** Reduces an arbitrary name to a single safe path segment. */
 export function sanitizeFileName(name: string): string {
@@ -34,5 +39,24 @@ export function createArtifactSaver(storageDir: string, runId: string, jobId: st
       mimeType: input.mimeType,
       sizeBytes: input.data.byteLength,
     };
+  };
+}
+
+/** A saved artifact with the date from which the daily cleanup may delete it. */
+export type StoredArtifact = SavedArtifact & { deleteAfter: Date };
+
+/**
+ * Wraps a saver so every artifact leaves with the `deleteAfter` its operation's declared
+ * retention gives, fixed at the moment it is saved. A kind the operation did not declare throws
+ * before anything is written: there is no "keep forever".
+ */
+export function withRetention(
+  operation: Pick<ArcaOperation, "id" | "retention">,
+  save: (input: ArtifactInput) => Promise<SavedArtifact>,
+  now: () => Date = () => new Date(),
+): (input: ArtifactInput) => Promise<StoredArtifact> {
+  return async (input) => {
+    const deleteAfter = deleteAfterFor(operation, input, now());
+    return { ...(await save(input)), deleteAfter };
   };
 }

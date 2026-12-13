@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>02 · Servicios: fijados, categorías y barra activa</title>
+<style>
+:root {
+  --radius: 0.375rem;
+  --background: #f8f5ff;
+  --foreground: #241f4a;
+  --card: #fdfbff;
+  --card-foreground: #241f4a;
+  --secondary: #f0eafb;
+  --secondary-foreground: #241f4a;
+  --muted: #f0eafb;
+  --muted-foreground: #5b547a;
+  --accent: #ece6ff;
+  --accent-foreground: #241f4a;
+  --border: #e2d9f2;
+  --border-strong: #c3b6e3;
+  --input: #8f84bb;
+  --primary: #5652d9;
+  --primary-foreground: #fdfbff;
+  --primary-hover: #4743c4;
+  --destructive: #b3261e;
+  --destructive-foreground: #fdfbff;
+  --scrim: #241f4a66;
+  --ring: #5652d9;
+  --status-queued: #59537a;
+  --status-queued-bg: #ece7f6;
+  --status-running: #7a4f00;
+  --status-running-bg: #fbeac2;
+  --status-success: #357a54;
+  --status-success-bg: #e6f4ea;
+  --status-failed: #b3261e;
+  --status-failed-bg: #fbe0dc;
+  --sidebar: #e5d9f2;
+  --sidebar-foreground: #241f4a;
+  --sidebar-muted-foreground: #534b73;
+  --sidebar-primary: #4f4bd0;
+  --sidebar-primary-foreground: #e5d9f2;
+  --sidebar-accent: #cdc1ff;
+  --sidebar-accent-foreground: #241f4a;
+  --sidebar-hover: #dacdf0;
+  --sidebar-border: #241f4a1f;
+  --sidebar-ring: #4f4bd0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --background: #16142b;
+  --foreground: #f5efff;
+  --card: #1e1b38;
+  --card-foreground: #f5efff;
+  --secondary: #27234a;
+  --secondary-foreground: #f5efff;
+  --muted: #27234a;
+  --muted-foreground: #b9b1d9;
+  --accent: #2c2756;
+  --accent-foreground: #f5efff;
+  --border: #322d57;
+  --border-strong: #4a4478;
+  --input: #6e66a3;
+  --primary: #a594f9;
+  --primary-foreground: #16142b;
+  --primary-hover: #b8aafb;
+  --destructive: #ff9b8f;
+  --destructive-foreground: #16142b;
+  --scrim: #100e22b3;
+  --ring: #cdc1ff;
+  --status-queued: #c9c2e3;
+  --status-queued-bg: #27234a;
+  --status-running: #f2c56b;
+  --status-running-bg: #3a2f14;
+  --status-success: #7cbf98;
+  --status-success-bg: #1a3025;
+  --status-failed: #ff9b8f;
+  --status-failed-bg: #47221f;
+  --sidebar: #100e22;
+  --sidebar-foreground: #f5efff;
+  --sidebar-muted-foreground: #a59dc9;
+  --sidebar-primary: #a594f9;
+  --sidebar-primary-foreground: #100e22;
+  --sidebar-accent: #2c2756;
+  --sidebar-accent-foreground: #f5efff;
+  --sidebar-hover: #1e1b38;
+  --sidebar-border: #f5efff1a;
+  --sidebar-ring: #cdc1ff;
+}
+* { box-sizing: border-box; }
+html {
+  background: var(--background); color: var(--foreground);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+}
+body { margin: 0; width: 1440px; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.i {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+
+/* ---------- Shell ---------- */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 900px; }
+.side {
+  background: var(--sidebar); color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex; flex-direction: column; padding: 16px 0;
+}
+.side :focus-visible { outline-color: var(--sidebar-ring); }
+.s-head { display: flex; align-items: center; height: 48px; padding: 0 12px; margin-bottom: 16px; }
+.brand {
+  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 6px;
+  color: var(--sidebar-foreground); text-decoration: none;
+  font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+  border-radius: calc(var(--radius) + 4px);
+}
+.stamp {
+  width: 36px; height: 36px; border-radius: calc(var(--radius) + 4px);
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  display: grid; place-items: center; font-size: 18px; font-style: italic; flex: none;
+}
+.s-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.s-group {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--sidebar-muted-foreground); font-weight: 600; padding: 20px 28px 6px;
+}
+.item {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  height: 44px; margin: 0 12px; padding: 0 14px;
+  border-radius: calc(var(--radius) + 4px); color: var(--sidebar-muted-foreground);
+  text-decoration: none; white-space: nowrap; background: none; border: 0;
+  font: inherit; cursor: pointer; width: calc(100% - 24px); text-align: left;
+}
+.item:hover { background: var(--sidebar-hover); color: var(--sidebar-foreground); }
+.item[aria-current="page"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600;
+}
+.item[aria-current="page"] .i { color: var(--sidebar-primary); }
+.item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary);
+}
+.item[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.item[aria-disabled="true"]:hover { background: none; color: var(--sidebar-muted-foreground); }
+.item-sub { display: flex; flex-direction: column; line-height: 1.2; }
+.item-sub small { font-size: 11px; font-weight: 500; }
+.sb-live {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  font-size: 12px; font-weight: 600;
+}
+.s-foot {
+  margin-top: auto; display: flex; flex-direction: column; gap: 2px;
+  padding-top: 10px; border-top: 1px solid var(--sidebar-border);
+  margin-left: 12px; margin-right: 12px;
+}
+.s-foot .item { margin: 0; width: 100%; }
+
+.col { display: grid; grid-template-rows: 60px minmax(0, 1fr); min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 48px; border-bottom: 1px solid var(--border);
+}
+.who {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--foreground);
+  text-decoration: none; font-weight: 600; padding: 4px 14px 4px 4px;
+  border-radius: 999px; margin-left: -4px; min-height: 44px;
+}
+.who:hover { background: var(--accent); }
+.who small { font-weight: 400; color: var(--muted-foreground); font-size: 13px; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-foreground);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;
+}
+
+.content { padding: 32px 48px 40px; min-width: 0; }
+.wrap { max-width: 1140px; margin: 0 auto; }
+
+/* ---------- Live Run Strip ---------- */
+.live-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 16px; margin-bottom: 24px;
+  background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+}
+.live-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.live-bar {
+  width: 120px; height: 6px; border-radius: 999px;
+  background: var(--secondary); overflow: hidden;
+}
+.live-fill { width: 57%; height: 100%; background: var(--status-running); border-radius: 999px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; padding: 2px 10px 2px 8px;
+  border-radius: 999px; white-space: nowrap;
+}
+.badge .i { width: 14px; height: 14px; stroke-width: 2; }
+.b-run { color: var(--status-running); background: var(--status-running-bg); }
+.b-ok { color: var(--status-success); background: var(--status-success-bg); }
+.b-q { color: var(--status-queued); background: var(--status-queued-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 1.2s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 500; font-size: 14px; padding: 0 14px; min-height: 36px;
+  border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.btn .i { width: 16px; height: 16px; }
+.btn-p { background: var(--primary); color: var(--primary-foreground); }
+.btn-p:hover { background: var(--primary-hover); }
+.btn-s { background: var(--card); color: var(--foreground); border-color: var(--input); }
+.btn-s:hover { background: var(--secondary); }
+.btn-g { background: transparent; color: var(--muted-foreground); }
+.btn-g:hover { background: var(--accent); color: var(--foreground); }
+
+/* ---------- Header & Toolbar ---------- */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { font-size: 32px; line-height: 1.15; }
+.page-head p { margin: 6px 0 0; color: var(--muted-foreground); }
+
+.toolbar {
+  margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+.search-box { position: relative; flex: 1; min-width: 280px; }
+.search-input {
+  width: 100%; height: 40px; padding: 0 38px 0 38px;
+  font: inherit; font-size: 14px; color: var(--foreground);
+  background: var(--card); border: 1px solid var(--input);
+  border-radius: var(--radius);
+}
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-ico-l {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted-foreground); pointer-events: none; width: 16px; height: 16px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--card);
+  color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip:hover { background: var(--secondary); color: var(--foreground); }
+.chip[aria-pressed="true"] {
+  border-color: var(--primary); background: var(--accent);
+  color: var(--foreground); font-weight: 600;
+}
+.chip .cnt { font-size: 12px; color: var(--muted-foreground); }
+
+.toggle-avail {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+  padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); font: inherit; font-size: 13px; cursor: pointer;
+}
+.toggle-avail[aria-pressed="true"] { border-color: var(--primary); background: var(--accent); font-weight: 600; }
+
+/* ---------- Section Headings ---------- */
+.sec-head {
+  margin-top: 26px; margin-bottom: 12px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+.sec-head h2 {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground);
+  display: flex; align-items: center; gap: 6px;
+}
+.sec-head h2 .i { width: 14px; height: 14px; color: var(--primary); }
+.sec-head span { font-size: 13px; color: var(--muted-foreground); }
+
+/* ---------- Pinned Strip (2-col rich cards) ---------- */
+.pin-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.pin-card {
+  background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 4px); padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pin-title-row { display: flex; align-items: center; gap: 12px; }
+.svc-ico {
+  width: 36px; height: 36px; border-radius: var(--radius);
+  background: var(--accent); color: var(--primary);
+  display: grid; place-items: center; flex: none;
+}
+.svc-ico .i { width: 18px; height: 18px; }
+.pin-card h3 { font-size: 19px; line-height: 1.2; }
+.pin-cat { font-size: 12px; color: var(--muted-foreground); }
+.pin-card p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+.pin-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground);
+}
+.pin-actions { display: flex; align-items: center; gap: 8px; }
+
+.pin-btn {
+  width: 34px; height: 34px; border-radius: var(--radius); border: 1px solid transparent;
+  background: transparent; color: var(--muted-foreground);
+  display: grid; place-items: center; cursor: pointer; flex: none;
+}
+.pin-btn:hover { background: var(--secondary); color: var(--foreground); }
+.pin-btn[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
+.pin-btn[aria-pressed="true"] svg { fill: currentColor; fill-opacity: 0.25; }
+.pin-btn .i { width: 16px; height: 16px; }
+
+/* ---------- Catalog Grid (3-col) ---------- */
+.cat-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.cat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); padding: 18px 20px;
+  display: flex; flex-direction: column; min-height: 172px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.cat-card.is-active:hover { border-color: var(--primary); }
+.cat-card.is-soon {
+  background: var(--secondary); border-style: dashed; border-color: var(--border-strong);
+}
+.cat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tag {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.cat-card h3 { font-size: 18px; line-height: 1.25; margin-bottom: 6px; }
+.cat-card.is-soon h3 { color: var(--muted-foreground); }
+.cat-card p { margin: 0; font-size: 13.5px; color: var(--muted-foreground); flex: 1; }
+.cat-foot {
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;
+}
+.pill {
+  display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--card); color: var(--muted-foreground); border: 1px solid var(--border-strong);
+}
+.card-link {
+  color: var(--primary); font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.card-link:hover { text-decoration: underline; }
+.card-link .i { width: 15px; height: 15px; }
+
+.empty-box {
+  margin-top: 16px; padding: 40px 24px; text-align: center;
+  background: var(--card); border: 1px dashed var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.empty-box p { margin: 0; color: var(--muted-foreground); }
+
+/* ---------- Inline Config Preview ---------- */
+.crumb {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--muted-foreground); margin-bottom: 12px;
+}
+.crumb button {
+  border: 0; background: none; color: var(--primary); font: inherit; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0;
+}
+.crumb button:hover { text-decoration: underline; }
+.cfg-box {
+  margin-top: 20px; background: var(--card); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); padding: 22px 24px;
+}
+.cfg-box h2 { font-size: 19px; margin-bottom: 6px; }
+.cfg-box p { margin: 0 0 14px; color: var(--muted-foreground); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-card, .spin { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 72px minmax(0, 1fr); }
+  .brand span:not(.stamp), .s-group, .item > span:not(.i-wrap), .item-sub, .sb-live { display: none; }
+  .item { justify-content: center; padding: 0; }
+  .topbar, .content { padding-left: 24px; padding-right: 24px; }
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .pin-grid, .cat-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Navegación principal">
+    <div class="s-head">
+      <a href="#servicios" class="brand" id="brand-home">
+        <span class="stamp" aria-hidden="true">g</span>
+        <span>gestión arca</span>
+      </a>
+    </div>
+    <nav class="s-nav" aria-label="Principal">
+      <ul>
+        <li>
+          <a class="item" href="#panel" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+            <span>Panel</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#clientes" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span>Clientes</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#servicios" aria-current="page" id="nav-servicios">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+            <span>Servicios</span>
+          </a>
+        </li>
+        <li>
+          <a class="item" href="#gestiones" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+            <span>Gestiones</span>
+            <span class="sb-live num">1</span>
+          </a>
+        </li>
+        <li>
+          <span class="item" aria-disabled="true">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+            <span class="item-sub"><span>Archivos</span><small>Próximamente</small></span>
+          </span>
+        </li>
+      </ul>
+      <div class="s-group">Estudio</div>
+      <ul>
+        <li>
+          <a class="item" href="#perfil" onclick="return false">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <span>Mi perfil</span>
+          </a>
+        </li>
+        <li>
+          <span class="item" aria-disabled="true">
+            <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
+            <span class="item-sub"><span>Configuración</span><small>Próximamente</small></span>
+          </span>
+        </li>
+      </ul>
+    </nav>
+    <div class="s-foot">
+      <button type="button" class="item" id="theme-btn">
+        <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        <span id="theme-lbl">Modo oscuro</span>
+      </button>
+      <button type="button" class="item" onclick="return false">
+        <span class="i-wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="col">
+    <header class="topbar" aria-label="Usuario">
+      <a href="#perfil" class="who" onclick="return false">
+        <span class="avatar" aria-hidden="true">JR</span>
+        <span>Julieta Romero</span>
+        <small>· Estudio Romero &amp; Asoc.</small>
+      </a>
+      <span style="font-size:13px;color:var(--muted-foreground)">Vista demo con 2 servicios activos y 7 próximos</span>
+    </header>
+
+    <main id="contenido" class="content">
+      <div class="wrap">
+        <section id="view-catalog" aria-labelledby="h-servicios">
+          <!-- Compact active run bar (only appears when there is a live run) -->
+          <div class="live-strip" role="status" aria-live="polite">
+            <div class="live-left">
+              <span class="badge b-run">
+                <svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                En curso
+              </span>
+              <strong>Mis Comprobantes</strong>
+              <span class="num" style="font-size:13px;color:var(--muted-foreground)">8 de 14 trabajos · Nov 2026</span>
+              <div class="live-bar" aria-hidden="true"><div class="live-fill"></div></div>
+            </div>
+            <a href="#gestiones/run-104" class="btn btn-s" onclick="return false">
+              Ver en Gestiones
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <div class="page-head">
+            <div>
+              <h1 id="h-servicios">Servicios</h1>
+              <p>Fijá los servicios que corrés todos los meses y filtrá el catálogo por rubro de ARCA.</p>
+            </div>
+            <a href="#gestiones" class="btn btn-s" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              Ver historial en Gestiones
+            </a>
+          </div>
+
+          <!-- Search + Category Chips + Only Available -->
+          <div class="toolbar">
+            <div class="search-box">
+              <label for="q-input" class="sr-only">Buscar servicios por nombre o categoría</label>
+              <svg class="i search-ico-l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="q-input" type="search" class="search-input" placeholder="Buscar servicio por nombre o descripción…" />
+            </div>
+            <div class="chips" id="cat-chips" role="group" aria-label="Filtrar por categoría">
+              <button type="button" class="chip" data-cat="all" aria-pressed="true">Todos <span class="cnt num">9</span></button>
+              <button type="button" class="chip" data-cat="Comprobantes" aria-pressed="false">Comprobantes <span class="cnt num">2</span></button>
+              <button type="button" class="chip" data-cat="Padrón" aria-pressed="false">Padrón <span class="cnt num">2</span></button>
+              <button type="button" class="chip" data-cat="Cuenta corriente" aria-pressed="false">Cuenta corriente <span class="cnt num">2</span></button>
+              <button type="button" class="chip" data-cat="DDJJ y notificaciones" aria-pressed="false">DDJJ y DFE <span class="cnt num">3</span></button>
+            </div>
+            <button type="button" class="toggle-avail" id="only-avail" aria-pressed="false">Solo activos (2)</button>
+          </div>
+
+          <!-- Pinned Section -->
+          <div id="pinned-block">
+            <div class="sec-head">
+              <h2>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                Fijados del estudio
+              </h2>
+              <span>Tocá el pin para ordenar tus accesos frecuentes</span>
+            </div>
+            <div class="pin-grid" id="pin-grid"></div>
+          </div>
+
+          <!-- Full Catalog -->
+          <div class="sec-head">
+            <h2>Todos los servicios</h2>
+            <span id="cat-count" aria-live="polite">Mostrando 9 servicios · Orden A–Z</span>
+          </div>
+          <div class="cat-grid" id="cat-grid"></div>
+
+          <div class="empty-box" id="empty-box" hidden>
+            <h3>No encontramos servicios con esos filtros</h3>
+            <p>Limpiá la búsqueda o volvé a «Todos» para ver el catálogo completo.</p>
+            <button type="button" class="btn btn-s" id="reset-filters">Limpiar filtros</button>
+          </div>
+        </section>
+
+        <!-- Service detail preview when clicking Configurar -->
+        <section id="view-config" hidden aria-labelledby="cfg-h">
+          <div class="crumb">
+            <button type="button" id="back-btn">
+              <svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              Servicios
+            </button>
+            <span aria-hidden="true">/</span>
+            <span id="cfg-crumb">Mis Comprobantes</span>
+          </div>
+          <div class="page-head">
+            <div>
+              <h1 id="cfg-h">Mis Comprobantes</h1>
+              <p id="cfg-p"></p>
+            </div>
+            <a href="#gestiones" class="btn btn-s" onclick="return false">Últimas corridas de este servicio</a>
+          </div>
+          <div class="cfg-box">
+            <h2>Configuración directa del servicio</h2>
+            <p>Al llegar desde una tarjeta de <strong>Servicios</strong>, esta pantalla omite el selector de operación y abre directo los parámetros y la grilla de clientes habilitados para <strong id="cfg-name-inline"></strong>.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn btn-p" onclick="return false">Lanzar gestión en lote</button>
+              <button type="button" class="btn btn-s" id="back-btn-2">Volver al catálogo</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  {
+    id: "mis-comprobantes",
+    title: "Mis Comprobantes",
+    cat: "Comprobantes",
+    desc: "Emitidos y recibidos de un período en CSV de ARCA y planilla Excel.",
+    ready: "12 clientes listos",
+    lastRun: "Hoy 16:45 · En curso (8/14)",
+    active: true,
+    pinned: true
+  },
+  {
+    id: "constancia-inscripcion",
+    title: "Constancia de inscripción",
+    cat: "Padrón",
+    desc: "PDF oficial de ARCA con vigencia y verificador; incluye opción monotributo.",
+    ready: "14 clientes listos",
+    lastRun: "Hoy 09:42 · Completado (10/10)",
+    active: true,
+    pinned: true
+  },
+  {
+    id: "ccma",
+    title: "CCMA · Monotributistas y Autónomos",
+    cat: "Cuenta corriente",
+    desc: "Saldos, pagos, obligaciones e intereses mensuales por período.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "comprobantes-en-linea",
+    title: "Comprobantes en Línea",
+    cat: "Comprobantes",
+    desc: "Consulta de puntos de venta y duplicados de comprobantes electrónicos.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "declaracion-cbu",
+    title: "Declaración de CBU",
+    cat: "Padrón",
+    desc: "Verificación de CBU informada ante ARCA para devoluciones y débitos.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "domicilio-fiscal",
+    title: "Domicilio Fiscal Electrónico",
+    cat: "DDJJ y notificaciones",
+    desc: "Lectura centralizada de comunicaciones y notificaciones fiscales nuevas.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "presentacion-ddjj",
+    title: "Presentación de DDJJ y Pagos",
+    cat: "DDJJ y notificaciones",
+    desc: "Descarga masiva de acuses de presentación y volantes de pago.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "bienes-personales",
+    title: "Bienes Personales Web",
+    cat: "DDJJ y notificaciones",
+    desc: "Formularios presentados y constancias anuales por cliente.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  },
+  {
+    id: "cuentas-tributarias",
+    title: "Sistema de Cuentas Tributarias",
+    cat: "Cuenta corriente",
+    desc: "Estado de cumplimiento, saldos a favor y compensaciones pendientes.",
+    ready: "Próximamente",
+    lastRun: null,
+    active: false,
+    pinned: false
+  }
+];
+
+let state = { q: "", cat: "all", onlyAvail: false };
+
+const pinSvg = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+
+function render() {
+  const q = state.q.trim().toLowerCase();
+  const filtered = ITEMS.filter((it) => {
+    if (state.cat !== "all" && it.cat !== state.cat) return false;
+    if (state.onlyAvail && !it.active) return false;
+    if (q && !(it.title + " " + it.desc + " " + it.cat).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const pinned = ITEMS.filter((it) => it.pinned && it.active);
+  const showPinned = pinned.length > 0 && !q && state.cat === "all";
+  document.getElementById("pinned-block").hidden = !showPinned;
+
+  if (showPinned) {
+    document.getElementById("pin-grid").innerHTML = pinned.map((it) => `
+      <article class="pin-card">
+        <div class="pin-head">
+          <div class="pin-title-row">
+            <span class="svc-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+            <div>
+              <h3>${it.title}</h3>
+              <span class="pin-cat">${it.cat} · ${it.ready}</span>
+            </div>
+          </div>
+          <button type="button" class="pin-btn" data-pin="${it.id}" aria-pressed="true" aria-label="Quitar ${it.title} de fijados">${pinSvg}</button>
+        </div>
+        <p>${it.desc}</p>
+        <div class="pin-meta">
+          <span>Última corrida: <strong style="color:var(--foreground)">${it.lastRun}</strong></span>
+          <div class="pin-actions">
+            <a href="#gestiones" class="btn btn-g" onclick="return false">Historial</a>
+            <button type="button" class="btn btn-p" data-open="${it.id}">Configurar</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+
+  document.getElementById("cat-count").textContent =
+    `Mostrando ${filtered.length} de ${ITEMS.length} servicios · Orden A–Z`;
+  document.getElementById("empty-box").hidden = filtered.length > 0;
+
+  document.getElementById("cat-grid").innerHTML = filtered.map((it) => `
+    <article class="cat-card ${it.active ? "is-active" : "is-soon"}">
+      <div class="cat-top">
+        <span class="tag">${it.cat}</span>
+        ${it.active
+          ? `<button type="button" class="pin-btn" data-pin="${it.id}" aria-pressed="${it.pinned}" aria-label="${it.pinned ? "Quitar" : "Fijar"} ${it.title}">${pinSvg}</button>`
+          : '<span class="pill">Próximamente</span>'}
+      </div>
+      <h3>${it.title}</h3>
+      <p>${it.desc}</p>
+      <div class="cat-foot">
+        <span style="color:var(--muted-foreground)">${it.ready}</span>
+        ${it.active
+          ? `<a href="#servicios/${it.id}" class="card-link" data-open="${it.id}">Configurar <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>`
+          : ""}
+      </div>
+    </article>`).join("");
+
+  document.querySelectorAll("[data-pin]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = ITEMS.find((x) => x.id === btn.dataset.pin);
+      if (target) { target.pinned = !target.pinned; render(); }
+    });
+  });
+
+  document.querySelectorAll("[data-open]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const target = ITEMS.find((x) => x.id === el.dataset.open);
+      if (!target) return;
+      document.getElementById("cfg-crumb").textContent = target.title;
+      document.getElementById("cfg-h").textContent = target.title;
+      document.getElementById("cfg-p").textContent = target.desc;
+      document.getElementById("cfg-name-inline").textContent = target.title;
+      document.getElementById("view-catalog").hidden = true;
+      document.getElementById("view-config").hidden = false;
+    });
+  });
+}
+
+function goBack() {
+  document.getElementById("view-config").hidden = true;
+  document.getElementById("view-catalog").hidden = false;
+}
+
+document.getElementById("q-input").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+document.querySelectorAll("#cat-chips .chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.cat = btn.dataset.cat;
+    document.querySelectorAll("#cat-chips .chip").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    render();
+  });
+});
+document.getElementById("only-avail").addEventListener("click", (e) => {
+  state.onlyAvail = !state.onlyAvail;
+  e.currentTarget.setAttribute("aria-pressed", String(state.onlyAvail));
+  render();
+});
+document.getElementById("reset-filters").addEventListener("click", () => {
+  state = { q: "", cat: "all", onlyAvail: false };
+  document.getElementById("q-input").value = "";
+  document.getElementById("only-avail").setAttribute("aria-pressed", "false");
+  document.querySelectorAll("#cat-chips .chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === "all")));
+  render();
+});
+document.getElementById("back-btn").addEventListener("click", goBack);
+document.getElementById("back-btn-2").addEventListener("click", goBack);
+document.getElementById("nav-servicios").addEventListener("click", (e) => { e.preventDefault(); goBack(); });
+document.getElementById("brand-home").addEventListener("click", (e) => { e.preventDefault(); goBack(); });
+
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("theme-lbl").textContent = dark ? "Modo oscuro" : "Modo claro";
+});
+
+render();
+</script>
+</body>
+</html>

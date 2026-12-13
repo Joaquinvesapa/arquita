@@ -1,17 +1,18 @@
 Closes #
 
-## Qué cambia
+## What changes
 
-<!-- Qué hace este PR y por qué. -->
+<!-- What this PR does and why. -->
 
-## Cómo se verificó
+## How it was verified
 
-<!-- Tests, comandos o pasos manuales. -->
+<!-- Tests, commands or manual steps. -->
 
 <!--
-Reglas (CONTRIBUTING.md):
-- Todo PR cierra un issue abierto: dejá `Closes #<número>` arriba.
-- A development se mergea con squash: el título del PR es el mensaje del commit
-  (Conventional Commits, en español e imperativo).
-- A main solo entra development, con merge commit y su issue de release.
+Rules (CONTRIBUTING.md):
+- Every PR closes an open issue: keep `Closes #<number>` at the top.
+- PRs to development are squash-merged: the PR title is the commit message
+  (Conventional Commits, description in English, imperative mood, lowercase,
+  no trailing period, no emojis; e.g. `feat(app): add client login form`).
+- Only development goes into main, with a merge commit and its release issue.
 -->

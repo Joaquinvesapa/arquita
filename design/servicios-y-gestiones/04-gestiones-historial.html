@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>04 · Gestiones: historial de corridas y detalle</title>
+<style>
+:root {
+  --radius: 0.375rem;
+  --background: #f8f5ff;
+  --foreground: #241f4a;
+  --card: #fdfbff;
+  --card-foreground: #241f4a;
+  --secondary: #f0eafb;
+  --secondary-foreground: #241f4a;
+  --muted: #f0eafb;
+  --muted-foreground: #5b547a;
+  --accent: #ece6ff;
+  --accent-foreground: #241f4a;
+  --border: #e2d9f2;
+  --border-strong: #c3b6e3;
+  --input: #8f84bb;
+  --primary: #5652d9;
+  --primary-foreground: #fdfbff;
+  --primary-hover: #4743c4;
+  --destructive: #b3261e;
+  --destructive-foreground: #fdfbff;
+  --scrim: #241f4a66;
+  --ring: #5652d9;
+  --status-queued: #59537a;
+  --status-queued-bg: #ece7f6;
+  --status-running: #7a4f00;
+  --status-running-bg: #fbeac2;
+  --status-success: #357a54;
+  --status-success-bg: #e6f4ea;
+  --status-failed: #b3261e;
+  --status-failed-bg: #fbe0dc;
+  --sidebar: #e5d9f2;
+  --sidebar-foreground: #241f4a;
+  --sidebar-muted-foreground: #534b73;
+  --sidebar-primary: #4f4bd0;
+  --sidebar-primary-foreground: #e5d9f2;
+  --sidebar-accent: #cdc1ff;
+  --sidebar-accent-foreground: #241f4a;
+  --sidebar-hover: #dacdf0;
+  --sidebar-border: #241f4a1f;
+  --sidebar-ring: #4f4bd0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --background: #16142b;
+  --foreground: #f5efff;
+  --card: #1e1b38;
+  --card-foreground: #f5efff;
+  --secondary: #27234a;
+  --secondary-foreground: #f5efff;
+  --muted: #27234a;
+  --muted-foreground: #b9b1d9;
+  --accent: #2c2756;
+  --accent-foreground: #f5efff;
+  --border: #322d57;
+  --border-strong: #4a4478;
+  --input: #6e66a3;
+  --primary: #a594f9;
+  --primary-foreground: #16142b;
+  --primary-hover: #b8aafb;
+  --destructive: #ff9b8f;
+  --destructive-foreground: #16142b;
+  --scrim: #100e22b3;
+  --ring: #cdc1ff;
+  --status-queued: #c9c2e3;
+  --status-queued-bg: #27234a;
+  --status-running: #f2c56b;
+  --status-running-bg: #3a2f14;
+  --status-success: #7cbf98;
+  --status-success-bg: #1a3025;
+  --status-failed: #ff9b8f;
+  --status-failed-bg: #47221f;
+  --sidebar: #100e22;
+  --sidebar-foreground: #f5efff;
+  --sidebar-muted-foreground: #a59dc9;
+  --sidebar-primary: #a594f9;
+  --sidebar-primary-foreground: #100e22;
+  --sidebar-accent: #2c2756;
+  --sidebar-accent-foreground: #f5efff;
+  --sidebar-hover: #1e1b38;
+  --sidebar-border: #f5efff1a;
+  --sidebar-ring: #cdc1ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+html {
+  background: var(--background); color: var(--foreground);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+}
+body { width: 1440px; max-width: 100%; min-height: 900px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.i {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+
+/* ---------- Centered Single-Frame App Shell (feat/layout-centrado) ---------- */
+.sh-outer {
+  min-height: 900px; height: 100dvh; padding: 16px 12px; background: var(--background);
+}
+.sh-frame {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  max-width: calc(50vw + 640px);
+  height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--card);
+}
+.sh-brand-cell {
+  display: flex; align-items: center; padding: 0 12px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+  border-bottom: 1px solid var(--sidebar-border);
+}
+.sb-brand {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px;
+  color: var(--sidebar-foreground); text-decoration: none;
+  font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+  white-space: nowrap; border-radius: calc(var(--radius) + 4px);
+}
+.sb-stamp {
+  width: 36px; height: 36px; border-radius: calc(var(--radius) + 4px);
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  display: grid; place-items: center; font-size: 18px; font-style: italic; flex: none;
+}
+
+.sh-top {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  padding: 0 16px 0 36px; border-bottom: 1px solid var(--border); background: var(--card);
+}
+.sh-crumbs {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 14px; color: var(--muted-foreground);
+}
+.sh-crumbs button {
+  border: 0; background: none; color: var(--muted-foreground);
+  font: inherit; cursor: pointer; padding: 2px 4px; border-radius: var(--radius);
+}
+.sh-crumbs button:hover { color: var(--foreground); text-decoration: underline; }
+.sh-crumbs .cur { color: var(--foreground); font-weight: 500; }
+
+.sh-top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.who {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--foreground);
+  text-decoration: none; font-weight: 600; padding: 4px 14px 4px 4px;
+  border-radius: 999px; min-height: 44px; white-space: nowrap;
+}
+.who:hover { background: var(--accent); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-foreground);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;
+}
+
+.sh-side {
+  display: flex; flex-direction: column; min-height: 0; padding: 12px;
+  background: var(--sidebar); color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+}
+.sh-side :focus-visible { outline-color: var(--sidebar-ring); }
+.sb-nav { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }
+.sb-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sb-group {
+  padding: 18px 16px 6px; color: var(--sidebar-muted-foreground);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.sb-item {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 0; border-radius: calc(var(--radius) + 4px); background: none;
+  color: var(--sidebar-muted-foreground); font: inherit; text-align: left;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.sb-item:hover { background: var(--sidebar-hover); color: var(--sidebar-foreground); }
+.sb-item[aria-current="page"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600;
+}
+.sb-item[aria-current="page"] .i { color: var(--sidebar-primary); }
+.sb-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary);
+}
+.sb-item[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.sb-item[aria-disabled="true"]:hover { background: none; color: var(--sidebar-muted-foreground); }
+.sb-sub { display: flex; flex-direction: column; line-height: 1.2; }
+.sb-sub small { font-size: 11px; font-weight: 500; }
+.sb-live {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  font-size: 12px; font-weight: 600;
+}
+.sb-foot {
+  display: flex; flex-direction: column; gap: 2px;
+  padding-top: 8px; border-top: 1px solid var(--sidebar-border);
+}
+
+.sh-main { min-width: 0; overflow: auto; padding: 28px 36px 32px; }
+.sh-menu-btn, .sh-drawer-head, .sh-scrim, .sh-mobile-brand { display: none; }
+.sh-menu-btn {
+  align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: none; color: var(--foreground); font: inherit; cursor: pointer;
+}
+.sh-menu-btn:hover { background: var(--accent); }
+.sh-icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: calc(var(--radius) + 4px); background: none;
+  color: var(--sidebar-foreground); cursor: pointer;
+}
+.sh-icon-btn:hover { background: var(--sidebar-hover); }
+
+/* ---------- Controls ---------- */
+.seg {
+  display: inline-flex; align-items: center; padding: 2px; gap: 2px;
+  background: var(--secondary); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+.seg button {
+  border: 0; background: transparent; color: var(--muted-foreground);
+  font: inherit; font-size: 12px; font-weight: 500;
+  padding: 3px 10px; border-radius: var(--radius); cursor: pointer; min-height: 26px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--card); color: var(--foreground); font-weight: 600;
+  border: 1px solid var(--border-strong);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 500; font-size: 14px; padding: 0 14px; min-height: 38px;
+  border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.btn .i { width: 16px; height: 16px; }
+.btn-p { background: var(--primary); color: var(--primary-foreground); }
+.btn-p:hover { background: var(--primary-hover); }
+.btn-s { background: var(--card); color: var(--foreground); border-color: var(--input); }
+.btn-s:hover { background: var(--secondary); }
+.btn-sm { min-height: 32px; padding: 0 10px; font-size: 13px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; padding: 2px 10px 2px 8px;
+  border-radius: 999px; white-space: nowrap;
+}
+.badge .i { width: 14px; height: 14px; stroke-width: 2; }
+.b-ok { color: var(--status-success); background: var(--status-success-bg); }
+.b-run { color: var(--status-running); background: var(--status-running-bg); }
+.b-err { color: var(--status-failed); background: var(--status-failed-bg); }
+.b-q { color: var(--status-queued); background: var(--status-queued-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 1.2s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Header & Filters ---------- */
+.page-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.page-head h1 { font-size: 30px; line-height: 1.2; }
+.page-head p { margin: 4px 0 0; color: var(--muted-foreground); max-width: 64ch; }
+
+.filter-bar { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.search-box { position: relative; flex: 1; min-width: 220px; }
+.search-input {
+  width: 100%; height: 38px; padding: 0 12px 0 36px;
+  font: inherit; font-size: 14px; color: var(--foreground);
+  background: var(--background); border: 1px solid var(--input); border-radius: var(--radius);
+}
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-ico {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--muted-foreground); pointer-events: none;
+}
+.select {
+  height: 38px; padding: 0 12px; font: inherit; font-size: 14px;
+  color: var(--foreground); background: var(--background);
+  border: 1px solid var(--input); border-radius: var(--radius); cursor: pointer;
+}
+.status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.s-pill {
+  min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: transparent;
+  color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.s-pill:hover { background: var(--secondary); color: var(--foreground); }
+.s-pill[aria-pressed="true"] {
+  border-color: var(--primary); background: var(--accent); color: var(--foreground); font-weight: 600;
+}
+
+.active-bar {
+  margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; font-size: 13px; color: var(--muted-foreground); flex-wrap: wrap;
+}
+.reset-link {
+  border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600;
+  cursor: pointer; padding: 2px 4px; text-decoration: underline; text-underline-offset: 2px;
+}
+
+/* ---------- History Table ---------- */
+.table-wrap {
+  margin-top: 10px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: transparent; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: var(--secondary); color: var(--muted-foreground);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  text-align: left; padding: 11px 16px; font-weight: 600; white-space: nowrap;
+}
+tbody td {
+  padding: 13px 16px; border-top: 1px solid var(--border); vertical-align: middle; font-size: 14px;
+}
+tbody tr:hover { background: var(--secondary); }
+.run-title { color: var(--primary); font-weight: 600; text-decoration: none; display: inline-block; }
+.run-title:hover { text-decoration: underline; }
+.run-sub { display: block; font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; }
+
+.prog { display: flex; flex-direction: column; gap: 5px; min-width: 130px; }
+.bar { height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.fill-ok { background: var(--status-success); }
+.fill-run { background: var(--status-running); }
+.fill-err { background: var(--status-failed); }
+.fill-q { background: var(--status-queued); }
+.prog small { font-size: 12.5px; color: var(--muted-foreground); }
+
+/* ---------- Empty & No Results ---------- */
+.empty-box {
+  margin-top: 20px; padding: 48px 24px; text-align: center;
+  background: var(--background); border: 1px dashed var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.empty-ico {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--accent); color: var(--primary);
+  display: grid; place-items: center; margin-bottom: 4px;
+}
+.empty-box h2 { font-size: 21px; }
+.empty-box p { margin: 0; color: var(--muted-foreground); max-width: 50ch; }
+
+/* ---------- Run Detail (/gestiones/[id]) ---------- */
+.summary-card {
+  margin-top: 18px; background: var(--background); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); padding: 18px 20px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+}
+.stat-k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); font-weight: 600; }
+.stat-v { font-size: 16px; font-weight: 600; margin-top: 4px; }
+
+.dl-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--radius);
+  border: 1px solid var(--border-strong); background: var(--card);
+  color: var(--primary); font-size: 12.5px; font-weight: 600; text-decoration: none;
+}
+.dl-chip:hover { background: var(--accent); border-color: var(--primary); }
+.dl-chip .i { width: 14px; height: 14px; }
+.err-note { font-size: 13px; color: var(--destructive); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spin, .sh-side, .sh-scrim { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1023px) {
+  .sh-outer { padding: 0; }
+  .sh-frame { grid-template-columns: minmax(0, 1fr); border: 0; border-radius: 0; max-width: none; }
+  .sh-brand-cell, .sh-crumbs, .seg { display: none; }
+  .sh-top { padding: 0 12px; gap: 12px; }
+  .sh-menu-btn { display: inline-flex; }
+  .sh-mobile-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 17px; font-weight: 600; text-decoration: none; color: var(--foreground); }
+  .sh-mobile-brand .sb-stamp { width: 32px; height: 32px; font-size: 16px; }
+  .sh-main { padding: 20px 20px 32px; }
+  .sh-side {
+    position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(300px, 86vw);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s 0.22s;
+  }
+  .sh-side[data-open="true"] { transform: none; visibility: visible; transition: transform 0.22s ease; }
+  .sh-drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--sidebar-border);
+  }
+  .sh-scrim {
+    display: block; position: fixed; inset: 0; z-index: 30; background: var(--scrim);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s;
+  }
+  .sh-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+  .summary-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .summary-card { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sh-outer">
+  <div class="sh-frame">
+    <div class="sh-brand-cell">
+      <a href="#gestiones" class="sb-brand" id="brand-home">
+        <span class="sb-stamp" aria-hidden="true">g</span>
+        <span>gestión arca</span>
+      </a>
+    </div>
+
+    <header class="sh-top" aria-label="Barra superior">
+      <button type="button" class="sh-menu-btn" id="menu-open" aria-controls="drawer" aria-expanded="false">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menú</span>
+      </button>
+      <a href="#gestiones" class="sh-mobile-brand" aria-hidden="true" tabindex="-1">
+        <span class="sb-stamp">g</span>
+        <span>gestión arca</span>
+      </a>
+
+      <nav class="sh-crumbs" id="top-crumbs" aria-label="Ubicación">
+        <span class="cur">Gestiones</span>
+      </nav>
+
+      <div class="sh-top-right">
+        <div class="seg" role="group" aria-label="Estado de la pantalla">
+          <button type="button" data-mode="filled" aria-pressed="true">Con historial (6)</button>
+          <button type="button" data-mode="empty" aria-pressed="false">Estado vacío</button>
+        </div>
+        <a href="#perfil" class="who" onclick="return false">
+          <span class="avatar" aria-hidden="true">JR</span>
+          <span>Julieta Romero</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="sh-scrim" id="scrim"></div>
+    <aside class="sh-side" id="drawer" aria-label="Navegación principal">
+      <div class="sh-drawer-head">
+        <a href="#gestiones" class="sb-brand" onclick="return false">
+          <span class="sb-stamp" aria-hidden="true">g</span>
+          <span>gestión arca</span>
+        </a>
+        <button type="button" class="sh-icon-btn" id="menu-close" aria-label="Cerrar menú">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <nav class="sb-nav" aria-label="Principal">
+        <ul>
+          <li>
+            <a class="sb-item" href="#panel" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              <span>Panel</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#clientes" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Clientes</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#servicios" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Servicios</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#gestiones" aria-current="page" id="nav-gestiones">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              <span>Gestiones</span>
+              <span class="sb-live num" id="sb-live">1</span>
+            </a>
+          </li>
+          <li>
+            <span class="sb-item" aria-disabled="true">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span class="sb-sub"><span>Archivos</span><small>Próximamente</small></span>
+            </span>
+          </li>
+        </ul>
+        <div class="sb-group">Estudio</div>
+        <ul>
+          <li>
+            <a class="sb-item" href="#perfil" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Mi perfil</span>
+            </a>
+          </li>
+          <li>
+            <span class="sb-item" aria-disabled="true">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+              <span class="sb-sub"><span>Configuración</span><small>Próximamente</small></span>
+            </span>
+          </li>
+        </ul>
+      </nav>
+      <div class="sb-foot">
+        <button type="button" class="sb-item" id="theme-btn">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="theme-lbl">Modo oscuro</span>
+        </button>
+        <button type="button" class="sb-item" onclick="return false">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <main id="contenido" class="sh-main">
+      <!-- VIEW A: /gestiones -->
+      <section id="view-list" aria-labelledby="h-gestiones">
+        <div class="page-head">
+          <div>
+            <h1 id="h-gestiones">Gestiones</h1>
+            <p>Historial de corridas ejecutadas desde Servicios. Entramos a ARCA de a un cliente por vez.</p>
+          </div>
+          <a href="#servicios" class="btn btn-s" onclick="return false">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            Ir a Servicios
+          </a>
+        </div>
+
+        <div id="filled-container">
+          <div class="filter-bar">
+            <div class="search-box">
+              <label for="g-search" class="sr-only">Buscar corridas por servicio, cliente o período</label>
+              <svg class="i search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="g-search" type="search" class="search-input" placeholder="Buscar por servicio, cliente, CUIT o período…" />
+            </div>
+            <label for="g-svc" class="sr-only">Filtrar por servicio</label>
+            <select id="g-svc" class="select">
+              <option value="all">Todos los servicios</option>
+              <option value="mis-comprobantes">Mis Comprobantes</option>
+              <option value="constancia-inscripcion">Constancia de inscripción</option>
+            </select>
+          </div>
+
+          <div class="status-pills" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="s-pill" data-st="all" aria-pressed="true">Todas <span class="num">6</span></button>
+            <button type="button" class="s-pill" data-st="running" aria-pressed="false">En curso <span class="num">1</span></button>
+            <button type="button" class="s-pill" data-st="queued" aria-pressed="false">En cola <span class="num">1</span></button>
+            <button type="button" class="s-pill" data-st="success" aria-pressed="false">Completadas <span class="num">3</span></button>
+            <button type="button" class="s-pill" data-st="failed" aria-pressed="false">Con errores <span class="num">1</span></button>
+          </div>
+
+          <div class="active-bar" aria-live="polite">
+            <span id="g-count">Mostrando 6 corridas · Más recientes primero</span>
+            <button type="button" class="reset-link" id="g-reset" hidden>Limpiar filtros</button>
+          </div>
+
+          <div class="table-wrap" id="g-table-wrap">
+            <table>
+              <caption class="sr-only">Historial de corridas lanzadas</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Lanzada</th>
+                  <th scope="col">Alcance / Período</th>
+                  <th scope="col">Progreso</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col"><span class="sr-only">Acción</span></th>
+                </tr>
+              </thead>
+              <tbody id="g-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-box" id="g-no-results" hidden>
+            <h2>Sin corridas que coincidan</h2>
+            <p>Probá ajustando el filtro de servicio o estado, o limpiá la búsqueda para ver todo el historial.</p>
+            <button type="button" class="btn btn-s" id="g-nores-reset">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="empty-box" id="empty-state" hidden>
+          <span class="empty-ico" aria-hidden="true">
+            <svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          </span>
+          <h2>Todavía no lanzaste ninguna gestión</h2>
+          <p>
+            Elegí un servicio en el catálogo de <strong>Servicios</strong>, configurá los clientes y lanzá tu primera corrida.
+            Acá vas a poder seguir el avance y descargar los archivos listos.
+          </p>
+          <a href="#servicios" class="btn btn-p" style="margin-top:8px" onclick="return false">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            Explorar servicios
+          </a>
+        </div>
+      </section>
+
+      <!-- VIEW B: /gestiones/[id] -->
+      <section id="view-detail" hidden aria-labelledby="d-title">
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <h1 id="d-title">Mis Comprobantes</h1>
+              <span id="d-badge"></span>
+            </div>
+            <p id="d-sub"></p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="#servicios" class="btn btn-s" id="d-relaunch" onclick="return false">Volver a lanzar este servicio</a>
+            <button type="button" class="btn btn-p" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Descargar archivos (.zip)
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-card" id="d-summary"></div>
+
+        <div class="table-wrap" style="margin-top:20px">
+          <table>
+            <caption class="sr-only">Resultados por cliente y persona</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cliente / Persona</th>
+                <th scope="col">CUIT</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Archivos</th>
+              </tr>
+            </thead>
+            <tbody id="d-jobs"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const RUNS = [
+  {
+    id: "run-104", svcId: "mis-comprobantes", svcName: "Mis Comprobantes",
+    launched: "Hoy, 16:45", scope: "01/11/2026 – 30/11/2026", detail: "Emitidos y recibidos · 12 clientes",
+    done: 8, total: 14, failed: 0, state: "running", stateLabel: "En curso",
+    clientsSearch: "alimentos del sur ferreteria san martin gomez laura",
+    jobs: [
+      { client: "Alimentos del Sur S.A.", cuit: "30-71482910-4", result: "42 emitidos · 118 recibidos", state: "success", label: "Completado", files: ["CSV", "Excel"] },
+      { client: "Ferretería San Martín S.R.L.", cuit: "30-68912450-1", result: "19 emitidos · 64 recibidos", state: "success", label: "Completado", files: ["CSV", "Excel"] },
+      { client: "Gómez, Laura Beatriz", cuit: "27-29418305-2", result: "Descargando recibidos en ARCA…", state: "running", label: "En curso", files: [] },
+      { client: "Distribuidora Norte S.A.", cuit: "30-71200455-9", result: "Esperando turno en la cola", state: "queued", label: "En cola", files: [] }
+    ]
+  },
+  {
+    id: "run-105", svcId: "constancia-inscripcion", svcName: "Constancia de inscripción",
+    launched: "Hoy, 16:52", scope: "Sin período", detail: "PDF oficial · 6 clientes",
+    done: 0, total: 6, failed: 0, state: "queued", stateLabel: "En cola",
+    clientsSearch: "constructora litoral estudio norte",
+    jobs: [
+      { client: "Constructora Litoral S.A.", cuit: "30-70944123-8", result: "Esperando worker disponible", state: "queued", label: "En cola", files: [] },
+      { client: "Méndez, Carlos Alberto", cuit: "20-26114890-3", result: "Esperando worker disponible", state: "queued", label: "En cola", files: [] }
+    ]
+  },
+  {
+    id: "run-101", svcId: "constancia-inscripcion", svcName: "Constancia de inscripción",
+    launched: "Hoy, 09:42", scope: "Sin período", detail: "PDF oficial · 10 clientes",
+    done: 10, total: 10, failed: 0, state: "success", stateLabel: "Completado",
+    clientsSearch: "gomez laura alimentos del sur ferreteria",
+    jobs: [
+      { client: "Alimentos del Sur S.A.", cuit: "30-71482910-4", result: "Vigente hasta 07/01/2027", state: "success", label: "Completado", files: ["Constancia PDF"] },
+      { client: "Gómez, Laura Beatriz", cuit: "27-29418305-2", result: "Monotributista · 2 PDFs descargados", state: "success", label: "Completado", files: ["Inscripción PDF", "Opción PDF"] }
+    ]
+  },
+  {
+    id: "run-099", svcId: "mis-comprobantes", svcName: "Mis Comprobantes",
+    launched: "04/12/2026, 18:15", scope: "01/11/2026 – 30/11/2026", detail: "Solo emitidos · 12 clientes",
+    done: 11, total: 12, failed: 1, state: "failed", stateLabel: "Con errores",
+    clientsSearch: "taller belgrano alimentos del sur",
+    jobs: [
+      { client: "Alimentos del Sur S.A.", cuit: "30-71482910-4", result: "42 emitidos", state: "success", label: "Completado", files: ["CSV", "Excel"] },
+      { client: "Taller Belgrano S.R.L.", cuit: "30-69881002-7", result: "Clave fiscal rechazada por ARCA", state: "failed", label: "Fallido", files: [], isError: true }
+    ]
+  },
+  {
+    id: "run-095", svcId: "mis-comprobantes", svcName: "Mis Comprobantes",
+    launched: "02/12/2026, 11:08", scope: "01/10/2026 – 31/10/2026", detail: "Emitidos y recibidos · 14 clientes",
+    done: 14, total: 14, failed: 0, state: "success", stateLabel: "Completado",
+    clientsSearch: "alimentos ferreteria gomez",
+    jobs: [
+      { client: "Alimentos del Sur S.A.", cuit: "30-71482910-4", result: "38 emitidos · 105 recibidos", state: "success", label: "Completado", files: ["CSV", "Excel"] }
+    ]
+  },
+  {
+    id: "run-091", svcId: "constancia-inscripcion", svcName: "Constancia de inscripción",
+    launched: "28/11/2026, 15:30", scope: "Sin período", detail: "PDF oficial · 15 clientes",
+    done: 15, total: 15, failed: 0, state: "success", stateLabel: "Completado",
+    clientsSearch: "constructora litoral ferreteria",
+    jobs: [
+      { client: "Constructora Litoral S.A.", cuit: "30-70944123-8", result: "Vigente hasta 27/12/2026", state: "success", label: "Completado", files: ["Constancia PDF"] }
+    ]
+  }
+];
+
+let viewMode = "filled";
+let fQuery = "";
+let fSvc = "all";
+let fSt = "all";
+
+function setCrumbs(label) {
+  const el = document.getElementById("top-crumbs");
+  if (!label) {
+    el.innerHTML = '<span class="cur">Gestiones</span>';
+    return;
+  }
+  el.innerHTML = `<button type="button" id="crumb-back">Gestiones</button><span aria-hidden="true">/</span><span class="cur">${label}</span>`;
+  document.getElementById("crumb-back").addEventListener("click", closeDetail);
+}
+
+function badgeHtml(st, label) {
+  if (st === "running") {
+    return `<span class="badge b-run"><svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>${label}</span>`;
+  }
+  if (st === "success") {
+    return `<span class="badge b-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>${label}</span>`;
+  }
+  if (st === "failed") {
+    return `<span class="badge b-err"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>${label}</span>`;
+  }
+  return `<span class="badge b-q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${label}</span>`;
+}
+
+function fillClass(st) {
+  if (st === "running") return "fill-run";
+  if (st === "failed") return "fill-err";
+  if (st === "queued") return "fill-q";
+  return "fill-ok";
+}
+
+function renderList() {
+  const isEmpty = viewMode === "empty";
+  document.getElementById("filled-container").hidden = isEmpty;
+  document.getElementById("empty-state").hidden = !isEmpty;
+  document.getElementById("sb-live").hidden = isEmpty;
+  if (isEmpty) return;
+
+  const q = fQuery.trim().toLowerCase();
+  const list = RUNS.filter((r) => {
+    if (fSvc !== "all" && r.svcId !== fSvc) return false;
+    if (fSt !== "all" && r.state !== fSt) return false;
+    if (q && !(r.svcName + " " + r.scope + " " + r.detail + " " + r.clientsSearch).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const hasFilters = Boolean(q || fSvc !== "all" || fSt !== "all");
+  document.getElementById("g-reset").hidden = !hasFilters;
+  document.getElementById("g-count").textContent =
+    `Mostrando ${list.length} de ${RUNS.length} corridas · Más recientes primero`;
+
+  document.getElementById("g-table-wrap").hidden = list.length === 0;
+  document.getElementById("g-no-results").hidden = list.length > 0;
+
+  document.getElementById("g-tbody").innerHTML = list.map((r) => {
+    const pct = Math.round((r.done / r.total) * 100);
+    return `
+      <tr>
+        <td>
+          <a href="#gestiones/${r.id}" class="run-title" data-open="${r.id}">${r.svcName}</a>
+          <span class="run-sub">${r.detail}</span>
+        </td>
+        <td class="num" style="white-space:nowrap">${r.launched}</td>
+        <td class="num" style="white-space:nowrap">${r.scope}</td>
+        <td>
+          <div class="prog">
+            <div class="bar" role="progressbar" aria-valuenow="${r.done}" aria-valuemin="0" aria-valuemax="${r.total}" aria-label="Progreso">
+              <div class="bar-fill ${fillClass(r.state)}" style="width:${pct}%"></div>
+            </div>
+            <small class="num">${r.done} de ${r.total} trabajos${r.failed ? ` · ${r.failed} con error` : ""}</small>
+          </div>
+        </td>
+        <td>${badgeHtml(r.state, r.stateLabel)}</td>
+        <td style="text-align:right">
+          <button type="button" class="btn btn-s btn-sm" data-open="${r.id}">Ver corrida</button>
+        </td>
+      </tr>`;
+  }).join("");
+
+  document.querySelectorAll("[data-open]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDetail(el.dataset.open);
+    });
+  });
+}
+
+function openDetail(id) {
+  const r = RUNS.find((x) => x.id === id);
+  if (!r) return;
+
+  setCrumbs(`${r.svcName} · ${r.launched}`);
+  document.getElementById("d-title").textContent = r.svcName;
+  document.getElementById("d-badge").innerHTML = badgeHtml(r.state, r.stateLabel);
+  document.getElementById("d-sub").textContent = `${r.scope} · ${r.detail} · Lanzada ${r.launched.toLowerCase()}.`;
+  document.getElementById("d-relaunch").textContent = `Volver a lanzar ${r.svcName}`;
+
+  document.getElementById("d-summary").innerHTML = `
+    <div><div class="stat-k">Servicio</div><div class="stat-v">${r.svcName}</div></div>
+    <div><div class="stat-k">Progreso</div><div class="stat-v num">${r.done} de ${r.total} trabajos</div></div>
+    <div><div class="stat-k">Período</div><div class="stat-v num">${r.scope}</div></div>
+    <div><div class="stat-k">Con error</div><div class="stat-v num">${r.failed}</div></div>
+  `;
+
+  document.getElementById("d-jobs").innerHTML = r.jobs.map((j) => `
+    <tr>
+      <td><strong>${j.client}</strong></td>
+      <td class="mono num">${j.cuit}</td>
+      <td>${j.isError ? `<span class="err-note">${j.result}</span>` : j.result}</td>
+      <td>${badgeHtml(j.state, j.label)}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${j.files.length > 0
+            ? j.files.map((f) => `<a href="#dl" class="dl-chip" onclick="return false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>${f}</a>`).join("")
+            : (j.isError ? '<a href="#clientes" style="color:var(--primary);font-size:13px;font-weight:600" onclick="return false">Revisar clave →</a>' : '<span style="color:var(--muted-foreground);font-size:13px">—</span>')}
+        </div>
+      </td>
+    </tr>`).join("");
+
+  document.getElementById("view-list").hidden = true;
+  document.getElementById("view-detail").hidden = false;
+}
+
+function closeDetail() {
+  setCrumbs(null);
+  document.getElementById("view-detail").hidden = true;
+  document.getElementById("view-list").hidden = false;
+}
+
+function resetFilters() {
+  fQuery = ""; fSvc = "all"; fSt = "all";
+  document.getElementById("g-search").value = "";
+  document.getElementById("g-svc").value = "all";
+  document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.st === "all")));
+  renderList();
+}
+
+const drawer = document.getElementById("drawer");
+const scrim = document.getElementById("scrim");
+const menuOpen = document.getElementById("menu-open");
+function setDrawer(open) {
+  drawer.setAttribute("data-open", String(open));
+  scrim.setAttribute("data-open", String(open));
+  menuOpen.setAttribute("aria-expanded", String(open));
+}
+menuOpen.addEventListener("click", () => setDrawer(true));
+document.getElementById("menu-close").addEventListener("click", () => setDrawer(false));
+scrim.addEventListener("click", () => setDrawer(false));
+
+document.querySelectorAll("[data-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    viewMode = btn.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    closeDetail();
+    renderList();
+  });
+});
+document.getElementById("g-search").addEventListener("input", (e) => { fQuery = e.target.value; renderList(); });
+document.getElementById("g-svc").addEventListener("change", (e) => { fSvc = e.target.value; renderList(); });
+document.querySelectorAll("[data-st]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    fSt = btn.dataset.st;
+    document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    renderList();
+  });
+});
+document.getElementById("g-reset").addEventListener("click", resetFilters);
+document.getElementById("g-nores-reset").addEventListener("click", resetFilters);
+document.getElementById("nav-gestiones").addEventListener("click", (e) => { e.preventDefault(); closeDetail(); setDrawer(false); });
+document.getElementById("brand-home").addEventListener("click", (e) => { e.preventDefault(); closeDetail(); });
+
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("theme-lbl").textContent = dark ? "Modo oscuro" : "Modo claro";
+});
+
+setCrumbs(null);
+renderList();
+</script>
+</body>
+</html>

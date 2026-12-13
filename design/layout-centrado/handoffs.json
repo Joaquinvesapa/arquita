@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "chosen": "02-marco-unico.html",
+  "handoffs": {
+    "02-marco-unico.html": {
+      "status": "sent",
+      "queued": false,
+      "sentAt": "2026-12-08T19:22:44.376Z",
+      "startedAt": null,
+      "implementedAt": null
+    }
+  }
+}

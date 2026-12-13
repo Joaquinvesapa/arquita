@@ -1,0 +1,35 @@
+{
+  "title": "Probar la clave fiscal del cliente",
+  "brief": "En la ficha del cliente, un botón para probar la clave fiscal contra ARCA que la deja confirmada; también se confirma sola en la primera corrida de una gestión. La prueba la hace el worker en segundo plano y respeta el ritmo anti-bot (puede esperar hasta 2 minutos). Estados: sin probar, en espera, ingresando, confirmada, rechazada, requiere ingreso manual (captcha/token/bloqueo), ARCA no responde. El estado 'Guardada' pasa a llamarse 'Confirmada'. Elegida: 04 (diálogo de la 02 con las fases de la 03, sin historial).",
+  "feature": "odd/tasks/arca-login.md",
+  "artboards": [
+    {
+      "file": "01-en-la-tarjeta.html",
+      "title": "01 · Probar en la tarjeta",
+      "tradeoff": "Un clic y el avance se ve en la misma tarjeta; lo más simple. No frena a quien prueba muchas veces seguidas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-con-confirmacion.html",
+      "title": "02 · Probar con confirmación",
+      "tradeoff": "Un diálogo explica que entra a ARCA, que puede tardar y que muchos intentos pueden bloquear la clave. Un clic más cada vez.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-pasos-e-historial.html",
+      "title": "03 · Pasos e historial de ingresos",
+      "tradeoff": "Muestra en qué paso va y los últimos ingresos (pruebas y gestiones): más trazable. Más pesado y suma una tabla a la ficha.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-confirmacion-con-pasos.html",
+      "title": "04 · Confirmación con pasos (elegida)",
+      "tradeoff": "Combina el aviso de la 02 con las fases de la 03, sin la tabla de historial. Un clic más, pero se ve en qué paso va.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

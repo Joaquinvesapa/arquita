@@ -1,0 +1,41 @@
+{
+  "title": "Servicios y Gestiones: catálogo ARCA e historial",
+  "brief": "Rediseño de la estructura de páginas y modelo mental de gestiones: separar el catálogo de Servicios (cards con nombre y descripción al estilo ARCA que llevan directo a configurar y lanzar cada servicio) del historial de corridas en Gestiones y su detalle.",
+  "artboards": [
+    {
+      "file": "01-catalogo-arca-directo.html",
+      "title": "01 · Servicios: catálogo ARCA directo",
+      "tradeoff": "Familiar para quien usa ARCA y despejado desde el primer vistazo; con pocos servicios hoy se ve liviano y no muestra actividad reciente en el catálogo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-catalogo-con-fijados-y-categorias.html",
+      "title": "02 · Servicios: fijados, categorías y barra activa",
+      "tradeoff": "Escala bien con decenas de servicios y prioriza los de uso frecuente; suma controles (fijados y categorías) que sobran mientras haya solo dos servicios.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-directorio-con-panel-de-detalle.html",
+      "title": "03 · Servicios: directorio con panel de detalle",
+      "tradeoff": "Expone elegibilidad de clientes e historial del servicio antes de entrar; agrega un paso antes de configurar y divide el ancho en dos columnas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-gestiones-historial.html",
+      "title": "04 · Gestiones: historial de corridas y detalle",
+      "tradeoff": "Separa monitoreo y descargas del lanzamiento para despejar la tabla; iniciar una corrida nueva requiere ir primero a Servicios.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-servicios-combinado.html",
+      "title": "05 · Servicios: logos, fijados sin duplicar y corridas múltiples",
+      "tradeoff": "Combina la limpieza y los íconos de 01 con fijados únicos (sin duplicar abajo) y una franja superior que agrupa 1 o varias corridas en curso; ocupa un poco más de alto vertical cuando hay corridas activas.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

@@ -32,21 +32,20 @@
   --destructive-foreground: #fdfbff;
   --border: #e2d9f2;
   --input: #8f84bb;
+  --primary-hover: #4743c4;
+  --border-strong: #c3b6e3;
+  --scrim: #241f4a66;
   --ring: #5652d9;
   --chart-1: #5652d9;
   --chart-2: #a594f9;
   --chart-3: #357a54;
   --chart-4: #c98a1a;
   --chart-5: #b3261e;
-  --sidebar: #e5d9f2;
   --sidebar-foreground: #241f4a;
   --sidebar-muted-foreground: #534b73;
   --sidebar-primary: #4f4bd0;
   --sidebar-primary-foreground: #e5d9f2;
-  --sidebar-accent: #cdc1ff;
   --sidebar-accent-foreground: #241f4a;
-  --sidebar-hover: #dacdf0;
-  --sidebar-border: #241f4a1f;
   --sidebar-ring: #4f4bd0;
   --status-queued: #59537a;
   --status-queued-bg: #ece7f6;
@@ -77,21 +76,20 @@
   --destructive-foreground: #16142b;
   --border: #322d57;
   --input: #6e66a3;
+  --primary-hover: #b8aafb;
+  --border-strong: #4a4478;
+  --scrim: #100e22b3;
   --ring: #cdc1ff;
   --chart-1: #a594f9;
   --chart-2: #cdc1ff;
   --chart-3: #7cbf98;
   --chart-4: #f2c56b;
   --chart-5: #ff9b8f;
-  --sidebar: #100e22;
   --sidebar-foreground: #f5efff;
   --sidebar-muted-foreground: #a59dc9;
   --sidebar-primary: #a594f9;
   --sidebar-primary-foreground: #100e22;
-  --sidebar-accent: #2c2756;
   --sidebar-accent-foreground: #f5efff;
-  --sidebar-hover: #1e1b38;
-  --sidebar-border: #f5efff1a;
   --sidebar-ring: #cdc1ff;
   --status-queued: #c9c2e3;
   --status-queued-bg: #27234a;
@@ -124,23 +122,22 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-primary-hover: var(--primary-hover);
+  --color-border-strong: var(--border-strong);
+  --color-scrim: var(--scrim);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
-  --color-sidebar-hover: var(--sidebar-hover);
   --color-status-queued: var(--status-queued);
   --color-status-queued-bg: var(--status-queued-bg);
   --color-status-running: var(--status-running);
@@ -173,68 +170,110 @@
 }
 
 /*
- * Collapsible sidebar (components/sidebar.tsx). Behavior follows artboard 07:
- * pinned = 248px column that pushes the content; unpinned = 72px rail and the
- * panel opens over the content on hover (120ms) or keyboard focus.
- * Only tokens: no hardcoded colors.
+ * App shell (components/sidebar.tsx): one centered frame with brand, top bar, navigation and
+ * content. Brand and navigation sit on the page background with no box of their own; top bar
+ * and content form one sheet (--card) with a border and rounded corners. Below 1024px the
+ * navigation is a left drawer. Only tokens: no hardcoded colors.
  */
 @layer components {
-  .sb-shell {
-    --sb-open: 248px;
-    --sb-rail: 72px;
-    display: grid;
-    grid-template-columns: var(--sb-open) minmax(0, 1fr);
+  .sh-outer {
     height: 100dvh;
+    padding: 0 12px;
   }
-  .sb-shell[data-pinned="false"] {
-    grid-template-columns: var(--sb-rail) minmax(0, 1fr);
-  }
-  .sb-side {
-    position: relative;
-    z-index: 5;
-  }
-  .sb-panel {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--sb-open);
-    display: flex;
-    flex-direction: column;
-    padding: 16px 0;
+  .sh-frame {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-rows: 64px minmax(0, 1fr);
+    /* Side space is half of (viewport - 1280px): 160px per side at 1920, 40px at 1440. */
+    max-width: calc(50vw + 640px);
+    height: 100%;
+    margin: 0 auto;
     overflow: hidden;
-    background: var(--sidebar);
-    color: var(--sidebar-foreground);
-    border-right: 1px solid var(--sidebar-border);
-    transition:
-      width 0.18s ease 0.25s,
-      box-shadow 0.18s ease 0.25s;
+    /* Flush with the viewport top and bottom; the frame itself has no border or fill. */
   }
-  .sb-shell[data-pinned="false"] .sb-panel {
-    width: var(--sb-rail);
-  }
-  /* Unpinned: hover (after a short intent delay) or keyboard focus opens it OVER the content. */
-  .sb-shell[data-pinned="false"] .sb-side:hover .sb-panel,
-  .sb-shell[data-pinned="false"] .sb-side:has(:focus-visible) .sb-panel {
-    width: var(--sb-open);
-    box-shadow: 12px 0 32px color-mix(in srgb, var(--foreground) 18%, transparent);
-    transition-delay: 0.12s;
-  }
-  .sb-side :focus-visible {
-    outline-color: var(--sidebar-ring);
-  }
-
-  .sb-head {
+  .sh-brand-cell {
     display: flex;
     align-items: center;
-    height: 48px;
     padding: 0 12px;
-    margin-bottom: 16px;
-    gap: 8px;
   }
+  /* The sheet: top bar (upper half) and main (lower half), 8px from the frame edges. */
+  .sh-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    margin: 8px 8px 0 0;
+    padding: 0 16px 0 36px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 6px) calc(var(--radius) + 6px) 0 0;
+    background: var(--card);
+  }
+  .sh-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px;
+    color: var(--sidebar-foreground);
+  }
+  .sh-side :focus-visible {
+    outline-color: var(--sidebar-ring);
+  }
+  .sh-main {
+    min-width: 0;
+    overflow: auto;
+    margin: 0 8px 8px 0;
+    /* 32px bottom: sticky form footers offset themselves by -bottom-8. */
+    padding: 28px 36px 32px;
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 calc(var(--radius) + 6px) calc(var(--radius) + 6px);
+    background: var(--card);
+  }
+  .sh-drawer-head,
+  .sh-menu-btn,
+  .sh-scrim {
+    display: none;
+  }
+  .sh-menu-btn {
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .sh-menu-btn:hover {
+    background: var(--accent);
+  }
+  .sh-menu-btn svg,
+  .sh-icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sh-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: calc(var(--radius) + 4px);
+    background: none;
+    color: var(--sidebar-foreground);
+    cursor: pointer;
+  }
+  .sh-icon-btn:hover {
+    background: var(--accent);
+  }
+
   .sb-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 48px;
+    min-height: 44px;
     padding: 0 6px;
     color: var(--sidebar-foreground);
     text-decoration: none;
@@ -242,7 +281,6 @@
     font-size: 19px;
     font-weight: 600;
     white-space: nowrap;
-    flex: none;
     border-radius: calc(var(--radius) + 4px);
   }
   .sb-stamp {
@@ -257,32 +295,13 @@
     font-size: 18px;
     font-style: italic;
   }
-  .sb-pin {
-    position: relative;
-    display: grid;
-    place-items: center;
-    flex: none;
-    margin-left: auto;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: calc(var(--radius) + 2px);
-    background: none;
-    color: var(--sidebar-muted-foreground);
-    cursor: pointer;
-  }
-  .sb-pin:hover {
-    background: var(--sidebar-hover);
-    color: var(--sidebar-foreground);
-  }
-  .sb-pin[aria-pressed="true"] {
-    color: var(--sidebar-primary);
-  }
-  .sb-pin[aria-pressed="true"] svg {
-    fill: currentColor;
-    fill-opacity: 0.35;
-  }
 
+  .sb-nav {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 0;
+  }
   .sb-nav ul {
     display: flex;
     flex-direction: column;
@@ -292,9 +311,7 @@
     list-style: none;
   }
   .sb-group {
-    position: relative;
-    height: 44px;
-    padding: 20px 28px 6px;
+    padding: 18px 16px 6px;
     color: var(--sidebar-muted-foreground);
     font-size: 11px;
     font-weight: 600;
@@ -302,29 +319,14 @@
     text-transform: uppercase;
     white-space: nowrap;
   }
-  /* Collapsed: the group label becomes a short divider. */
-  .sb-group::after {
-    content: "";
-    position: absolute;
-    left: 24px;
-    top: 30px;
-    width: 24px;
-    border-top: 1px solid var(--sidebar-border);
-    opacity: 0;
-    transition: opacity 0.12s;
-  }
-  .sb-shell[data-pinned="false"] .sb-side:not(:hover):not(:has(:focus-visible)) .sb-group::after {
-    opacity: 1;
-  }
 
   .sb-item {
     position: relative;
     display: flex;
     align-items: center;
     gap: 14px;
-    width: calc(100% - 24px);
+    width: 100%;
     height: 44px;
-    margin: 0 12px;
     padding: 0 14px;
     overflow: hidden;
     border: 0;
@@ -338,11 +340,13 @@
     cursor: pointer;
   }
   .sb-item:hover {
-    background: var(--sidebar-hover);
+    background: var(--accent);
     color: var(--sidebar-foreground);
   }
+  /* The active item is made of the same paper as the content sheet. */
   .sb-item[aria-current] {
-    background: var(--sidebar-accent);
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--border);
     color: var(--sidebar-accent-foreground);
     font-weight: 600;
   }
@@ -409,98 +413,98 @@
     height: 8px;
     border-radius: 50%;
     background: var(--sidebar-primary);
-    box-shadow: 0 0 0 2px var(--sidebar);
+    box-shadow: 0 0 0 2px var(--background);
   }
   .sb-item[aria-current] .sb-dot {
-    box-shadow: 0 0 0 2px var(--sidebar-accent);
+    box-shadow: 0 0 0 2px var(--card);
   }
-
-  /* Labels fade when the rail is collapsed. */
-  .sb-lbl {
-    transition: opacity 0.12s ease 0.25s;
-  }
-  .sb-shell[data-pinned="false"] .sb-side:not(:hover):not(:has(:focus-visible)) .sb-lbl {
-    opacity: 0;
-    transition-delay: 0s;
-  }
-  .sb-shell[data-pinned="false"] .sb-side:hover .sb-lbl,
-  .sb-shell[data-pinned="false"] .sb-side:has(:focus-visible) .sb-lbl {
-    transition-delay: 0.15s;
-  }
-
   .sb-foot {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
-  .sb-user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 10px 12px 0;
-    padding: 10px 8px;
-    overflow: hidden;
-    border-top: 1px solid var(--sidebar-border);
-    white-space: nowrap;
-  }
-  .sb-avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--sidebar-primary);
-    color: var(--sidebar-primary-foreground);
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .sb-user-text {
-    min-width: 0;
-    flex: 1;
-  }
-  .sb-user-text b {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  .sb-user-text span {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--sidebar-muted-foreground);
-    font-size: 12px;
-    line-height: 1.3;
-  }
-  .sb-user-action {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: calc(var(--radius) + 2px);
-    background: none;
-    color: var(--sidebar-muted-foreground);
-    cursor: pointer;
-  }
-  .sb-user-action:hover {
-    background: var(--sidebar-hover);
-    color: var(--sidebar-foreground);
-  }
-  .sb-user-action svg {
-    width: 18px;
-    height: 18px;
+
+  /* Narrow screens: the navigation becomes a left drawer over a scrim. */
+  @media (max-width: 1023px) {
+    .sh-outer {
+      padding: 0;
+    }
+    .sh-frame {
+      grid-template-columns: minmax(0, 1fr);
+      background: var(--card);
+    }
+    .sh-brand-cell {
+      display: none;
+    }
+    /* The sheet fills the screen: no margin, outer border or rounded corners. */
+    .sh-top,
+    .sh-main {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .sh-top {
+      gap: 12px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sh-menu-btn {
+      display: inline-flex;
+    }
+    .sh-main {
+      padding: 20px 20px 32px;
+    }
+    .sh-side {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      width: min(300px, 86vw);
+      background: var(--background);
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform 0.22s ease,
+        visibility 0s 0.22s;
+    }
+    .sh-side[data-open="true"] {
+      transform: none;
+      visibility: visible;
+      transition: transform 0.22s ease;
+    }
+    .sh-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sh-scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--scrim);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.2s,
+        visibility 0s 0.2s;
+    }
+    .sh-scrim[data-open="true"] {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.2s;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sb-panel,
-    .sb-lbl,
-    .sb-group::after {
+    .sh-side,
+    .sh-scrim {
       transition: none !important;
     }
     .animate-spin {

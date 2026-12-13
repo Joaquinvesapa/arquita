@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/index.ts",
     "start": "node src/index.ts",
+    "arca:login-test": "node src/scripts/arca-login-test.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

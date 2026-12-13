@@ -1,21 +1,33 @@
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
 import {
   ArcaError,
+  classifyJobError,
   getOperation,
-  loginToArca,
+  JOB_INTERRUPTED_MESSAGE,
+  type LoginThrottle,
   OPERATION_JOB_MAX_ATTEMPTS,
   type OperationContext,
-  type SavedArtifact,
+  startJobTracing,
+  stopJobTracing,
 } from "@gestion-arca/arca";
-import { credentialsKeyFromEnv, decryptSecret } from "@gestion-arca/crypto";
-import { prisma, type Prisma } from "@gestion-arca/db";
+import { credentialsKeyFromEnv } from "@gestion-arca/crypto";
+import { prisma, type OperationJobStep, type Prisma } from "@gestion-arca/db";
 import type { Browser, BrowserContext } from "playwright";
 
+import { ensureArcaSession, newClientContext, recordJobFailure } from "./arca-session.ts";
+import { planCertificates } from "./certificates.ts";
+import { jobErrorCode } from "./job-error.ts";
+import { planRelationsFailure, planRelationsSync, SYNC_RELATIONS_OPERATION } from "./relations.ts";
 import { computeRunStatus, isRunFinished } from "./run-status.ts";
-import { createArtifactSaver } from "./storage.ts";
+import { createArtifactSaver, withRetention, type StoredArtifact } from "./storage.ts";
 
 export interface RunJobDeps {
   /** Returns a connected browser, relaunching it if it crashed. */
   getBrowser: () => Promise<Browser>;
+  /** Spaces logins across every job of this worker. */
+  loginThrottle: LoginThrottle;
   storageDir: string;
   signal: AbortSignal;
   log: (message: string) => void;
@@ -43,6 +55,55 @@ async function refreshRunStatus(runId: string): Promise<void> {
   });
 }
 
+export interface JobSuccess {
+  job: { id: string; clientId: string; targetCuit: string };
+  operationType: string;
+  result: unknown;
+  saved: StoredArtifact[];
+}
+
+/**
+ * Stores a succeeded job in one transaction, so a read is never half-stored: the artifacts,
+ * what the operation's result adds (relations, registration certificates) and the job's success
+ * all commit together. A malformed result throws and rolls everything back.
+ */
+export async function commitJobSuccess(input: JobSuccess): Promise<void> {
+  const { job, operationType, result, saved } = input;
+  const relations =
+    operationType === SYNC_RELATIONS_OPERATION
+      ? planRelationsSync(job.clientId, result, new Date())
+      : undefined;
+  await prisma.$transaction(async (tx) => {
+    if (relations) {
+      for (const args of relations.upserts) await tx.clientRepresentee.upsert(args);
+      await tx.clientRepresentee.deleteMany({ where: relations.deleteWhere });
+      await tx.client.update({ where: { id: job.clientId }, data: relations.clientUpdate });
+    }
+    // One by one: the certificates link to the generated artifact ids.
+    const artifacts: Array<{ id: string; path: string }> = [];
+    for (const a of saved) {
+      const row = await tx.artifact.create({
+        data: { ...a, jobId: job.id },
+        select: { id: true, path: true },
+      });
+      artifacts.push(row);
+    }
+    const certificates = planCertificates({ operationType, result, job, artifacts });
+    if (certificates.length > 0)
+      await tx.registrationCertificate.createMany({ data: certificates });
+    await tx.operationJob.update({
+      where: { id: job.id },
+      data: {
+        status: "SUCCEEDED",
+        result: (result ?? null) as Prisma.InputJsonValue,
+        error: null,
+        errorCode: null,
+        finishedAt: new Date(),
+      },
+    });
+  });
+}
+
 /** Processes one OperationJob. Throws only for retryable failures. */
 export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
   const job = await prisma.operationJob.findUnique({
@@ -59,7 +120,14 @@ export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
   const { run, client } = job;
   const { attempts } = await prisma.operationJob.update({
     where: { id: job.id },
-    data: { status: "RUNNING", attempts: { increment: 1 }, startedAt: new Date(), error: null },
+    data: {
+      status: "RUNNING",
+      step: "WAITING",
+      attempts: { increment: 1 },
+      startedAt: new Date(),
+      error: null,
+      errorCode: null,
+    },
     select: { attempts: true },
   });
   await prisma.operationRun.update({
@@ -68,9 +136,15 @@ export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
   });
 
   let retryableError: Error | undefined;
+  let browser: Browser | undefined;
   let context: BrowserContext | undefined;
+  let tracing = false;
+  // Failures before the session is ready speak about the clave; later ones do not.
+  let loggedIn = false;
+  const setStep = async (step: OperationJobStep): Promise<void> => {
+    await prisma.operationJob.update({ where: { id: job.id }, data: { step } });
+  };
   try {
-    context = await (await deps.getBrowser()).newContext();
     const operation = getOperation(run.operationType);
     const parsed = operation.paramsSchema.safeParse(run.params);
     if (!parsed.success)
@@ -79,26 +153,49 @@ export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
       throw new ArcaError("INVALID_CREDENTIALS", "El cliente no tiene clave fiscal cargada");
     }
 
-    const password = decryptSecret(
-      client.credential.passwordCiphertext,
-      credentialsKeyFromEnv(),
-      client.id,
-    );
+    const key = credentialsKeyFromEnv();
+    browser = await deps.getBrowser();
+    const opened = await newClientContext(browser, client.credential, client.id, key);
+    context = opened.context;
     const page = await context.newPage();
-    await loginToArca(page, { cuit: client.credential.loginCuit, password }, deps.signal);
-    await prisma.arcaCredential.update({
-      where: { id: client.credential.id },
-      data: { lastLoginOk: true, lastLoginAt: new Date() },
-    });
+    const session = await ensureArcaSession(
+      page,
+      client.credential,
+      client.id,
+      key,
+      opened.restored,
+      {
+        signal: deps.signal,
+        loginThrottle: deps.loginThrottle,
+        onStep: setStep,
+      },
+    );
+    loggedIn = true;
+    await setStep("OPERATION");
+    deps.log(`job ${job.id} arca session: ${session}`);
+    // Only after the login: traces record typed values, including the clave.
+    await startJobTracing(context);
+    tracing = true;
 
-    const saved: SavedArtifact[] = [];
-    const saveInner = createArtifactSaver(deps.storageDir, run.id, job.id);
+    const saved: StoredArtifact[] = [];
+    const saveInner = withRetention(
+      operation,
+      createArtifactSaver(deps.storageDir, run.id, job.id),
+    );
     const operationContext: OperationContext = {
       page,
-      client: { id: client.id, cuit: client.cuit, name: client.name },
+      client: {
+        id: client.id,
+        cuit: client.cuit,
+        loginCuit: client.credential.loginCuit,
+        name: client.name,
+      },
+      target: { cuit: job.targetCuit },
       saveArtifact: async (input) => {
-        const artifact = await saveInner(input);
-        saved.push(artifact);
+        const stored = await saveInner(input);
+        saved.push(stored);
+        // The operation (and the job's result) never sees the deletion date.
+        const { deleteAfter: _deleteAfter, ...artifact } = stored;
         return artifact;
       },
       log: (message) => deps.log(`[job ${job.id}] ${message}`),
@@ -106,20 +203,30 @@ export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
     };
     const result = await operation.run(operationContext, parsed.data);
 
-    await prisma.$transaction([
-      prisma.artifact.createMany({ data: saved.map((a) => ({ ...a, jobId: job.id })) }),
-      prisma.operationJob.update({
-        where: { id: job.id },
-        data: {
-          status: "SUCCEEDED",
-          result: (result ?? null) as Prisma.InputJsonValue,
-          error: null,
-          finishedAt: new Date(),
-        },
-      }),
-    ]);
+    await commitJobSuccess({
+      job: { id: job.id, clientId: client.id, targetCuit: job.targetCuit },
+      operationType: run.operationType,
+      result,
+      saved,
+    });
+    if (tracing) {
+      tracing = false;
+      await stopJobTracing(context);
+    }
   } catch (error) {
-    const arcaError = error instanceof ArcaError ? error : undefined;
+    if (tracing && context) {
+      tracing = false;
+      const tracesDir = resolve(deps.storageDir, "traces");
+      const tracePath = resolve(tracesDir, `${job.id}-attempt-${attempts}.zip`);
+      await mkdir(tracesDir, { recursive: true })
+        .then(() => stopJobTracing(context!, tracePath))
+        .then(() => deps.log(`job ${job.id} trace saved: traces/${job.id}-attempt-${attempts}.zip`))
+        .catch(() => undefined);
+    }
+    // No browser yet means getBrowser() itself failed to (re)launch Chromium.
+    const arcaError = classifyJobError(error, {
+      browserConnected: browser?.isConnected() ?? false,
+    });
     // A retryable failure with attempts left goes back to QUEUED, so the run
     // keeps reading RUNNING until pg-boss retries it; only the last attempt fails.
     // A shutdown interruption is not the job's fault: requeue it so pg-boss
@@ -130,24 +237,38 @@ export async function runJob(jobId: string, deps: RunJobDeps): Promise<void> {
     deps.log(
       `job ${job.id} ${interrupted ? "interrupted" : `failed: ${arcaError?.code ?? "INTERNAL"}`}${willRetry ? " (will retry)" : ""}`,
     );
+    // A requeued job is not failed: it keeps its message but no code.
+    const errorCode = jobErrorCode(arcaError, interrupted);
     await prisma.operationJob.update({
       where: { id: job.id },
       data: willRetry
         ? {
             status: "QUEUED",
-            error: interrupted
-              ? "Interrumpido por un reinicio, se va a reintentar"
-              : userMessage(error),
+            step: null,
+            error: interrupted ? JOB_INTERRUPTED_MESSAGE : userMessage(arcaError ?? error),
+            errorCode: null,
           }
-        : { status: "FAILED", error: userMessage(error), finishedAt: new Date() },
+        : {
+            status: "FAILED",
+            error: interrupted ? JOB_INTERRUPTED_MESSAGE : userMessage(arcaError ?? error),
+            errorCode,
+            finishedAt: new Date(),
+          },
     });
-    if (arcaError?.code === "INVALID_CREDENTIALS" && client.credential) {
-      await prisma.arcaCredential.update({
-        where: { id: client.credential.id },
-        data: { lastLoginOk: false, lastLoginAt: new Date() },
+    if (!willRetry && run.operationType === SYNC_RELATIONS_OPERATION) {
+      await prisma.client.update({
+        where: { id: client.id },
+        data: planRelationsFailure(arcaError?.code),
       });
     }
-    if (willRetry) retryableError = arcaError ?? new Error("Job interrupted by shutdown");
+    if (arcaError && client.credential && !interrupted) {
+      await recordJobFailure(client.credential.id, arcaError, {
+        phase: loggedIn ? "operation" : "login",
+        finalAttempt: !willRetry,
+      });
+    }
+    // pg-boss stores what the handler throws: only the code, never the error.
+    if (willRetry) retryableError = new Error(errorCode);
   } finally {
     await context?.close().catch(() => undefined);
     await refreshRunStatus(run.id);

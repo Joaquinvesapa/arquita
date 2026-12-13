@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "04-confirmacion-con-pasos.html",
+  "handoffs": {
+    "04-confirmacion-con-pasos.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-03T11:47:35.920Z",
+      "startedAt": "2026-12-03T11:47:52.498Z",
+      "implementedAt": null,
+      "feature": "odd/tasks/arca-login.md",
+      "note": "Implementando: datos y worker (T7), después la ficha (T8)."
+    }
+  }
+}

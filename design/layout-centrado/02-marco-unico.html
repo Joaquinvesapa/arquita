@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Marco único · gestión arca</title>
+<style>
+:root{
+  --background:#f8f5ff;--foreground:#241f4a;--card:#fdfbff;--secondary:#f0eafb;--muted:#f0eafb;
+  --muted-foreground:#5b547a;--accent:#ece6ff;--border:#e2d9f2;--border-strong:#c3b6e3;
+  --primary:#5652d9;--primary-foreground:#fdfbff;--primary-hover:#4743c4;--ring:#5652d9;--scrim:#241f4a66;
+  --status-success:#357a54;--status-success-bg:#e6f4ea;
+  --sidebar:#e5d9f2;--sidebar-foreground:#241f4a;--sidebar-muted-foreground:#534b73;--sidebar-primary:#4f4bd0;
+  --sidebar-primary-foreground:#e5d9f2;--sidebar-accent:#cdc1ff;--sidebar-accent-foreground:#241f4a;
+  --sidebar-hover:#dacdf0;--sidebar-border:#241f4a1f;--sidebar-ring:#4f4bd0;
+  --radius:0.375rem;--radius-xl:calc(var(--radius) + 4px);
+  --font-sans:Inter,ui-sans-serif,system-ui,sans-serif;--font-serif:"Source Serif 4",Georgia,serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --frame-max:1280px;--gap:16px;
+  color-scheme:light;
+}
+.dark{
+  --background:#16142b;--foreground:#f5efff;--card:#1e1b38;--secondary:#27234a;--muted:#27234a;
+  --muted-foreground:#b9b1d9;--accent:#2c2756;--border:#322d57;--border-strong:#4a4478;
+  --primary:#a594f9;--primary-foreground:#16142b;--primary-hover:#b8aafb;--ring:#cdc1ff;--scrim:#100e22b3;
+  --status-success:#7cbf98;--status-success-bg:#1a3025;
+  --sidebar:#100e22;--sidebar-foreground:#f5efff;--sidebar-muted-foreground:#a59dc9;--sidebar-primary:#a594f9;
+  --sidebar-primary-foreground:#100e22;--sidebar-accent:#2c2756;--sidebar-accent-foreground:#f5efff;
+  --sidebar-hover:#1e1b38;--sidebar-border:#f5efff1a;--sidebar-ring:#cdc1ff;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--background);color:var(--foreground);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:absolute;left:16px;top:-60px;z-index:50;padding:10px 14px;border-radius:var(--radius);background:var(--primary);color:var(--primary-foreground);text-decoration:none}
+.skip:focus{top:12px}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;border-radius:var(--radius-xl);color:var(--sidebar-foreground);text-decoration:none;font:600 19px/1 var(--font-serif);white-space:nowrap}
+.stamp{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:var(--radius-xl);background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);font:italic 600 18px/1 var(--font-serif)}
+
+/* Navigation */
+.side{display:flex;flex-direction:column;min-height:0;color:var(--sidebar-foreground)}
+.side :focus-visible{outline-color:var(--sidebar-ring)}
+.nav{flex:1;min-height:0;overflow:auto;padding:4px 0}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.group{margin:0;padding:18px 16px 6px;color:var(--sidebar-muted-foreground);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:var(--radius-xl);background:none;color:var(--sidebar-foreground);text-decoration:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--sidebar-hover)}
+.item[aria-current="page"]{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);font-weight:600}
+.item[aria-current="page"]::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--sidebar-primary)}
+.item[aria-current="page"] .ic{color:var(--sidebar-primary)}
+.item[aria-disabled="true"]{cursor:default}
+.item[aria-disabled="true"]:hover{background:none}
+.item .txt{display:flex;flex-direction:column;line-height:1.2}
+.item .soon{font-size:11px;color:var(--sidebar-muted-foreground);font-weight:400}
+.item[aria-disabled="true"] .lbl{color:var(--sidebar-muted-foreground)}
+.side-foot{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--sidebar-border)}
+.i-sun{display:none}.dark .i-sun{display:block}.dark .i-moon{display:none}
+.drawer-head{display:none}
+
+/* User chip */
+.userchip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 4px;border-radius:999px;color:var(--foreground);font-weight:600;text-decoration:none}
+.userchip:hover{background:var(--accent)}
+.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:600}
+.menu-btn{display:none;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:none;cursor:pointer}
+.menu-btn:hover{background:var(--accent)}
+.mobile-brand{display:none}
+
+/* Page content */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted-foreground);font-size:14px}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline;color:var(--foreground)}
+.crumbs [aria-current]{color:var(--foreground)}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 24px}
+h1{margin:0 0 4px;font:600 30px/1.2 var(--font-serif);letter-spacing:-.01em}
+.meta{margin:0;color:var(--muted-foreground)}
+.meta .badge{margin-left:8px;vertical-align:1px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 7px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--status-success-bg);color:var(--status-success)}
+.badge .ic{width:14px;height:14px}
+.tag{display:inline-block;margin-top:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--border-strong);background:var(--secondary);font-size:12px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--radius);border:1px solid transparent;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn .ic{width:18px;height:18px}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-outline{border-color:var(--border-strong);background:transparent;color:var(--foreground)}
+.btn-outline:hover{background:var(--accent)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:14px}
+.summary{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface-inner);padding:20px 22px}
+.summary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.summary dt{font-size:13px;font-weight:600}
+.summary dd{margin:6px 0 0;font-size:16px}
+.summary dd small{display:block;color:var(--muted-foreground);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.progress{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.progress-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.progress-row strong{font-size:18px;font-weight:600}
+.progress-row span{color:var(--muted-foreground);font-size:13px}
+.bar{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;background:var(--status-success);border-radius:inherit}
+.actions{margin:24px 0 20px}
+.hint{margin:8px 0 0;color:var(--muted-foreground);font-size:13.5px}
+.hint b{color:var(--foreground)}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:none;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--primary);font-weight:600}
+.chip .n{color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden;background:var(--surface-inner)}
+th{background:var(--secondary);text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);padding:12px 18px}
+td{padding:16px 18px;border-top:1px solid var(--border);vertical-align:top}
+.who b{display:block;font-weight:600}
+.who .arrow{color:var(--muted-foreground);font-weight:400}
+.cuit{font:13px/1.6 var(--font-mono);color:var(--muted-foreground)}
+.pdfs{display:flex;flex-direction:column;gap:8px}
+.pdf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-xl)}
+.pdf>.ic{color:var(--muted-foreground);align-self:start}
+.pdf b{display:block;font-weight:600}
+.pdf small{display:block;color:var(--muted-foreground);font-size:13px}
+.pdf small span{color:var(--foreground);font-weight:600}
+
+/* Narrow screens: rail becomes a drawer */
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+@media (max-width:1023px){
+  .menu-btn{display:inline-flex}
+  .mobile-brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--font-serif)}
+  .mobile-brand .stamp{width:32px;height:32px;font-size:16px}
+  .summary dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{position:fixed;z-index:40;inset:0 auto 0 0;width:min(300px,86vw);padding:12px;background:var(--sidebar);border-right:1px solid var(--sidebar-border);border-radius:0;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+  .side.open{transform:none;visibility:visible;transition:transform .22s ease}
+  .scrim.open{opacity:1;visibility:visible;transition:opacity .2s}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 12px;margin-bottom:4px;border-bottom:1px solid var(--sidebar-border)}
+  .icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--radius-xl);background:none;color:var(--sidebar-foreground);cursor:pointer}
+  .icon-btn:hover{background:var(--sidebar-hover)}
+}
+@media (max-width:720px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{border-top:1px solid var(--border)}tr:first-child{border-top:0}
+  td{border-top:0;padding:10px 16px}
+}
+
+/* Sketch controls (not part of the product) */
+.tweaks{position:fixed;right:16px;bottom:16px;z-index:60;width:280px;border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--card);font-size:13px}
+.tweaks summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style-position:inside}
+.tweaks .body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+.tweaks label{display:flex;flex-direction:column;gap:4px}
+.tweaks label span{display:flex;justify-content:space-between}
+.tweaks input[type=range]{accent-color:var(--primary)}
+.tweaks output{font-family:var(--font-mono)}
+.tweaks .copied{color:var(--status-success);min-height:1em;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+:root{--surface-inner:transparent}
+.outer{height:100dvh;padding:var(--gap) 24px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);max-width:var(--frame-max);height:100%;margin:0 auto;border:1px solid var(--border);border-radius:calc(var(--radius) + 6px);overflow:hidden;background:var(--card)}
+.brand-cell{display:flex;align-items:center;padding:0 12px;background:var(--sidebar);border-right:1px solid var(--sidebar-border);border-bottom:1px solid var(--sidebar-border)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px 0 36px;border-bottom:1px solid var(--border)}
+.side{padding:12px;background:var(--sidebar);border-right:1px solid var(--sidebar-border)}
+.main{min-width:0;overflow:auto;padding:28px 36px 40px}
+.main .crumbs-m{display:none;margin-bottom:4px}
+@media (max-width:1023px){
+  .outer{padding:0}
+  .app{grid-template-columns:minmax(0,1fr);border:0;border-radius:0}
+  .brand-cell{display:none}
+  .top{padding:0 12px;justify-content:flex-start}
+  .top .userchip{margin-left:auto}
+  .top .crumbs{display:none}
+  .main .crumbs-m{display:flex}
+  .main{padding:20px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="outer"><div class="app">
+  <div class="brand-cell"><a class="brand" href="#"><span class="stamp" aria-hidden="true">g</span><span>gestión arca</span></a></div>
+  <header class="top" aria-label="Barra superior"><button class="menu-btn js-menu" type="button" aria-controls="side" aria-expanded="false"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menú</span></button>
+<span class="mobile-brand" aria-hidden="true"><span class="stamp">g</span>gestión arca</span><nav class="crumbs" aria-label="Ruta"><a href="#">Gestiones</a><span aria-hidden="true">/</span><span aria-current="page">Constancia de inscripción · 04/12/2026</span></nav><a class="userchip" href="#" aria-label="Laura Benítez, ir a Mi perfil"><span class="avatar" aria-hidden="true">LB</span><span>Laura Benítez</span></a></header>
+  <aside class="side" id="side" aria-label="Navegación"><div class="drawer-head"><a class="brand" href="#"><span class="stamp" aria-hidden="true">g</span><span>gestión arca</span></a><button class="icon-btn js-close" type="button" aria-label="Cerrar menú"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><nav class="nav" aria-label="Principal">
+  <ul>
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span class="lbl">Panel</span></a></li>
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Clientes</span></a></li>
+    <li><a class="item" href="#" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="lbl">Gestiones</span></a></li>
+    <li><a class="item" role="link" aria-disabled="true"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="txt"><span class="lbl">Archivos</span><span class="soon">Próximamente</span></span></a></li>
+  </ul>
+  <p class="group" id="g-estudio">Estudio</p>
+  <ul aria-labelledby="g-estudio">
+    <li><a class="item" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="lbl">Mi perfil</span></a></li>
+    <li><a class="item" role="link" aria-disabled="true"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span class="txt"><span class="lbl">Configuración</span><span class="soon">Próximamente</span></span></a></li>
+  </ul>
+</nav><div class="side-foot">
+  <button class="item js-theme" type="button"><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="lbl js-theme-label">Modo oscuro</span></button>
+  <button class="item" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span class="lbl">Cerrar sesión</span></button>
+</div></aside>
+  <main class="main" id="contenido" tabindex="-1"><div class="crumbs-m"><nav class="crumbs" aria-label="Ruta (móvil)"><a href="#">Gestiones</a><span aria-hidden="true">/</span><span aria-current="page">Constancia de inscripción · 04/12/2026</span></nav></div>
+<div class="page-head">
+  <div>
+    <h1>Constancia de inscripción</h1>
+    <p class="meta">Lanzada el <span class="num">04/12/2026</span> a las <span class="num">10:23</span> por Laura Benítez <span class="badge"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completada</span></p>
+  </div>
+  <a class="btn btn-outline" href="#"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Volver a Gestiones</a>
+</div>
+<section class="summary" aria-label="Resumen de la gestión">
+  <dl>
+    <div><dt>Qué se descarga</dt><dd>Constancia de inscripción<small>PDF oficial de ARCA, sin período</small></dd></div>
+    <div><dt>Monotributistas detectados</dt><dd class="num">1<small>Con dos PDF: Inscripción y Opción</small></dd></div>
+    <div><dt>Clientes</dt><dd class="num">2</dd></div>
+    <div><dt>Personas (trabajos)</dt><dd class="num">3</dd></div>
+  </dl>
+  <div class="progress">
+    <div class="progress-row"><strong class="num">3 de 3 trabajos listos</strong><span>Terminó sin fallas</span></div>
+    <div class="bar" role="progressbar" aria-label="Trabajos listos" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><i></i></div>
+  </div>
+</section>
+<div class="actions">
+  <button class="btn btn-primary" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>Descargar todo (ZIP)</button>
+  <p class="hint">Incluye <b>4 PDF</b> de los 3 trabajos listos. Cada constancia vale hasta la fecha que dice su vigencia; te avisamos en la ficha del cliente antes de que venza.</p>
+</div>
+<div class="chips" role="group" aria-label="Filtrar trabajos">
+  <button class="chip" type="button" aria-pressed="true">Todos <span class="n">3</span></button>
+  <button class="chip" type="button" aria-pressed="false">Listos <span class="n">3</span></button>
+</div>
+<table>
+  <thead><tr><th scope="col">Cliente → Persona</th><th scope="col">Estado</th><th scope="col">Constancias en PDF</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="who"><b>Martín Gómez Herrera</b><span class="cuit">20-28417365-3</span></td>
+      <td><span class="badge"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Listo</span></td>
+      <td><div class="pdfs"><div class="pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg><div><b>Inscripción</b><small>Vigente hasta <span class="num">03/01/2027</span></small><small>Verificador <span class="num">100465338812</span></small></div><button class="btn btn-outline btn-sm" type="button" aria-label="Descargar PDF Inscripción de Martín Gómez Herrera"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>PDF</button></div></div></td>
+    </tr>
+    <tr>
+      <td class="who"><b>Carolina Rivas</b><span class="cuit">27-31864022-9</span><br><span class="tag">Monotributista</span></td>
+      <td><span class="badge"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Listo</span></td>
+      <td><div class="pdfs"><div class="pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg><div><b>Inscripción</b><small>Vigente hasta <span class="num">03/01/2027</span></small><small>Verificador <span class="num">101180724415</span></small></div><button class="btn btn-outline btn-sm" type="button" aria-label="Descargar PDF Inscripción de Carolina Rivas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>PDF</button></div><div class="pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg><div><b>Opción - Monotributo</b><small>Vigente hasta <span class="num">03/01/2027</span></small><small>Verificador <span class="num">210181693307</span></small></div><button class="btn btn-outline btn-sm" type="button" aria-label="Descargar PDF Opción - Monotributo de Carolina Rivas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>PDF</button></div></div></td>
+    </tr>
+    <tr>
+      <td class="who"><b>Carolina Rivas <span class="arrow">→</span> Rivas Hnos. SRL</b><span class="cuit">30-71584236-4</span></td>
+      <td><span class="badge"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Listo</span></td>
+      <td><div class="pdfs"><div class="pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg><div><b>Inscripción</b><small>Vigente hasta <span class="num">03/01/2027</span></small><small>Verificador <span class="num">100512968840</span></small></div><button class="btn btn-outline btn-sm" type="button" aria-label="Descargar PDF Inscripción de Rivas Hnos. SRL"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>PDF</button></div></div></td>
+    </tr>
+  </tbody>
+</table></main>
+</div></div>
+<div class="scrim" aria-hidden="true"></div>
+<details class="tweaks">
+  <summary>Ajustes del boceto</summary>
+  <div class="body">
+    <label><span>Ancho máximo del bloque <output id="o-max">1280px</output></span><input id="t-max" type="range" min="1120" max="1600" step="20" value="1280"></label>
+    <label><span>Margen exterior <output id="o-gap">16px</output></span><input id="t-gap" type="range" min="8" max="32" step="4" value="16"></label>
+    <button class="btn btn-outline btn-sm js-copy" type="button">Copiar como prompt</button>
+    <p class="copied" role="status" aria-live="polite"></p>
+  </div>
+</details>
+<script>
+(() => {
+  const root = document.documentElement;
+  const name = "02 Marco único";
+  const max = document.getElementById("t-max"), gap = document.getElementById("t-gap");
+  const sync = () => {
+    root.style.setProperty("--frame-max", max.value + "px");
+    root.style.setProperty("--gap", gap.value + "px");
+    document.getElementById("o-max").value = max.value + "px";
+    document.getElementById("o-gap").value = gap.value + "px";
+  };
+  max.addEventListener("input", sync); gap.addEventListener("input", sync);
+  document.querySelector(".js-copy").addEventListener("click", async () => {
+    const text = "Layout centrado, dirección " + name + ": ancho máximo del bloque " + max.value + "px, margen exterior " + gap.value + "px.";
+    const msg = document.querySelector(".copied");
+    try { await navigator.clipboard.writeText(text); msg.textContent = "Copiado."; }
+    catch { msg.textContent = text; }
+  });
+
+  // Theme
+  if (matchMedia("(prefers-color-scheme: dark)").matches) root.classList.add("dark");
+  const label = document.querySelector(".js-theme-label");
+  const paint = () => { label.textContent = root.classList.contains("dark") ? "Modo claro" : "Modo oscuro"; };
+  paint();
+  document.querySelector(".js-theme").addEventListener("click", () => { root.classList.toggle("dark"); paint(); });
+
+  // Drawer on narrow screens
+  const side = document.getElementById("side"), scrim = document.querySelector(".scrim");
+  const menu = document.querySelector(".js-menu");
+  const open = () => { side.classList.add("open"); scrim.classList.add("open"); menu.setAttribute("aria-expanded", "true"); side.querySelector(".js-close").focus(); };
+  const close = () => { if (!side.classList.contains("open")) return; side.classList.remove("open"); scrim.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); menu.focus(); };
+  menu.addEventListener("click", open);
+  side.querySelector(".js-close").addEventListener("click", close);
+  scrim.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) close(); });
+})();
+</script>
+</body>
+</html>

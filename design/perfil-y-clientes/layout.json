@@ -1,0 +1,25 @@
+{
+  "arrangement": "free",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 7
+    },
+    "01-perfil-una-columna.html": {
+      "x": 1520,
+      "y": 7
+    },
+    "02-perfil-dos-columnas.html": {
+      "x": 2997,
+      "y": 7
+    },
+    "03-clientes-tabla-y-panel.html": {
+      "x": 4560,
+      "y": 7
+    },
+    "04-clientes-ficha-en-pagina.html": {
+      "x": 6080,
+      "y": 7
+    }
+  }
+}

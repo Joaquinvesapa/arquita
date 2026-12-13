@@ -2,88 +2,117 @@
 
 import {
   Folder,
+  History,
   LayoutDashboard,
-  LogOut,
-  Play,
+  LayoutGrid,
   Sidebar,
   SidebarFooter,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarItem,
   SidebarLabel,
   SidebarList,
   SidebarNav,
-  SidebarUser,
   SlidersHorizontal,
+  User,
   Users,
 } from "@gestion-arca/ui/components/sidebar";
 import { ThemeToggle } from "@gestion-arca/ui/components/theme-toggle";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { signOutAction } from "@/app/actions";
+import { GuardedLink } from "@/components/guarded-link";
+import { ShellSlotProvider } from "@/components/shell-slot";
+import { SignOutItem } from "@/components/sign-out-item";
 
 type AppSidebarProps = {
-  userName: string;
-  /** Secondary line under the name (username; there is no studio name yet). */
-  userDetail?: string;
-  /** Pre-paint script rendered by a Server Component. */
-  prelude?: React.ReactNode;
+  /** Top bar content (the shell renders the <header>). */
+  topBar: React.ReactNode;
+  /** Profile not completed yet: every item except "Mi perfil" is disabled (S2). */
+  incomplete?: boolean;
+  /** Count of currently active (queued or running) public runs, shown as a pill on Gestiones. */
+  activeGestiones?: number;
   children: React.ReactNode;
 };
 
-export function AppSidebar({ userName, userDetail, prelude, children }: AppSidebarProps) {
+export function AppSidebar({
+  topBar,
+  incomplete = false,
+  activeGestiones = 0,
+  children,
+}: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <Sidebar
-      prelude={prelude}
-      content={
-        <main id="contenido" className="min-w-0 overflow-auto px-12 pt-9 pb-8">
-          {children}
-        </main>
-      }
-    >
-      <SidebarHeader>
-        <Link href="/" className="sb-brand">
-          <span className="sb-stamp" aria-hidden="true">
-            g
-          </span>
-          <SidebarLabel>gestión arca</SidebarLabel>
-        </Link>
-      </SidebarHeader>
-      <SidebarNav aria-label="Principal">
-        <SidebarList>
-          <SidebarItem
-            icon={<LayoutDashboard />}
-            label="Panel"
-            href="/"
-            linkComponent={Link}
-            active={pathname === "/"}
-          />
-          <SidebarItem icon={<Users />} label="Clientes" disabled />
-          <SidebarItem icon={<Play />} label="Gestiones" disabled />
-          <SidebarItem icon={<Folder />} label="Archivos" disabled />
-        </SidebarList>
-        <SidebarGroupLabel>Estudio</SidebarGroupLabel>
-        <SidebarList>
-          <SidebarItem icon={<SlidersHorizontal />} label="Configuración" disabled />
-        </SidebarList>
-      </SidebarNav>
-      <SidebarFooter>
-        <ThemeToggle />
-        <SidebarUser
-          name={userName}
-          detail={userDetail}
-          action={
-            <form action={signOutAction}>
-              <button type="submit" className="sb-user-action" aria-label="Cerrar sesión">
-                <LogOut aria-hidden="true" />
-              </button>
-            </form>
-          }
-        />
-      </SidebarFooter>
-    </Sidebar>
+    <ShellSlotProvider>
+      <Sidebar
+        brand={
+          <GuardedLink href="/" className="sb-brand">
+            <span className="sb-stamp" aria-hidden="true">
+              g
+            </span>
+            <SidebarLabel>gestión arca</SidebarLabel>
+          </GuardedLink>
+        }
+        topBar={topBar}
+        content={children}
+      >
+        <SidebarNav aria-label="Principal">
+          <SidebarList>
+            <SidebarItem
+              icon={<LayoutDashboard />}
+              label="Panel"
+              href="/"
+              linkComponent={GuardedLink}
+              active={pathname === "/"}
+              disabled={incomplete}
+              disabledHint="Completá tu perfil"
+            />
+            <SidebarItem
+              icon={<Users />}
+              label="Clientes"
+              href="/clientes"
+              linkComponent={GuardedLink}
+              active={pathname === "/clientes" || pathname.startsWith("/clientes/")}
+              disabled={incomplete}
+              disabledHint="Completá tu perfil"
+            />
+            <SidebarItem
+              icon={<LayoutGrid />}
+              label="Servicios"
+              href="/servicios"
+              linkComponent={GuardedLink}
+              active={pathname === "/servicios" || pathname.startsWith("/servicios/")}
+              disabled={incomplete}
+              disabledHint="Completá tu perfil"
+            />
+            <SidebarItem
+              icon={<History />}
+              label="Gestiones"
+              href="/gestiones"
+              linkComponent={GuardedLink}
+              active={pathname === "/gestiones" || pathname.startsWith("/gestiones/")}
+              badge={activeGestiones > 0 ? activeGestiones : undefined}
+              disabled={incomplete}
+              disabledHint="Completá tu perfil"
+            />
+            <SidebarItem icon={<Folder />} label="Archivos" disabled />
+          </SidebarList>
+          <SidebarGroupLabel>Estudio</SidebarGroupLabel>
+          <SidebarList>
+            <SidebarItem
+              icon={<User />}
+              label="Mi perfil"
+              href="/perfil"
+              linkComponent={GuardedLink}
+              active={pathname === "/perfil"}
+            />
+            <SidebarItem icon={<SlidersHorizontal />} label="Configuración" disabled />
+          </SidebarList>
+        </SidebarNav>
+        <SidebarFooter>
+          <ThemeToggle />
+          <SignOutItem />
+        </SidebarFooter>
+      </Sidebar>
+    </ShellSlotProvider>
   );
 }

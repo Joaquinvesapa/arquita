@@ -1,107 +1,133 @@
-# Hoja de ruta de infraestructura
+# Infrastructure roadmap
 
-Plan por etapas para llevar el proyecto a producción en un **Cloud Server de
-DonWeb**. Cada etapa deja algo funcionando. El paso a paso operativo está en
-[`deploy.md`](deploy.md); este documento dice qué hacer, en qué orden y por qué.
+Staged plan to take the project to production on a **DonWeb Cloud Server**. Each
+stage leaves something working. The step-by-step operational guide is in
+[`deploy.md`](deploy.md); this document says what to do, in what order, and why.
 
-## Por qué DonWeb
+## Why DonWeb
 
-Se eligió en diciembre de 2026, frente a Railway y Vercel.
+Chosen in December 2026, over Railway and Vercel.
 
-- **Vercel queda descartado.** El worker es un proceso que corre siempre
-  (pg-boss más Chromium headless), y Vercel solo ejecuta funciones serverless.
-- **Railway** resolvía entornos, backups y deploy automático, pero cobra por
-  uso en dólares, no tiene región en Sudamérica y dejaba dos dudas abiertas:
-  si ARCA restringe IPs extranjeras de datacenter, y qué implica la Ley 25.326
-  al guardar claves fiscales fuera del país.
-- **DonWeb** es más barato, factura en pesos, tiene IP argentina y sirve para
-  aprender infraestructura, seguridad y administración de servidores. A cambio,
-  el mantenimiento queda a cargo nuestro.
+- **Vercel is ruled out.** The worker is an always-running process (pg-boss plus
+  headless Chromium), and Vercel only runs serverless functions.
+- **Railway** solved environments, backups, and automatic deploys, but it bills
+  by usage in dollars, has no South American region, and left two open
+  questions: whether ARCA restricts foreign datacenter IPs, and what Law 25.326
+  implies for storing claves fiscales (ARCA tax passwords) outside the country.
+- **DonWeb** is cheaper, bills in pesos, has an Argentine IP, and is a good way
+  to learn infrastructure, security, and server administration. The trade-off is
+  that maintenance is on us.
 
-## Etapa 0: Fundamentos (local, sin costo)
+## Current setup
 
-- [ ] SSH: claves pública y privada, `~/.ssh/config`.
-- [ ] DNS: registros A, TTL, propagación.
-- [ ] Linux básico: usuarios, permisos, `systemctl`, `journalctl`, `df -h`,
+Decided in December 2026, with one client:
+
+- **One production server, no staging yet.** 4 vCPU, 4 GB RAM, 40 GB disk,
+  **Debian 13**. The IP is geolocated in Argentina (DonWeb does not let you
+  choose; `deploy.md` step 1 shows how to check it).
+- **Debian 13 over Ubuntu:** everything runs in Docker, so the host OS matters
+  little; Debian uses less RAM at idle (no snap) and changes little between
+  updates.
+- **No domain yet:** the app runs on `sslip.io` hostnames until we choose one
+  (`deploy.md` step 2).
+- **Local testing uses seed data only.** Production data never leaves the
+  server: its database holds the clients' claves fiscales.
+
+## Stage 0: Foundations (local, no cost)
+
+- [ ] SSH: public and private keys, `~/.ssh/config`.
+- [ ] DNS: A records, TTL, propagation.
+- [ ] Basic Linux: users, permissions, `systemctl`, `journalctl`, `df -h`,
       `free -h`, `htop`.
-- [ ] Levantar `docker/compose.prod.yml` en local para practicar.
+- [ ] Bring up `docker/compose.prod.yml` locally to practice.
 
-## Etapa 1: Servidor seguro
+## Stage 1: Secure server
 
-Pasos 1 a 3 de [`deploy.md`](deploy.md), más:
+Steps 1 to 3 of [`deploy.md`](deploy.md), which cover:
 
-- [ ] Usuario `deploy`, acceso solo por clave SSH, sin login de root ni contraseñas.
-- [ ] `ufw` con solo 22, 80 y 443 abiertos.
-- [ ] `unattended-upgrades` para que los parches de seguridad se instalen solos.
-- [ ] Rotación de logs de Docker (`max-size` y `max-file` en
-      `/etc/docker/daemon.json`), para que no llenen el disco.
+- [ ] DonWeb firewall with only 22, 80 and 443 open.
+- [ ] `deploy` user, access only by SSH key, no root login and no passwords.
+- [ ] `ufw` with only 22, 80 and 443 open.
+- [ ] `unattended-upgrades` so security patches install automatically.
+- [ ] Docker log rotation (`max-size` and `max-file` in
+      `/etc/docker/daemon.json`), so logs do not fill the disk.
 
-> ⚠️ **Docker saltea `ufw`.** Todo puerto publicado con `ports:` queda abierto
-> aunque el firewall diga lo contrario. Por eso Postgres usa `expose:` y solo
-> Caddy publica puertos. Nunca agregar `ports:` a Postgres en producción.
+> ⚠️ **Docker bypasses `ufw`.** Any port published with `ports:` is open even if
+> the firewall says otherwise. That is why Postgres uses `expose:` and only
+> Caddy publishes ports. Never add `ports:` to Postgres in production.
 
-## Etapa 2: Primer deploy manual
+## Stage 2: First manual deploy
 
-- [ ] Seguir [`deploy.md`](deploy.md) tal cual, entendiendo cada comando antes
-      de ejecutarlo.
-- [ ] Repetirlo a mano un par de veces antes de automatizarlo.
+- [ ] Follow [`deploy.md`](deploy.md) exactly, understanding each command before
+      running it.
+- [ ] Repeat it by hand a couple of times before automating it.
 
-## Etapa 3: Backups
+## Stage 3: Backups
 
-Tres capas. Un backup que vive en el mismo servidor que la base no protege.
+Three layers. A backup that lives on the same server as the database does not
+protect you.
 
-- [ ] **Snapshots de DonWeb.** Uno siempre antes de cada cambio riesgoso.
-- [ ] **`docker/scripts/backup.sh` por cron** todas las noches.
-- [ ] **Copia fuera del servidor** en un storage S3-compatible (Cloudflare R2 o
-      Backblaze B2, que tienen capa gratuita).
-- [ ] **Simulacro de restore mensual** con `docker/scripts/restore.sh`.
-- [ ] `CREDENTIALS_ENCRYPTION_KEY` guardada en un gestor de contraseñas,
-      **aparte** de los backups.
+- [ ] **DonWeb snapshots.** Always take one before any risky change.
+- [ ] **`docker/scripts/backup.sh` via cron** every night.
+- [ ] **Off-server copy** in S3-compatible storage (Cloudflare R2 or Backblaze
+      B2, which have a free tier).
+- [ ] **Monthly restore drill** with `docker/scripts/restore.sh`.
+- [ ] `CREDENTIALS_ENCRYPTION_KEY` stored in a password manager, **separate**
+      from the backups.
 
-## Etapa 4: Deploy automático con GitHub Actions
+## Stage 4: Automatic deploy with GitHub Actions
 
-Un workflow entra por SSH al servidor, hace checkout de la versión, corre
-`backup.sh` y después `docker compose up -d --build`.
+A workflow connects to the server over SSH, checks out the version, runs
+`backup.sh`, and then `docker compose up -d --build`.
 
-- [ ] Push a `main` → deploy a **staging**.
-- [ ] Tag `v*` (por ejemplo `v1.2.0`) → deploy a **producción**.
-- [ ] Clave SSH exclusiva para el deploy, guardada en los Secrets de GitHub junto
-      con el host y el usuario.
-- [ ] `concurrency:` en el workflow, para que no corran dos deploys a la vez.
-- [ ] Correr `pnpm check` antes de deployar.
-- [ ] Más adelante, si el build en el servidor se vuelve lento: construir las
-      imágenes en GitHub Actions, publicarlas en GHCR y que el servidor solo
-      haga `pull`. El rollback pasa a ser cambiar el tag.
+- [ ] Push to `main` → deploy to **staging**.
+- [ ] Tag `v*` (for example `v1.2.0`) → deploy to **production**.
+- [ ] SSH key dedicated to deploys, stored in GitHub Secrets along with the host
+      and user.
+- [ ] `concurrency:` in the workflow, so two deploys never run at once.
+- [ ] Run `pnpm check` before deploying.
+- [ ] Later, if the build on the server gets slow: build the images in GitHub
+      Actions, publish them to GHCR, and have the server only `pull`. Rollback
+      becomes changing the tag.
 
-## Etapa 5: Staging
+## Stage 5: Staging
 
-- [ ] Un segundo Cloud Server chico (2 vCPU y 2 GB), separado de producción.
-      Así Chromium no compite por RAM, y también sirve para probar actualizaciones
-      de Ubuntu, Docker o Postgres antes de aplicarlas en producción.
-- [ ] Mientras no haya clientes reales, alcanza con producción más el entorno local.
-- [ ] Staging **nunca** usa datos reales: ni claves fiscales de clientes ni
-      copias de la base de producción.
-- [ ] Cada entorno tiene su propio `CREDENTIALS_ENCRYPTION_KEY`.
+Postponed: with one client, production plus local (seed data) is enough. When
+we add it:
+
+- [ ] A second Cloud Server (2 vCPU and 4 GB: 2 GB is not enough to build the
+      Next.js images and run Chromium), separate from production.
+      That way Chromium does not compete for RAM, and it also lets us test Debian,
+      Docker or Postgres upgrades before applying them in production.
+- [ ] Staging **never** uses real data: no client claves fiscales and no copies
+      of the production database.
+- [ ] Each environment has its own `CREDENTIALS_ENCRYPTION_KEY`.
 
 ```
-rama feature ──PR──► main ──auto──► STAGING (pruebas)
-                                        │ ok
-                          tag v* ──► PRODUCCIÓN
+feature branch ──PR──► main ──auto──► STAGING (testing)
+                                          │ ok
+                            tag v* ──► PRODUCTION
 ```
 
-## Etapa 6: Monitoreo
+## Stage 6: Monitoring
 
-- [ ] Monitor de uptime (UptimeRobot gratis, o Uptime Kuma instalado por nosotros).
-- [ ] Alertas de disco y RAM. Con Chromium, lo primero que se agota es la memoria.
+- [ ] Uptime monitor (UptimeRobot free tier, or Uptime Kuma self-hosted).
+- [ ] Disk and RAM alerts (for example, a light agent such as Beszel). With
+      Chromium, memory is the first thing to run out. The DonWeb statistics
+      screen has graphs but no alerts; see "Resource usage" in
+      [`deploy.md`](deploy.md).
+- [ ] Memory limit per container (`mem_limit` in `compose.prod.yml`), so a
+      runaway Chromium cannot take Postgres down.
 
-## Costo estimado
+## Estimated cost
 
-Precios de DonWeb en diciembre de 2026, con descuento promocional. Revisar el
-precio de lista para cuando termine la promo.
+DonWeb prices in December 2026, with promotional discount. Check the list price
+for when the promo ends.
 
-| Concepto                         | ARS por mes        |
-| -------------------------------- | ------------------ |
-| Producción (4 vCPU, 4 GB, 40 GB) | aprox. 12.200      |
-| Staging (2 vCPU, 2 GB), opcional | aprox. 10.100      |
-| Storage de backups               | 0 en capa gratuita |
-| Dominio                          | costo anual aparte |
+| Item                              | ARS per month         |
+| --------------------------------- | --------------------- |
+| Production (4 vCPU, 4 GB, 40 GB)  | approx. 12,200        |
+| DonWeb daily backup               | check in the panel    |
+| Staging (2 vCPU, 4 GB), postponed | check when needed     |
+| Backup storage                    | 0 on the free tier    |
+| Domain                            | annual cost, separate |

@@ -28,3 +28,6 @@ backups/
 
 .DS_Store
 *.log
+
+# ARCA reconnaissance driver copy (arca-new-service skill)
+apps/worker/.recon/

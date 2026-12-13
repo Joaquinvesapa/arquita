@@ -1,0 +1,169 @@
+# CI with receipts (see CONTRIBUTING.md and .github/scripts/ci-receipt.mjs).
+#
+#   receipt  looks for the receipt of a run that already tested this exact
+#            tree (after a merge, or on a release PR) and checks it matches.
+#   checks   the full CI; skipped only when the receipt was verified.
+#   ci       the required check (`ci (push)` on pushes): passes when either of
+#            the above did, and uploads this run's receipt (`ci-receipt`).
+name: ci
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  receipt:
+    name: receipt
+    runs-on: ubuntu-latest
+    # Release PRs may wait up to 10 minutes for development's run (ci-receipt.mjs).
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+      tree: ${{ steps.verify.outputs.tree }}
+      source-run: ${{ steps.verify.outputs.source-run }}
+    steps:
+      - name: Checkout receipt script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Look for a matching receipt
+        id: verify
+        run: node .github/scripts/ci-receipt.mjs verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  checks:
+    name: checks
+    needs: receipt
+    # Also runs when the receipt lookup itself failed: no receipt, full CI.
+    if: ${{ !cancelled() && needs.receipt.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tree: ${{ steps.tree.outputs.tree }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tree under test
+        id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      - name: Setup pnpm (version from packageManager)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node (version from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Lint is type-aware and needs the Prisma client before typecheck runs.
+      - name: Generate Prisma client
+        run: pnpm turbo run db:generate
+
+      - name: Format
+        run: pnpm fmt:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # packages/arca runs its login tests against a fake ARCA in real Chromium.
+      - name: Install Chromium
+        run: pnpm --filter @gestion-arca/arca exec playwright install --with-deps chromium
+
+      - name: Test
+        run: pnpm test
+
+      - name: Test GitHub scripts
+        run: pnpm test:github
+
+      - name: Build
+        run: pnpm build
+
+  ci:
+    # Only PR runs report `ci`, the required check; push runs report
+    # `ci (push)` so they cannot satisfy a release PR that shares their head
+    # commit. Keep in sync with ciJobName in .github/scripts/ci-receipt.mjs.
+    name: ${{ github.event_name == 'push' && 'ci (push)' || 'ci' }}
+    needs: [receipt, checks]
+    # Always reports a result: a skipped required check would count as passed.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Decide
+        id: result
+        env:
+          VERIFIED: ${{ needs.receipt.outputs.verified }}
+          RECEIPT_TREE: ${{ needs.receipt.outputs.tree }}
+          SOURCE_RUN: ${{ needs.receipt.outputs.source-run }}
+          CHECKS: ${{ needs.checks.result }}
+          CHECKS_TREE: ${{ needs.checks.outputs.tree }}
+        run: |
+          if [ "$VERIFIED" = "true" ]; then
+            echo "Recibo verificado (corrida $SOURCE_RUN): no hacía falta correr el CI de nuevo."
+            { echo "tree=$RECEIPT_TREE"; echo "source-run=$SOURCE_RUN"; } >> "$GITHUB_OUTPUT"
+          elif [ "$CHECKS" = "success" ]; then
+            if [ -n "$RECEIPT_TREE" ] && [ "$RECEIPT_TREE" != "$CHECKS_TREE" ]; then
+              echo "::error::El tree probado ($CHECKS_TREE) no es el de esta corrida ($RECEIPT_TREE)."
+              exit 1
+            fi
+            echo "CI completo en verde."
+            { echo "tree=$CHECKS_TREE"; echo "source-run="; } >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::El CI falló (checks: $CHECKS)."
+            exit 1
+          fi
+
+      - name: Checkout receipt script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Write receipt
+        run: node .github/scripts/ci-receipt.mjs write "$RUNNER_TEMP/ci-receipt/receipt.json"
+        env:
+          TREE: ${{ steps.result.outputs.tree }}
+          SOURCE_RUN_ID: ${{ steps.result.outputs.source-run }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Upload receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-receipt
+          path: ${{ runner.temp }}/ci-receipt/receipt.json
+          if-no-files-found: error
+          retention-days: 90

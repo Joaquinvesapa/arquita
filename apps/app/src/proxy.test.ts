@@ -5,7 +5,14 @@ import { config } from "./proxy.ts";
 const isProtected = (path: string): boolean => new RegExp(`^${config.matcher[0]}$`).test(path);
 
 describe("proxy matcher", () => {
-  it.each(["/", "/register", "/clients"])("protects %s", (path) => {
+  it.each([
+    "/",
+    "/register",
+    "/clients",
+    "/servicios",
+    "/servicios/mis-comprobantes",
+    "/gestiones",
+  ])("protects %s", (path) => {
     expect(isProtected(path)).toBe(true);
   });
 

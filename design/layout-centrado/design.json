@@ -1,0 +1,27 @@
+{
+  "title": "Layout centrado con barra lateral",
+  "brief": "Rediseño del shell de la app: todo el contenido centrado con espacio solo a los costados, ordenado en contenedores (marca arriba a la izquierda, barra superior arriba a la derecha, navegación abajo a la izquierda, contenido abajo a la derecha). La barra lateral queda siempre abierta en escritorio y pasa a un menú desplegable en pantallas angostas. Pantalla de ejemplo: detalle de una gestión de Constancia de inscripción.",
+  "artboards": [
+    {
+      "file": "01-cuatro-contenedores.html",
+      "title": "01 · Cuatro contenedores",
+      "tradeoff": "Calca el boceto: cada zona es su propia caja y el orden se lee de un vistazo; más bordes y más ruido visual, y el contenido queda dentro de una tarjeta.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-marco-unico.html",
+      "title": "02 · Marco único",
+      "tradeoff": "Un solo bloque centrado dividido por líneas finas: se siente una sola aplicación y es lo más sobrio; las zonas se distinguen menos que en 01.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-columna-y-contenido-abierto.html",
+      "title": "03 · Columna de navegación y contenido abierto",
+      "tradeoff": "La marca y la navegación son una sola tarjeta y el contenido queda abierto sobre el fondo: lo más liviano y lo más cercano al código actual; se aleja del boceto porque la marca no tiene caja propia.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

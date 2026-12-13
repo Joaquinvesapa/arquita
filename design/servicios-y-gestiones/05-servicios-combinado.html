@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>05 · Servicios: logos, fijados sin duplicar y corridas múltiples</title>
+<style>
+:root {
+  --radius: 0.375rem;
+  --background: #f8f5ff;
+  --foreground: #241f4a;
+  --card: #fdfbff;
+  --card-foreground: #241f4a;
+  --secondary: #f0eafb;
+  --secondary-foreground: #241f4a;
+  --muted: #f0eafb;
+  --muted-foreground: #5b547a;
+  --accent: #ece6ff;
+  --accent-foreground: #241f4a;
+  --border: #e2d9f2;
+  --border-strong: #c3b6e3;
+  --input: #8f84bb;
+  --primary: #5652d9;
+  --primary-foreground: #fdfbff;
+  --primary-hover: #4743c4;
+  --destructive: #b3261e;
+  --destructive-foreground: #fdfbff;
+  --scrim: #241f4a66;
+  --ring: #5652d9;
+  --status-queued: #59537a;
+  --status-queued-bg: #ece7f6;
+  --status-running: #7a4f00;
+  --status-running-bg: #fbeac2;
+  --status-success: #357a54;
+  --status-success-bg: #e6f4ea;
+  --status-failed: #b3261e;
+  --status-failed-bg: #fbe0dc;
+  --sidebar: #e5d9f2;
+  --sidebar-foreground: #241f4a;
+  --sidebar-muted-foreground: #534b73;
+  --sidebar-primary: #4f4bd0;
+  --sidebar-primary-foreground: #e5d9f2;
+  --sidebar-accent: #cdc1ff;
+  --sidebar-accent-foreground: #241f4a;
+  --sidebar-hover: #dacdf0;
+  --sidebar-border: #241f4a1f;
+  --sidebar-ring: #4f4bd0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --background: #16142b;
+  --foreground: #f5efff;
+  --card: #1e1b38;
+  --card-foreground: #f5efff;
+  --secondary: #27234a;
+  --secondary-foreground: #f5efff;
+  --muted: #27234a;
+  --muted-foreground: #b9b1d9;
+  --accent: #2c2756;
+  --accent-foreground: #f5efff;
+  --border: #322d57;
+  --border-strong: #4a4478;
+  --input: #6e66a3;
+  --primary: #a594f9;
+  --primary-foreground: #16142b;
+  --primary-hover: #b8aafb;
+  --destructive: #ff9b8f;
+  --destructive-foreground: #16142b;
+  --scrim: #100e22b3;
+  --ring: #cdc1ff;
+  --status-queued: #c9c2e3;
+  --status-queued-bg: #27234a;
+  --status-running: #f2c56b;
+  --status-running-bg: #3a2f14;
+  --status-success: #7cbf98;
+  --status-success-bg: #1a3025;
+  --status-failed: #ff9b8f;
+  --status-failed-bg: #47221f;
+  --sidebar: #100e22;
+  --sidebar-foreground: #f5efff;
+  --sidebar-muted-foreground: #a59dc9;
+  --sidebar-primary: #a594f9;
+  --sidebar-primary-foreground: #100e22;
+  --sidebar-accent: #2c2756;
+  --sidebar-accent-foreground: #f5efff;
+  --sidebar-hover: #1e1b38;
+  --sidebar-border: #f5efff1a;
+  --sidebar-ring: #cdc1ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+html {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+body { width: 1440px; max-width: 100%; min-height: 900px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.i {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+
+/* ---------- Centered Single-Frame App Shell (feat/layout-centrado) ---------- */
+.sh-outer {
+  min-height: 900px;
+  height: 100dvh;
+  padding: 16px 12px;
+  background: var(--background);
+}
+.sh-frame {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  /* Side space is half of (viewport - 1280px): 160px per side at 1920, 40px at 1440. */
+  max-width: calc(50vw + 640px);
+  height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--card);
+}
+.sh-brand-cell {
+  display: flex; align-items: center; padding: 0 12px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+  border-bottom: 1px solid var(--sidebar-border);
+}
+.sb-brand {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px;
+  color: var(--sidebar-foreground); text-decoration: none;
+  font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+  white-space: nowrap; border-radius: calc(var(--radius) + 4px);
+}
+.sb-stamp {
+  width: 36px; height: 36px; border-radius: calc(var(--radius) + 4px);
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  display: grid; place-items: center; font-size: 18px; font-style: italic; flex: none;
+}
+
+.sh-top {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  padding: 0 16px 0 36px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.sh-crumbs {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 14px; color: var(--muted-foreground);
+}
+.sh-crumbs button {
+  border: 0; background: none; color: var(--muted-foreground);
+  font: inherit; cursor: pointer; padding: 2px 4px; border-radius: var(--radius);
+}
+.sh-crumbs button:hover { color: var(--foreground); text-decoration: underline; }
+.sh-crumbs .cur { color: var(--foreground); font-weight: 500; }
+
+.sh-top-right {
+  margin-left: auto; display: flex; align-items: center; gap: 12px; min-width: 0;
+}
+.who {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--foreground);
+  text-decoration: none; font-weight: 600; padding: 4px 14px 4px 4px;
+  border-radius: 999px; min-height: 44px; white-space: nowrap;
+}
+.who:hover { background: var(--accent); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-foreground);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;
+}
+
+.sh-side {
+  display: flex; flex-direction: column; min-height: 0; padding: 12px;
+  background: var(--sidebar); color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+}
+.sh-side :focus-visible { outline-color: var(--sidebar-ring); }
+.sb-nav { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }
+.sb-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sb-group {
+  padding: 18px 16px 6px; color: var(--sidebar-muted-foreground);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.sb-item {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 0; border-radius: calc(var(--radius) + 4px); background: none;
+  color: var(--sidebar-muted-foreground); font: inherit; text-align: left;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.sb-item:hover { background: var(--sidebar-hover); color: var(--sidebar-foreground); }
+.sb-item[aria-current="page"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600;
+}
+.sb-item[aria-current="page"] .i { color: var(--sidebar-primary); }
+.sb-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary);
+}
+.sb-item[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.sb-item[aria-disabled="true"]:hover { background: none; color: var(--sidebar-muted-foreground); }
+.sb-sub { display: flex; flex-direction: column; line-height: 1.2; }
+.sb-sub small { font-size: 11px; font-weight: 500; }
+.sb-live {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  background: var(--sidebar-primary); color: var(--sidebar-primary-foreground);
+  font-size: 12px; font-weight: 600;
+}
+.sb-foot {
+  display: flex; flex-direction: column; gap: 2px;
+  padding-top: 8px; border-top: 1px solid var(--sidebar-border);
+}
+
+.sh-main {
+  min-width: 0; overflow: auto; padding: 28px 36px 32px;
+}
+
+.sh-menu-btn, .sh-drawer-head, .sh-scrim, .sh-mobile-brand { display: none; }
+.sh-menu-btn {
+  align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: none; color: var(--foreground); font: inherit; cursor: pointer;
+}
+.sh-menu-btn:hover { background: var(--accent); }
+.sh-icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: calc(var(--radius) + 4px); background: none;
+  color: var(--sidebar-foreground); cursor: pointer;
+}
+.sh-icon-btn:hover { background: var(--sidebar-hover); }
+
+/* ---------- Demo Switcher (quiet inline strip for review) ---------- */
+.demo-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.demo-label { font-size: 12px; color: var(--muted-foreground); font-weight: 500; }
+.seg {
+  display: inline-flex; align-items: center; padding: 2px; gap: 2px;
+  background: var(--secondary); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+.seg button {
+  border: 0; background: transparent; color: var(--muted-foreground);
+  font: inherit; font-size: 12px; font-weight: 500;
+  padding: 3px 9px; border-radius: var(--radius); cursor: pointer; min-height: 26px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--card); color: var(--foreground); font-weight: 600;
+  border: 1px solid var(--border-strong);
+}
+
+/* ---------- Controls & Badges ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font: inherit; font-weight: 500; font-size: 14px; padding: 0 14px; min-height: 36px;
+  border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.btn .i { width: 16px; height: 16px; }
+.btn-p { background: var(--primary); color: var(--primary-foreground); }
+.btn-p:hover { background: var(--primary-hover); }
+.btn-s { background: var(--card); color: var(--foreground); border-color: var(--input); }
+.btn-s:hover { background: var(--secondary); }
+.btn-g { background: transparent; color: var(--muted-foreground); }
+.btn-g:hover { background: var(--accent); color: var(--foreground); }
+.btn-sm { min-height: 32px; padding: 0 11px; font-size: 13px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; padding: 2px 10px 2px 8px;
+  border-radius: 999px; white-space: nowrap;
+}
+.badge .i { width: 14px; height: 14px; stroke-width: 2; }
+.b-run { color: var(--status-running); background: var(--status-running-bg); }
+.b-ok { color: var(--status-success); background: var(--status-success-bg); }
+.b-err { color: var(--status-failed); background: var(--status-failed-bg); }
+.b-q { color: var(--status-queued); background: var(--status-queued-bg); }
+.pill {
+  display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--card); color: var(--muted-foreground);
+  border: 1px solid var(--border-strong); white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 1.2s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Running Strip (0 / 1 / 2+ concurrent runs) ---------- */
+.live-panel {
+  margin-bottom: 22px;
+  background: var(--background);
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  overflow: hidden;
+}
+.live-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 14px;
+  background: var(--secondary);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.live-head-l { display: flex; align-items: center; gap: 10px; }
+.live-head-l span.hint { color: var(--muted-foreground); }
+.live-head a {
+  color: var(--primary); font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.live-head a:hover { text-decoration: underline; }
+.live-head a .i { width: 14px; height: 14px; }
+
+.live-list { list-style: none; margin: 0; padding: 0; }
+.live-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: var(--card);
+}
+.live-row + .live-row { border-top: 1px solid var(--border); }
+.live-svc { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.live-ico {
+  width: 28px; height: 28px; border-radius: var(--radius);
+  background: var(--accent); color: var(--primary);
+  display: grid; place-items: center; flex: none;
+}
+.live-ico .i { width: 15px; height: 15px; }
+.live-svc-text { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.live-svc-text b { font-size: 14px; font-weight: 600; color: var(--foreground); }
+.live-svc-text span { font-size: 13px; color: var(--muted-foreground); }
+
+.live-prog { display: flex; align-items: center; gap: 10px; }
+.live-bar {
+  width: 100px; height: 6px; border-radius: 999px;
+  background: var(--secondary); overflow: hidden; flex: none;
+}
+.live-fill { height: 100%; background: var(--status-running); border-radius: 999px; }
+.live-cnt { font-size: 13px; color: var(--muted-foreground); min-width: 102px; text-align: right; }
+
+.live-panel.is-single .live-head { display: none; }
+.live-panel.is-single .live-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+/* ---------- Header & Search / Filter Toolbar ---------- */
+.page-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.page-head h1 { font-size: 30px; line-height: 1.2; }
+.page-head p { margin: 4px 0 0; color: var(--muted-foreground); max-width: 64ch; }
+
+.toolbar { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.search-box { position: relative; display: flex; align-items: center; }
+.search-input {
+  width: 100%; min-height: 44px; padding: 8px 42px 8px 40px;
+  font: inherit; font-size: 15px; color: var(--foreground);
+  background: var(--background); border: 1px solid var(--input);
+  border-radius: calc(var(--radius) + 2px);
+}
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-input:focus-visible { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: 0; }
+.search-ico-l {
+  position: absolute; left: 13px; color: var(--muted-foreground);
+  pointer-events: none; width: 18px; height: 18px;
+}
+.search-clear {
+  position: absolute; right: 6px; border: 0; background: transparent;
+  color: var(--muted-foreground); width: 32px; height: 32px;
+  border-radius: var(--radius); cursor: pointer; display: grid; place-items: center;
+}
+.search-clear:hover { background: var(--secondary); color: var(--foreground); }
+
+.filter-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: transparent;
+  color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip:hover { background: var(--secondary); color: var(--foreground); }
+.chip[aria-pressed="true"] {
+  border-color: var(--primary); background: var(--accent);
+  color: var(--foreground); font-weight: 600;
+}
+
+/* ---------- Section Headings ---------- */
+.sec-head {
+  margin-top: 24px; margin-bottom: 12px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.sec-head h2 {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.sec-head h2 .i { width: 14px; height: 14px; color: var(--primary); }
+.sec-head span { font-size: 13px; color: var(--muted-foreground); }
+
+/* ---------- Unified 3-Col ARCA Cards inside Centered Frame ---------- */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.svc-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--background); color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 18px 18px 14px;
+  min-height: 184px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.svc-card.is-pinned {
+  border-color: var(--border-strong);
+  background: var(--card);
+}
+.svc-card.is-active:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.svc-card.is-active:hover .svc-arrow { transform: translateX(3px); }
+.svc-card.is-soon {
+  background: var(--secondary);
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.svc-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.svc-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.svc-ico {
+  width: 34px; height: 34px; border-radius: var(--radius);
+  background: var(--secondary); color: var(--primary);
+  display: grid; place-items: center; flex: none;
+}
+.svc-card.is-pinned .svc-ico { background: var(--accent); }
+.svc-card.is-soon .svc-ico { background: var(--card); color: var(--muted-foreground); }
+.svc-ico .i { width: 18px; height: 18px; }
+.svc-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted-foreground);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.pin-btn {
+  position: relative; z-index: 2;
+  width: 34px; height: 34px; border-radius: var(--radius);
+  border: 1px solid transparent; background: transparent;
+  color: var(--muted-foreground);
+  display: grid; place-items: center; cursor: pointer; flex: none;
+}
+.pin-btn:hover { background: var(--secondary); color: var(--foreground); border-color: var(--border-strong); }
+.pin-btn[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
+.pin-btn[aria-pressed="true"] svg { fill: currentColor; fill-opacity: 0.28; }
+.pin-btn .i { width: 16px; height: 16px; }
+
+.svc-card h3 {
+  font-family: var(--font-serif); font-size: 18px; line-height: 1.25;
+  margin-bottom: 6px; color: var(--foreground);
+}
+.svc-card.is-soon h3 { color: var(--muted-foreground); }
+.card-stretched { color: inherit; text-decoration: none; }
+.card-stretched::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: calc(var(--radius) + 4px);
+}
+.svc-card p {
+  margin: 0; font-size: 13.5px; line-height: 1.46; color: var(--muted-foreground);
+  flex: 1;
+}
+.svc-foot {
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; color: var(--muted-foreground);
+}
+.svc-ready { color: var(--foreground); font-weight: 500; }
+.svc-arrow {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--primary); font-weight: 600; font-size: 13px;
+  transition: transform 0.14s ease;
+}
+.svc-arrow .i { width: 15px; height: 15px; }
+
+.all-pinned-note {
+  margin-top: 16px; padding: 14px 16px;
+  border: 1px dashed var(--border-strong); border-radius: calc(var(--radius) + 4px);
+  background: var(--background); color: var(--muted-foreground); font-size: 13.5px;
+}
+
+.empty-box {
+  margin-top: 20px; padding: 40px 24px; text-align: center;
+  background: var(--background); border: 1px dashed var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.empty-box p { margin: 0; color: var(--muted-foreground); max-width: 48ch; }
+
+/* ---------- Dedicated Service Config View (/servicios/[slug]) ---------- */
+.cfg-section {
+  margin-top: 18px; background: var(--background); border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); padding: 18px 22px;
+}
+.cfg-section h2 { font-size: 18px; margin-bottom: 4px; }
+.cfg-section .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--muted-foreground); }
+.kind-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.choice-btn {
+  text-align: left; background: var(--card); color: var(--foreground);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: 11px 13px; cursor: pointer; font: inherit;
+}
+.choice-btn[aria-pressed="true"] { border-color: var(--primary); background: var(--accent); }
+.choice-btn b { display: block; font-size: 14px; font-weight: 600; }
+.choice-btn span { display: block; font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; }
+
+.client-table {
+  width: 100%; border-collapse: collapse; margin-top: 10px;
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  background: var(--card);
+}
+.client-table th {
+  background: var(--secondary); color: var(--muted-foreground);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  text-align: left; padding: 10px 14px; font-weight: 600;
+}
+.client-table td {
+  padding: 11px 14px; border-top: 1px solid var(--border); vertical-align: middle; font-size: 14px;
+}
+.chk { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.launch-bar {
+  position: sticky; bottom: 0; margin-top: 18px;
+  padding: 14px 18px; background: var(--card);
+  border: 1px solid var(--border-strong); border-radius: calc(var(--radius) + 4px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-card, .svc-arrow, .spin, .sh-side, .sh-scrim { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1023px) {
+  .sh-outer { padding: 0; }
+  .sh-frame { grid-template-columns: minmax(0, 1fr); border: 0; border-radius: 0; max-width: none; }
+  .sh-brand-cell, .sh-crumbs, .demo-controls { display: none; }
+  .sh-top { padding: 0 12px; gap: 12px; }
+  .sh-menu-btn { display: inline-flex; }
+  .sh-mobile-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 17px; font-weight: 600; text-decoration: none; color: var(--foreground); }
+  .sh-mobile-brand .sb-stamp { width: 32px; height: 32px; font-size: 16px; }
+  .sh-main { padding: 20px 20px 32px; }
+  .sh-side {
+    position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(300px, 86vw);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s 0.22s;
+  }
+  .sh-side[data-open="true"] { transform: none; visibility: visible; transition: transform 0.22s ease; }
+  .sh-drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--sidebar-border);
+  }
+  .sh-scrim {
+    display: block; position: fixed; inset: 0; z-index: 30; background: var(--scrim);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s;
+  }
+  .sh-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-row { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 720px) {
+  .svc-grid, .kind-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sh-outer">
+  <div class="sh-frame">
+    <!-- Top-left Brand Cell -->
+    <div class="sh-brand-cell">
+      <a href="#servicios" class="sb-brand" id="brand-home">
+        <span class="sb-stamp" aria-hidden="true">g</span>
+        <span>gestión arca</span>
+      </a>
+    </div>
+
+    <!-- Top-right Header (BreadcrumbSlot + Demo Switcher + User Chip on right) -->
+    <header class="sh-top" aria-label="Barra superior">
+      <button type="button" class="sh-menu-btn" id="menu-open" aria-controls="drawer" aria-expanded="false">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menú</span>
+      </button>
+      <a href="#servicios" class="sh-mobile-brand" aria-hidden="true" tabindex="-1">
+        <span class="sb-stamp">g</span>
+        <span>gestión arca</span>
+      </a>
+
+      <!-- BreadcrumbSlot -->
+      <nav class="sh-crumbs" id="top-crumbs" aria-label="Ubicación">
+        <span class="cur">Servicios</span>
+      </nav>
+
+      <div class="sh-top-right">
+        <div class="demo-controls">
+          <span class="demo-label">En curso:</span>
+          <div class="seg" role="group" aria-label="Cantidad de gestiones en curso">
+            <button type="button" data-runs="0" aria-pressed="false">0</button>
+            <button type="button" data-runs="1" aria-pressed="false">1</button>
+            <button type="button" data-runs="2" aria-pressed="true">2 a la vez</button>
+          </div>
+          <span class="demo-label">Catálogo:</span>
+          <div class="seg" role="group" aria-label="Escala de catálogo">
+            <button type="button" data-scale="now" aria-pressed="false">Hoy (2)</button>
+            <button type="button" data-scale="mixed" aria-pressed="true">6 (demo)</button>
+            <button type="button" data-scale="full" aria-pressed="false">9 (demo)</button>
+          </div>
+        </div>
+        <a href="#perfil" class="who" onclick="return false">
+          <span class="avatar" aria-hidden="true">JR</span>
+          <span>Julieta Romero</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Bottom-left Sidebar -->
+    <div class="sh-scrim" id="scrim"></div>
+    <aside class="sh-side" id="drawer" aria-label="Navegación principal">
+      <div class="sh-drawer-head">
+        <a href="#servicios" class="sb-brand" onclick="return false">
+          <span class="sb-stamp" aria-hidden="true">g</span>
+          <span>gestión arca</span>
+        </a>
+        <button type="button" class="sh-icon-btn" id="menu-close" aria-label="Cerrar menú">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <nav class="sb-nav" aria-label="Principal">
+        <ul>
+          <li>
+            <a class="sb-item" href="#panel" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              <span>Panel</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#clientes" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Clientes</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#servicios" aria-current="page" id="nav-servicios">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Servicios</span>
+            </a>
+          </li>
+          <li>
+            <a class="sb-item" href="#gestiones" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              <span>Gestiones</span>
+              <span class="sb-live num" id="sb-live">2</span>
+            </a>
+          </li>
+          <li>
+            <span class="sb-item" aria-disabled="true">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span class="sb-sub"><span>Archivos</span><small>Próximamente</small></span>
+            </span>
+          </li>
+        </ul>
+        <div class="sb-group">Estudio</div>
+        <ul>
+          <li>
+            <a class="sb-item" href="#perfil" onclick="return false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Mi perfil</span>
+            </a>
+          </li>
+          <li>
+            <span class="sb-item" aria-disabled="true">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+              <span class="sb-sub"><span>Configuración</span><small>Próximamente</small></span>
+            </span>
+          </li>
+        </ul>
+      </nav>
+      <div class="sb-foot">
+        <button type="button" class="sb-item" id="theme-btn">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="theme-lbl">Modo oscuro</span>
+        </button>
+        <button type="button" class="sb-item" onclick="return false">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom-right Main Content -->
+    <main id="contenido" class="sh-main">
+      <!-- VIEW 1: /servicios -->
+      <section id="view-catalog" aria-labelledby="h-servicios">
+        <div class="live-panel" id="live-panel" role="region" aria-label="Gestiones en curso" aria-live="polite">
+          <div class="live-head">
+            <div class="live-head-l">
+              <span class="badge b-run">
+                <svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                <span id="live-head-count">2 gestiones en curso</span>
+              </span>
+              <span class="hint">Ejecutándose en segundo plano sobre ARCA</span>
+            </div>
+            <a href="#gestiones" onclick="return false">
+              Ver todas en Gestiones
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+          <ul class="live-list" id="live-list"></ul>
+        </div>
+
+        <div class="page-head">
+          <div>
+            <h1 id="h-servicios">Servicios</h1>
+            <p>Elegí un servicio de ARCA para configurar los clientes y lanzar la gestión en lote. Fijá arriba los que usás todos los meses.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <label for="svc-search" class="sr-only">Buscar servicios por nombre, rubro o descripción</label>
+            <svg class="i search-ico-l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="svc-search"
+              type="search"
+              class="search-input"
+              placeholder="Buscá un servicio por nombre o descripción…"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear" id="search-clear" hidden aria-label="Limpiar búsqueda">
+              <svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-row">
+            <div class="chips" id="cat-chips" role="group" aria-label="Filtrar por rubro">
+              <button type="button" class="chip" data-cat="all" aria-pressed="true">Todos</button>
+              <button type="button" class="chip" data-cat="Comprobantes" aria-pressed="false">Comprobantes</button>
+              <button type="button" class="chip" data-cat="Padrón" aria-pressed="false">Padrón</button>
+              <button type="button" class="chip" data-cat="Cuenta corriente" aria-pressed="false">Cuenta corriente</button>
+              <button type="button" class="chip" data-cat="DDJJ y notificaciones" aria-pressed="false">DDJJ y DFE</button>
+            </div>
+            <span style="font-size:13px;color:var(--muted-foreground)" id="results-meta" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Pinned Section (strictly excluded from lower catalog!) -->
+        <div id="pinned-section">
+          <div class="sec-head">
+            <h2>
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              Fijados del estudio (<span class="num" id="pinned-count">1</span>)
+            </h2>
+            <span>Tocá el pin para mover un servicio entre Fijados y el catálogo</span>
+          </div>
+          <div class="svc-grid" id="pinned-grid"></div>
+        </div>
+
+        <!-- Non-Pinned Catalog Section -->
+        <div id="rest-section">
+          <div class="sec-head">
+            <h2 id="rest-heading">Más servicios (<span class="num" id="rest-count">5</span>)</h2>
+            <span>Orden alfabético · sin repetir los fijados</span>
+          </div>
+          <div class="svc-grid" id="rest-grid"></div>
+        </div>
+
+        <div class="all-pinned-note" id="all-pinned-note" hidden>
+          Todos los servicios visibles ya están fijados arriba.
+        </div>
+
+        <div class="empty-box" id="empty-box" hidden>
+          <h3>Sin resultados para los filtros actuales</h3>
+          <p>Probá con otro nombre de servicio de ARCA o limpiá los filtros para volver a ver el catálogo.</p>
+          <button type="button" class="btn btn-s" id="reset-btn">Limpiar filtros</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: /servicios/[slug] (Breadcrumb renders in the centered shell top bar!) -->
+      <section id="view-config" hidden aria-labelledby="cfg-title">
+        <div class="page-head">
+          <div style="display:flex;align-items:center;gap:14px">
+            <span class="svc-ico" id="cfg-ico" style="width:42px;height:42px"></span>
+            <div>
+              <h1 id="cfg-title">Mis Comprobantes</h1>
+              <p id="cfg-desc"></p>
+            </div>
+          </div>
+          <a href="#gestiones" class="btn btn-s" onclick="return false">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            Historial de este servicio
+          </a>
+        </div>
+
+        <div class="cfg-section" id="cfg-mc-params">
+          <h2>1. Comprobantes y período</h2>
+          <p class="sub">Abrís directo en los parámetros del servicio sin pasar por un selector de operación.</p>
+          <div class="kind-grid" role="group" aria-label="Tipo de comprobantes">
+            <button type="button" class="choice-btn" aria-pressed="false"><b>Emitidos</b><span>Los que emitió cada cliente</span></button>
+            <button type="button" class="choice-btn" aria-pressed="false"><b>Recibidos</b><span>Los que le emitieron al cliente</span></button>
+            <button type="button" class="choice-btn" aria-pressed="true"><b>Ambos</b><span>Emitidos y recibidos en la misma sesión</span></button>
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <h2 id="cfg-clients-h">2. Clientes a incluir</h2>
+          <p class="sub">Clientes con clave fiscal verificada y relación habilitada en ARCA.</p>
+          <table class="client-table">
+            <caption class="sr-only">Clientes para este servicio</caption>
+            <thead>
+              <tr>
+                <th scope="col" style="width:42px"><span class="sr-only">Seleccionar</span></th>
+                <th scope="col">Cliente</th>
+                <th scope="col">CUIT</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="cfg-clients-body"></tbody>
+          </table>
+        </div>
+
+        <div class="launch-bar">
+          <div>
+            <b id="launch-count" class="num">3 clientes seleccionados · 4 trabajos</b>
+            <div style="font-size:13px;color:var(--muted-foreground)">Al lanzar se registra en Gestiones y podés seguir usando Servicios.</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn btn-g" id="cfg-cancel">Volver a Servicios</button>
+            <button type="button" class="btn btn-p" id="cfg-launch">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span id="cfg-launch-lbl">Lanzar Mis Comprobantes</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  file: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>',
+  sheet: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>',
+  calc: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="8" y1="18" y2="18"/><line x1="12" x2="12" y1="18" y2="18"/><line x1="16" x2="16" y1="18" y2="18"/></svg>',
+  receipt: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+  folder: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  bank: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+};
+
+const PIN_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+
+const RUNNING_RUNS = [
+  { id: "run-104", title: "Mis Comprobantes", scope: "Nov 2026 · Emitidos y recibidos", done: 8, total: 14, icon: "sheet" },
+  { id: "run-105", title: "Constancia de inscripción", scope: "6 clientes · PDF oficial", done: 2, total: 6, icon: "file" }
+];
+
+const SERVICES = [
+  {
+    id: "mis-comprobantes", eyebrow: "Mis Comprobantes", cat: "Comprobantes", title: "Mis Comprobantes",
+    desc: "Descargá comprobantes emitidos o recibidos de un período en el CSV de ARCA y en planilla Excel lista para trabajar.",
+    output: "CSV y Excel", ready: "12 clientes listos", active: true, pinned: true, tier: "now", icon: "sheet"
+  },
+  {
+    id: "constancia-inscripcion", eyebrow: "Sistema registral", cat: "Padrón", title: "Constancia de inscripción",
+    desc: "Descargá la constancia de inscripción de ARCA en PDF, con vigencia y verificador; para monotributistas incluye la constancia de opción.",
+    output: "PDF oficial", ready: "14 clientes listos", active: true, pinned: false, tier: "now", icon: "file"
+  },
+  {
+    id: "ccma", eyebrow: "Cuenta corriente", cat: "Cuenta corriente", title: "CCMA · Monotributistas y Autónomos",
+    desc: "Consultá saldos, obligaciones e intereses mensuales por período para detectar deuda antes del vencimiento.",
+    output: "Resumen y PDF", ready: "Próximamente", active: false, pinned: false, tier: "mixed", icon: "calc"
+  },
+  {
+    id: "comprobantes-en-linea", eyebrow: "Facturación", cat: "Comprobantes", title: "Comprobantes en Línea",
+    desc: "Controlá puntos de venta habilitados y descargá duplicados electrónicos emitidos desde el portal.",
+    output: "PDF", ready: "Próximamente", active: false, pinned: false, tier: "mixed", icon: "receipt"
+  },
+  {
+    id: "domicilio-fiscal", eyebrow: "Notificaciones", cat: "DDJJ y notificaciones", title: "Domicilio Fiscal Electrónico",
+    desc: "Revisá comunicaciones y notificaciones nuevas de ARCA sin entrar clave por clave.",
+    output: "Listado y PDF", ready: "Próximamente", active: false, pinned: false, tier: "mixed", icon: "mail"
+  },
+  {
+    id: "presentacion-ddjj", eyebrow: "Declaraciones juradas", cat: "DDJJ y notificaciones", title: "Presentación de DDJJ y Pagos",
+    desc: "Descargá acuses de recibo y comprobantes de presentaciones realizadas en el período.",
+    output: "PDF", ready: "Próximamente", active: false, pinned: false, tier: "mixed", icon: "folder"
+  },
+  {
+    id: "bienes-personales", eyebrow: "Declaraciones juradas", cat: "DDJJ y notificaciones", title: "Bienes Personales Web",
+    desc: "Bajá formularios presentados y papeles de trabajo anuales de tus clientes.",
+    output: "PDF", ready: "Próximamente", active: false, pinned: false, tier: "full", icon: "file"
+  },
+  {
+    id: "declaracion-cbu", eyebrow: "Bancos", cat: "Padrón", title: "Declaración de CBU",
+    desc: "Verificá la CBU informada ante ARCA para devoluciones y débitos automáticos.",
+    output: "Resumen", ready: "Próximamente", active: false, pinned: false, tier: "full", icon: "bank"
+  },
+  {
+    id: "sistema-cuentas-tributarias", eyebrow: "Cuenta corriente", cat: "Cuenta corriente", title: "Sistema de Cuentas Tributarias",
+    desc: "Consultá estado de cumplimiento, saldos a favor y compensaciones pendientes.",
+    output: "Excel y PDF", ready: "Próximamente", active: false, pinned: false, tier: "full", icon: "calc"
+  }
+];
+
+const CLIENTS = [
+  { name: "Alimentos del Sur S.A.", cuit: "30-71482910-4", persons: 2, okMc: true, okCi: true, ciState: "Vence en 5 días", ciTone: "b-run" },
+  { name: "Ferretería San Martín S.R.L.", cuit: "30-68912450-1", persons: 1, okMc: true, okCi: true, ciState: "Vencida", ciTone: "b-err" },
+  { name: "Gómez, Laura Beatriz", cuit: "27-29418305-2", persons: 1, okMc: true, okCi: true, ciState: "Vigente hasta 22/12", ciTone: "b-ok" },
+  { name: "Constructora Litoral S.A.", cuit: "30-70944123-8", persons: 1, okMc: false, okCi: true, ciState: "Sin constancia", ciTone: "b-q" }
+];
+
+let state = { runsCount: 2, scale: "mixed", q: "", cat: "all" };
+
+function setCrumbs(serviceTitle) {
+  const el = document.getElementById("top-crumbs");
+  if (!serviceTitle) {
+    el.innerHTML = '<span class="cur">Servicios</span>';
+    return;
+  }
+  el.innerHTML = `<button type="button" id="crumb-back">Servicios</button><span aria-hidden="true">/</span><span class="cur">${serviceTitle}</span>`;
+  document.getElementById("crumb-back").addEventListener("click", closeConfig);
+}
+
+function renderRunning() {
+  const panel = document.getElementById("live-panel");
+  const listEl = document.getElementById("live-list");
+  const sbLive = document.getElementById("sb-live");
+  const activeRuns = RUNNING_RUNS.slice(0, state.runsCount);
+
+  if (activeRuns.length === 0) {
+    panel.hidden = true;
+    sbLive.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+  sbLive.hidden = false;
+  sbLive.textContent = String(activeRuns.length);
+
+  const single = activeRuns.length === 1;
+  panel.classList.toggle("is-single", single);
+  document.getElementById("live-head-count").textContent = `${activeRuns.length} gestiones en curso`;
+
+  listEl.innerHTML = activeRuns.map((r) => {
+    const pct = Math.round((r.done / r.total) * 100);
+    return `
+      <li class="live-row">
+        ${single ? `
+          <span class="badge b-run">
+            <svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            En curso
+          </span>` : ""}
+        <div class="live-svc">
+          <span class="live-ico">${ICONS[r.icon]}</span>
+          <div class="live-svc-text">
+            <b>${r.title}</b>
+            <span>${r.scope}</span>
+          </div>
+        </div>
+        <div class="live-prog">
+          <div class="live-bar" role="progressbar" aria-valuenow="${r.done}" aria-valuemin="0" aria-valuemax="${r.total}" aria-label="Progreso de ${r.title}">
+            <div class="live-fill" style="width:${pct}%"></div>
+          </div>
+          <span class="live-cnt num">${r.done} / ${r.total} trabajos</span>
+        </div>
+        <a href="#gestiones/${r.id}" class="btn btn-s btn-sm" onclick="return false">
+          Ver corrida
+          <svg class="i" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </li>`;
+  }).join("");
+}
+
+function baseByScale() {
+  if (state.scale === "now") return SERVICES.filter((s) => s.tier === "now");
+  if (state.scale === "mixed") return SERVICES.filter((s) => s.tier === "now" || s.tier === "mixed");
+  return SERVICES;
+}
+
+function cardHtml(s) {
+  if (s.active) {
+    return `
+      <article class="svc-card is-active ${s.pinned ? "is-pinned" : ""}">
+        <div class="svc-top">
+          <div class="svc-head-left">
+            <span class="svc-ico">${ICONS[s.icon]}</span>
+            <span class="svc-eyebrow">${s.eyebrow}</span>
+          </div>
+          <button
+            type="button"
+            class="pin-btn"
+            data-pin="${s.id}"
+            aria-pressed="${s.pinned}"
+            aria-label="${s.pinned ? "Desfijar" : "Fijar"} ${s.title}"
+            title="${s.pinned ? "Quitar de fijados" : "Fijar arriba"}"
+          >${PIN_SVG}</button>
+        </div>
+        <h3>
+          <a href="#servicios/${s.id}" class="card-stretched" data-open="${s.id}">${s.title}</a>
+        </h3>
+        <p>${s.desc}</p>
+        <div class="svc-foot">
+          <span class="svc-ready">${s.ready} · ${s.output}</span>
+          <span class="svc-arrow" aria-hidden="true">
+            Configurar
+            <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </div>
+      </article>`;
+  }
+  return `
+    <article class="svc-card is-soon" aria-disabled="true">
+      <div class="svc-top">
+        <div class="svc-head-left">
+          <span class="svc-ico">${ICONS[s.icon]}</span>
+          <span class="svc-eyebrow">${s.eyebrow}</span>
+        </div>
+        <span class="pill">Próximamente</span>
+      </div>
+      <h3>${s.title}</h3>
+      <p>${s.desc}</p>
+      <div class="svc-foot">
+        <span>${s.cat}</span>
+        <span>${s.output}</span>
+      </div>
+    </article>`;
+}
+
+function renderCatalog() {
+  const q = state.q.trim().toLowerCase();
+  document.getElementById("search-clear").hidden = !q;
+
+  const base = baseByScale();
+  const filtered = base.filter((s) => {
+    if (state.cat !== "all" && s.cat !== state.cat) return false;
+    if (q && !(s.title + " " + s.desc + " " + s.eyebrow + " " + s.cat).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const pinned = filtered.filter((s) => s.active && s.pinned);
+  const rest = filtered
+    .filter((s) => !(s.active && s.pinned))
+    .sort((a, b) => Number(b.active) - Number(a.active) || a.title.localeCompare(b.title, "es"));
+
+  const total = filtered.length;
+  document.getElementById("results-meta").textContent =
+    total === 0 ? "0 coincidencias" : `Mostrando ${total} ${total === 1 ? "servicio" : "servicios"}`;
+
+  document.getElementById("empty-box").hidden = total > 0;
+  document.getElementById("pinned-section").hidden = pinned.length === 0;
+  document.getElementById("pinned-count").textContent = String(pinned.length);
+  document.getElementById("pinned-grid").innerHTML = pinned.map(cardHtml).join("");
+
+  document.getElementById("rest-section").hidden = rest.length === 0;
+  document.getElementById("rest-heading").innerHTML =
+    pinned.length > 0
+      ? `Más servicios (<span class="num">${rest.length}</span>)`
+      : `Todos los servicios (<span class="num">${rest.length}</span>)`;
+  document.getElementById("rest-grid").innerHTML = rest.map(cardHtml).join("");
+
+  document.getElementById("all-pinned-note").hidden = !(total > 0 && pinned.length > 0 && rest.length === 0);
+
+  document.querySelectorAll("[data-pin]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const target = SERVICES.find((s) => s.id === btn.dataset.pin);
+      if (target) { target.pinned = !target.pinned; renderCatalog(); }
+    });
+  });
+
+  document.querySelectorAll("[data-open]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      openConfig(link.dataset.open);
+    });
+  });
+}
+
+function openConfig(id) {
+  const svc = SERVICES.find((s) => s.id === id);
+  if (!svc || !svc.active) return;
+  const isMc = id === "mis-comprobantes";
+
+  setCrumbs(svc.title);
+  document.getElementById("cfg-ico").innerHTML = ICONS[svc.icon];
+  document.getElementById("cfg-title").textContent = svc.title;
+  document.getElementById("cfg-desc").textContent = svc.desc;
+  document.getElementById("cfg-mc-params").hidden = !isMc;
+  document.getElementById("cfg-clients-h").textContent = isMc ? "2. Clientes a incluir" : "Clientes a incluir";
+  document.getElementById("cfg-launch-lbl").textContent = `Lanzar ${svc.title}`;
+
+  const tbody = document.getElementById("cfg-clients-body");
+  tbody.innerHTML = CLIENTS.map((c, idx) => {
+    const ok = isMc ? c.okMc : c.okCi;
+    const badge = isMc
+      ? (ok
+          ? '<span class="badge b-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Habilitado</span>'
+          : '<span class="badge b-err"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>Sin relación</span>')
+      : `<span class="badge ${c.ciTone}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>${c.ciState}</span>`;
+    return `
+      <tr>
+        <td><input type="checkbox" class="chk" data-persons="${c.persons}" ${ok ? "checked" : "disabled"} id="cl-${idx}" aria-label="Incluir ${c.name}" /></td>
+        <td><label for="cl-${idx}" style="font-weight:600;cursor:${ok ? "pointer" : "default"}">${c.name}</label></td>
+        <td class="mono num">${c.cuit}</td>
+        <td>${badge}</td>
+      </tr>`;
+  }).join("");
+
+  const syncCount = () => {
+    const checked = [...tbody.querySelectorAll(".chk:checked")];
+    const jobs = checked.reduce((a, b) => a + Number(b.dataset.persons || 1), 0);
+    document.getElementById("launch-count").textContent =
+      `${checked.length} ${checked.length === 1 ? "cliente seleccionado" : "clientes seleccionados"} · ${jobs} trabajos`;
+  };
+  tbody.querySelectorAll(".chk").forEach((el) => el.addEventListener("change", syncCount));
+  syncCount();
+
+  document.getElementById("view-catalog").hidden = true;
+  document.getElementById("view-config").hidden = false;
+}
+
+function closeConfig() {
+  setCrumbs(null);
+  document.getElementById("view-config").hidden = true;
+  document.getElementById("view-catalog").hidden = false;
+}
+
+/* Mobile drawer toggle */
+const drawer = document.getElementById("drawer");
+const scrim = document.getElementById("scrim");
+const menuOpen = document.getElementById("menu-open");
+function setDrawer(open) {
+  drawer.setAttribute("data-open", String(open));
+  scrim.setAttribute("data-open", String(open));
+  menuOpen.setAttribute("aria-expanded", String(open));
+}
+menuOpen.addEventListener("click", () => setDrawer(true));
+document.getElementById("menu-close").addEventListener("click", () => setDrawer(false));
+scrim.addEventListener("click", () => setDrawer(false));
+
+document.querySelectorAll("[data-runs]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.runsCount = Number(btn.dataset.runs);
+    document.querySelectorAll("[data-runs]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    renderRunning();
+  });
+});
+document.querySelectorAll("[data-scale]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.scale = btn.dataset.scale;
+    document.querySelectorAll("[data-scale]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    closeConfig();
+    renderCatalog();
+  });
+});
+document.querySelectorAll("#cat-chips .chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.cat = btn.dataset.cat;
+    document.querySelectorAll("#cat-chips .chip").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    renderCatalog();
+  });
+});
+document.getElementById("svc-search").addEventListener("input", (e) => { state.q = e.target.value; renderCatalog(); });
+document.getElementById("search-clear").addEventListener("click", () => {
+  state.q = ""; document.getElementById("svc-search").value = ""; renderCatalog();
+  document.getElementById("svc-search").focus();
+});
+document.getElementById("reset-btn").addEventListener("click", () => {
+  state.q = ""; state.cat = "all"; document.getElementById("svc-search").value = "";
+  document.querySelectorAll("#cat-chips .chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === "all")));
+  renderCatalog();
+});
+document.querySelectorAll(".choice-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".choice-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  });
+});
+document.getElementById("cfg-cancel").addEventListener("click", closeConfig);
+document.getElementById("nav-servicios").addEventListener("click", (e) => { e.preventDefault(); closeConfig(); setDrawer(false); });
+document.getElementById("brand-home").addEventListener("click", (e) => { e.preventDefault(); closeConfig(); });
+
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("theme-lbl").textContent = dark ? "Modo oscuro" : "Modo claro";
+});
+
+setCrumbs(null);
+renderRunning();
+renderCatalog();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@gestion-arca/ui/components/card";
+import { Eye, EyeOff } from "@gestion-arca/ui/components/icons";
 import { Input } from "@gestion-arca/ui/components/input";
 import { Label } from "@gestion-arca/ui/components/label";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ function errorMessage(error: { code?: string; status: number; message?: string }
 export function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,13 +82,32 @@ export function LoginForm() {
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="password">Contraseña</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className="pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={showPassword}
+                  aria-controls="password"
+                  onClick={() => setShowPassword((current) => !current)}
+                  className="absolute top-0 right-0 grid size-9 place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-[18px]" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-[18px]" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
             <Button type="submit" disabled={pending}>
               Ingresar

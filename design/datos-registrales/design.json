@@ -1,0 +1,21 @@
+{
+  "title": "Datos registrales: lanzamiento y gestión",
+  "brief": "Tercera gestión «Datos registrales»: el reporte que ARCA genera con «EXPORTAR» en Sistema registral → Consulta → Datos registrales, guardado tal cual como un PDF por persona durante 183 días. Se lanza como la constancia (clientes y personas con Sistema registral, sin período) pero sin vigencia, verificador ni pill de monotributista.",
+  "feature": "odd/tasks/datos-registrales.md",
+  "artboards": [
+    {
+      "file": "01-nueva-gestion-datos-registrales.html",
+      "title": "01 · Nueva gestión: Datos registrales",
+      "tradeoff": "El mismo lanzador de la constancia con la tercera operación elegida y sin la columna de vigencia; la tabla queda más angosta, pero no dice cuándo se bajó el último reporte de cada cliente.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-gestion-datos-registrales.html",
+      "title": "02 · Gestión: un PDF de datos registrales por persona",
+      "tradeoff": "Un trabajo por persona con su reporte en PDF, el nombre del archivo, el tamaño y la fecha de borrado a la vista, y descarga individual o en ZIP; más simple que la constancia porque no hay vigencia que vigilar.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
