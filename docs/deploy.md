@@ -56,7 +56,10 @@ DOMAIN_APP=app.<ip-with-dashes>.sslip.io        # e.g. app.203-0-113-7.sslip.io
 DOMAIN_LANDING=www.<ip-with-dashes>.sslip.io
 ```
 
-Caddy gets real certificates for them. When you buy the domain, create its A
+Caddy gets real certificates for them. **Only for your own tests:** some
+resolvers, including Argentine mobile carriers, block `sslip.io`, so other
+people get `DNS_PROBE_FINISHED_NXDOMAIN`. Buy the domain before giving the URL
+to a client. When you buy the domain, create its A
 records, change both variables (and the `NEXT_PUBLIC_*` / `BETTER_AUTH_URL`
 URLs), and redeploy with `--build`. Sessions from the old domain end, so users
 log in again.
@@ -176,7 +179,7 @@ To avoid repeating the flags:
 cd /opt/gestion-arca
 git pull
 dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
-dc image prune -f         # cleans up old images
+docker image prune -f     # cleans up old images (a docker command, not a compose one)
 ```
 
 `NEXT_PUBLIC_*` values are baked in when the image is built: if they change,
