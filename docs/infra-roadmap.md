@@ -18,6 +18,21 @@ Chosen in December 2026, over Railway and Vercel.
   to learn infrastructure, security, and server administration. The trade-off is
   that maintenance is on us.
 
+## Current setup
+
+Decided in December 2026, with one client:
+
+- **One production server, no staging yet.** 4 vCPU, 4 GB RAM, 40 GB disk,
+  **Debian 13**. The IP is geolocated in Argentina (DonWeb does not let you
+  choose; `deploy.md` step 1 shows how to check it).
+- **Debian 13 over Ubuntu:** everything runs in Docker, so the host OS matters
+  little; Debian uses less RAM at idle (no snap) and changes little between
+  updates.
+- **No domain yet:** the app runs on `sslip.io` hostnames until we choose one
+  (`deploy.md` step 2).
+- **Local testing uses seed data only.** Production data never leaves the
+  server: its database holds the clients' claves fiscales.
+
 ## Stage 0: Foundations (local, no cost)
 
 - [ ] SSH: public and private keys, `~/.ssh/config`.
@@ -28,8 +43,9 @@ Chosen in December 2026, over Railway and Vercel.
 
 ## Stage 1: Secure server
 
-Steps 1 to 3 of [`deploy.md`](deploy.md), plus:
+Steps 1 to 3 of [`deploy.md`](deploy.md), which cover:
 
+- [ ] DonWeb firewall with only 22, 80 and 443 open.
 - [ ] `deploy` user, access only by SSH key, no root login and no passwords.
 - [ ] `ufw` with only 22, 80 and 443 open.
 - [ ] `unattended-upgrades` so security patches install automatically.
@@ -76,11 +92,13 @@ A workflow connects to the server over SSH, checks out the version, runs
 
 ## Stage 5: Staging
 
-- [ ] A second, small Cloud Server (2 vCPU and 2 GB), separate from production.
-      That way Chromium does not compete for RAM, and it also lets us test Ubuntu,
+Postponed: with one client, production plus local (seed data) is enough. When
+we add it:
+
+- [ ] A second Cloud Server (2 vCPU and 4 GB: 2 GB is not enough to build the
+      Next.js images and run Chromium), separate from production.
+      That way Chromium does not compete for RAM, and it also lets us test Debian,
       Docker or Postgres upgrades before applying them in production.
-- [ ] While there are no real clients, production plus the local environment is
-      enough.
 - [ ] Staging **never** uses real data: no client claves fiscales and no copies
       of the production database.
 - [ ] Each environment has its own `CREDENTIALS_ENCRYPTION_KEY`.
@@ -94,16 +112,22 @@ feature branch ──PR──► main ──auto──► STAGING (testing)
 ## Stage 6: Monitoring
 
 - [ ] Uptime monitor (UptimeRobot free tier, or Uptime Kuma self-hosted).
-- [ ] Disk and RAM alerts. With Chromium, memory is the first thing to run out.
+- [ ] Disk and RAM alerts (for example, a light agent such as Beszel). With
+      Chromium, memory is the first thing to run out. The DonWeb statistics
+      screen has graphs but no alerts; see "Resource usage" in
+      [`deploy.md`](deploy.md).
+- [ ] Memory limit per container (`mem_limit` in `compose.prod.yml`), so a
+      runaway Chromium cannot take Postgres down.
 
 ## Estimated cost
 
 DonWeb prices in December 2026, with promotional discount. Check the list price
 for when the promo ends.
 
-| Item                             | ARS per month         |
-| -------------------------------- | --------------------- |
-| Production (4 vCPU, 4 GB, 40 GB) | approx. 12,200        |
-| Staging (2 vCPU, 2 GB), optional | approx. 10,100        |
-| Backup storage                   | 0 on the free tier    |
-| Domain                           | annual cost, separate |
+| Item                              | ARS per month         |
+| --------------------------------- | --------------------- |
+| Production (4 vCPU, 4 GB, 40 GB)  | approx. 12,200        |
+| DonWeb daily backup               | check in the panel    |
+| Staging (2 vCPU, 4 GB), postponed | check when needed     |
+| Backup storage                    | 0 on the free tier    |
+| Domain                            | annual cost, separate |
