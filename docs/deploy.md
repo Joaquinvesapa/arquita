@@ -16,11 +16,26 @@ deploy applies pending migrations before serving traffic.
 
 ## 1. Create the server
 
-- In DonWeb, create a **Cloud Server** with **Ubuntu 24.04 LTS**, at least **2
-  vCPU and 4 GB of RAM** (Chromium uses a lot of memory), and 40 GB of disk or
-  more.
-- Add your public SSH key when creating it.
-- Note the public IP.
+In DonWeb, create a **Cloud Server** with these settings:
+
+| Setting  | Value                                                                      |
+| -------- | -------------------------------------------------------------------------- |
+| Image    | **Debian 13 (trixie)**, minimal install (not the marketplace Docker image) |
+| vCPU/RAM | **4 vCPU / 4 GB** (at least 2 vCPU / 4 GB: Next.js builds and Chromium)    |
+| Storage  | **40 GB**. It can grow later but never shrink, so do not over-buy          |
+| Backup   | Daily, since the server holds real client data                             |
+| Licenses | None                                                                       |
+| SSL      | The free option: Caddy issues Let's Encrypt certificates itself            |
+| SSH key  | Add your public key when creating it                                       |
+
+Then:
+
+- **Check the IP location.** DonWeb assigns an IP geolocated in Argentina or
+  the US and you cannot choose it. Run `curl -s https://ipinfo.io/<IP>/json`:
+  `country` must be `AR`. If it is not, ask DonWeb support to change it.
+- **DonWeb firewall** (client area → the server → Firewall): allow only 22/tcp,
+  80/tcp, 443/tcp and 443/udp. This firewall sits outside the VM, so unlike
+  `ufw` it also covers ports that Docker publishes.
 
 ## 2. DNS
 
@@ -33,30 +48,71 @@ www.<your-domain>      A   <IP>     → DOMAIN_LANDING (or the root domain)
 
 Caddy needs DNS to already resolve before it can issue certificates.
 
+**No domain yet?** Use [sslip.io](https://sslip.io), which resolves any name
+that contains an IP to that IP, with no setup. With dashes instead of dots:
+
+```
+DOMAIN_APP=app.<ip-with-dashes>.sslip.io        # e.g. app.203-0-113-7.sslip.io
+DOMAIN_LANDING=www.<ip-with-dashes>.sslip.io
+```
+
+Caddy gets real certificates for them. When you buy the domain, create its A
+records, change both variables (and the `NEXT_PUBLIC_*` / `BETTER_AUTH_URL`
+URLs), and redeploy with `--build`. Sessions from the old domain end, so users
+log in again.
+
 ## 3. Prepare the server (once)
 
 ```bash
 ssh root@<IP>
 
+# base packages (a minimal Debian may lack sudo, ufw and rsync)
+apt update && apt full-upgrade -y
+apt install -y sudo ufw rsync curl ca-certificates git unattended-upgrades
+
+# automatic security patches
+dpkg-reconfigure -plow unattended-upgrades
+
 # non-root user with docker access
 adduser deploy && usermod -aG sudo deploy
 rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy
 
-# firewall: only SSH and web
+# firewall: only SSH and web (second layer after the DonWeb firewall)
 ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp && ufw enable
 
-# Docker (official script) + Compose plugin
-curl -fsSL https://get.docker.com | sh
+# Docker Engine + Compose plugin from Docker's apt repository
+# (Docker recommends its get.docker.com script only for dev and test machines)
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 usermod -aG docker deploy
+
+# Docker log rotation, so container logs cannot fill the disk
+tee /etc/docker/daemon.json <<EOF
+{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }
+EOF
+systemctl restart docker
 
 # 2 GB swap, as a cushion for Chromium
 fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 ```
 
-Then, in `/etc/ssh/sshd_config`, set `PermitRootLogin no` and
+Before closing the root session, open a **second terminal** and check that
+`ssh deploy@<IP>` works and `sudo -v` accepts the `deploy` password. Then, in
+`/etc/ssh/sshd_config`, set `PermitRootLogin no` and
 `PasswordAuthentication no`, and restart with `systemctl restart ssh`. From here
-on, work as `deploy`.
+on, work as `deploy`. If you get locked out, the DonWeb web console (VNC) still
+works.
 
 ## 4. Code and variables
 
@@ -184,6 +240,24 @@ the client view, and the accountant can ask for a new one.
 | Restart the worker | `dc restart worker`                                                   |
 | Create an account  | `dc run --rm user-create --username <username> [--name "<name>"]`     |
 | Scale parallelism  | Raise `WORKER_CONCURRENCY` in `prod.env` and run `dc up -d worker`    |
+
+### Resource usage
+
+DonWeb bills a fixed monthly price (only transfer above 1 TB/month costs
+extra), so watching resources is about not running out of RAM or disk, not
+about the bill. With Chromium, RAM runs out first.
+
+| Where               | What it shows                                                                   |
+| ------------------- | ------------------------------------------------------------------------------- |
+| DonWeb client area  | My Services → Cloud & IaaS → Manage → **Statistics**: CPU, RAM, traffic, disk   |
+| `docker stats`      | CPU and RAM per container (the worker is the one to watch)                      |
+| `free -h` / `df -h` | Server RAM and swap / disk                                                      |
+| `docker system df`  | Space used by images, build cache and volumes (`docker builder prune` frees it) |
+
+The DonWeb statistics have no alerts. If they show RAM or CPU constantly near
+the limit, scale the server in the client area: CPU and RAM can go up or down
+(about 5 minutes of downtime), disk can only grow. Alerts are Stage 6 of
+[`infra-roadmap.md`](infra-roadmap.md).
 
 ## From local to production, in short
 
