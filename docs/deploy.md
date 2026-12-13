@@ -85,21 +85,14 @@ ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp 
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
 chmod a+r /etc/apt/keyrings/docker.asc
-tee /etc/apt/sources.list.d/docker.sources <<EOF
-Types: deb
-URIs: https://download.docker.com/linux/debian
-Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
-Components: stable
-Signed-By: /etc/apt/keyrings/docker.asc
-EOF
+printf 'Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: %s\nComponents: stable\nSigned-By: /etc/apt/keyrings/docker.asc\n' "$(. /etc/os-release && echo "$VERSION_CODENAME")" > /etc/apt/sources.list.d/docker.sources
+cat /etc/apt/sources.list.d/docker.sources   # five lines, Suites: trixie
 apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 usermod -aG docker deploy
 
 # Docker log rotation, so container logs cannot fill the disk
-tee /etc/docker/daemon.json <<EOF
-{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }
-EOF
+echo '{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }' > /etc/docker/daemon.json
 systemctl restart docker
 
 # 2 GB swap, as a cushion for Chromium
@@ -107,12 +100,27 @@ fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 ```
 
-Before closing the root session, open a **second terminal** and check that
-`ssh deploy@<IP>` works and `sudo -v` accepts the `deploy` password. Then, in
-`/etc/ssh/sshd_config`, set `PermitRootLogin no` and
-`PasswordAuthentication no`, and restart with `systemctl restart ssh`. From here
-on, work as `deploy`. If you get locked out, the DonWeb web console (VNC) still
-works.
+The commands avoid heredocs (`<<EOF`) on purpose: pasting from a rendered page
+often adds leading spaces, the closing `EOF` no longer matches, and the shell
+waits forever at `>` (Ctrl+C gets out).
+
+Check the result: `docker run --rm hello-world`, `ufw status` and `free -h`
+(a `Swap:` line of about 2 GB).
+
+**Close root and password access.** Keep the root session open. In a **second
+terminal**, check that `ssh deploy@<IP>` works, `sudo -v` accepts the `deploy`
+password, and `docker ps` runs without `sudo`. Then, back as root:
+
+```bash
+printf 'PermitRootLogin no\nPasswordAuthentication no\n' > /etc/ssh/sshd_config.d/00-hardening.conf
+sshd -t && systemctl restart ssh
+sshd -T | grep -E '^(permitrootlogin|passwordauthentication)'   # both: no
+```
+
+The drop-in file wins over `sshd_config` and over any provider drop-in, because
+sshd keeps the first value it reads and `00-` sorts first. Open one more new
+`ssh deploy@<IP>` session before closing root. From here on, work as `deploy`.
+If you get locked out, the DonWeb web console (VNC) still works.
 
 ## 4. Code and variables
 
