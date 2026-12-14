@@ -158,6 +158,35 @@ describe("constancia-inscripcion run against a fake Sistema Registral", () => {
     expect(result.warnings).toBeUndefined();
   });
 
+  it("prints only the Opción - Monotributo when ARCA shows it without the selector", async () => {
+    const { fake, saved, run } = await execute({ persons, opcionDirect: [OWN] }, OWN);
+    const result = await run;
+    expect(fake.submittedTypes).toEqual([]);
+    expect(saved.map((f) => [f.kind, f.fileName, f.mimeType, f.expiresOn])).toEqual([
+      [
+        "constancia-opcion-monotributo-pdf",
+        `constancia-opcion-monotributo_${OWN}_${today}.pdf`,
+        "application/pdf",
+        "2026-12-31",
+      ],
+    ]);
+    expect(isPdf(saved[0]!.data)).toBe(true);
+    expect(result).toEqual({
+      targetCuit: OWN,
+      monotributista: true,
+      documents: [
+        {
+          tipo: "opcion-monotributo",
+          validFrom: "2026-12-01",
+          validUntil: "2026-12-31",
+          verifier: "222222222222",
+          issuedAt: "10:20:30",
+          file: expect.objectContaining({ kind: "constancia-opcion-monotributo-pdf" }),
+        },
+      ],
+    });
+  });
+
   it("fails with SERVICE_NOT_ENABLED and saves nothing when the person is not listed", async () => {
     const { saved, run } = await execute({ persons }, OTHER);
     await expect(run).rejects.toMatchObject({

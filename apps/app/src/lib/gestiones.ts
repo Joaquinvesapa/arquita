@@ -199,7 +199,11 @@ function ccmaCuits(row: ClientRow): Set<string> {
   return cuits;
 }
 
-/** The latest Inscripción per person and the latest constancia of any kind (for the pill). */
+/**
+ * Per person, the vigencia of the latest run's constancia and the latest constancia of any kind
+ * (for the pill). The vigencia is the Inscripción's; when the latest run printed none (ARCA
+ * showed that monotributista only the Opción), the Opción's.
+ */
 async function loadCertificateFacts(clientIds: string[]) {
   const key = (clientId: string, cuit: string) => `${clientId}:${cuit}`;
   const latest = (kind?: "INSCRIPCION") =>
@@ -207,15 +211,23 @@ async function loadCertificateFacts(clientIds: string[]) {
       where: { clientId: { in: clientIds }, ...(kind ? { kind } : {}) },
       distinct: ["clientId", "targetCuit"],
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { clientId: true, targetCuit: true, validUntil: true, monotributista: true },
+      select: {
+        clientId: true,
+        targetCuit: true,
+        jobId: true,
+        validUntil: true,
+        monotributista: true,
+      },
     });
   const [inscripcion, any] = await Promise.all([latest("INSCRIPCION"), latest()]);
+  const latestInscripcion = new Map(inscripcion.map((c) => [key(c.clientId, c.targetCuit), c]));
   return {
     validUntil: new Map(
-      inscripcion.map((c) => [
-        key(c.clientId, c.targetCuit),
-        c.validUntil?.toISOString().slice(0, 10) ?? null,
-      ]),
+      any.map((c) => {
+        const k = key(c.clientId, c.targetCuit);
+        const fromRun = latestInscripcion.get(k)?.jobId === c.jobId ? latestInscripcion.get(k)! : c;
+        return [k, fromRun.validUntil?.toISOString().slice(0, 10) ?? null];
+      }),
     ),
     monotributista: new Map(any.map((c) => [key(c.clientId, c.targetCuit), c.monotributista])),
     key,

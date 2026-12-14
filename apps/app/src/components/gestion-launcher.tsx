@@ -726,7 +726,7 @@ export function GestionLauncher({
                     ? [
                         [
                           "Qué obtenés",
-                          "1 PDF por persona; 2 si ARCA confirma que es monotributista",
+                          "1 PDF por persona; 2 si ARCA también ofrece la de Opción - Monotributo",
                         ],
                       ]
                     : isDatosRegistrales
@@ -771,9 +771,10 @@ export function GestionLauncher({
                 </li>
                 {isConstancia ? (
                   <li>
-                    <b>ARCA valida si alguien es monotributista:</b> si lo confirma, bajamos dos PDF
-                    (Inscripción y Opción - Monotributo); si no, solo la de Inscripción. Si lo
-                    marcado no coincide con ARCA, te avisamos en la gestión.
+                    <b>ARCA valida si alguien es monotributista:</b> si lo confirma, bajamos la de
+                    Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no,
+                    solo la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos en la
+                    gestión.
                   </li>
                 ) : null}
                 <li>Las claves se usan solo para entrar y nunca se muestran.</li>

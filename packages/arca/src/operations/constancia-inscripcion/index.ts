@@ -33,9 +33,12 @@ export interface ConstanciaDocument {
 
 export interface ConstanciaInscripcionResult {
   targetCuit: string;
-  /** ARCA's word: the tipo selector only appears for monotributistas. */
+  /** ARCA's word: it shows the tipo selector or the Opción constancia only to monotributistas. */
   monotributista: boolean;
-  /** Inscripción first, then Opción - Monotributo when ARCA offers it. */
+  /**
+   * Inscripción first, then Opción - Monotributo when ARCA offers it. Some monotributistas only
+   * get the Opción one: ARCA shows it directly, without the selector.
+   */
   documents: ConstanciaDocument[];
   warnings?: string[];
 }
@@ -51,6 +54,8 @@ export interface ConstanciaInscripcionOptions {
 }
 
 const CONSTANCIA_TEXT = "CONSTANCIA DE INSCRIPCION";
+/** Title of the Opción - Monotributo constancia, which some monotributistas get directly. */
+const OPCION_TEXT = /CONSTANCIA DE OPCI[OÓ]N/i;
 const SELECTOR = "select[name=tipoCertificado]";
 const SUBMIT = "input[type=submit][value=Consultar]";
 /** ARCA's IMPRIMIR PANTALLA: `<a href="javascript:self.print()">`. */
@@ -121,8 +126,11 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
 
   const bodyText = (page: Page) => readBody(page, timeoutMs);
 
-  /** GET ConstanciaForwardAction.do and wait for the constancia or the tipo selector. */
-  async function openConstancia(popup: Page): Promise<"constancia" | "selector"> {
+  /**
+   * GET ConstanciaForwardAction.do and wait for what ARCA shows: the Inscripción constancia
+   * (not a monotributista), the tipo selector, or the Opción constancia (monotributistas).
+   */
+  async function openConstancia(popup: Page): Promise<"inscripcion" | "selector" | "opcion"> {
     try {
       await popup.goto(
         new URL(`${SERVICE_PATH}ConstanciaForwardAction.do`, popup.url()).toString(),
@@ -134,12 +142,14 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
       await popup
         .locator(SELECTOR)
         .or(popup.getByText(CONSTANCIA_TEXT))
+        .or(popup.getByText(OPCION_TEXT))
         .first()
         .waitFor({ state: "visible", timeout: timeoutMs });
     } catch {
       throw unexpected("ARCA no mostró la constancia de inscripción");
     }
-    return (await popup.locator(SELECTOR).count()) > 0 ? "selector" : "constancia";
+    if ((await popup.locator(SELECTOR).count()) > 0) return "selector";
+    return (await popup.getByText(OPCION_TEXT).count()) > 0 ? "opcion" : "inscripcion";
   }
 
   async function submitType(popup: Page, tipo: ConstanciaTipo): Promise<void> {
@@ -276,8 +286,11 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
 
         await pauseStep(signal);
         const shape = await openConstancia(popup);
-        if (shape === "constancia") {
+        if (shape === "inscripcion") {
           await printDocument("inscripcion");
+        } else if (shape === "opcion") {
+          // ARCA offers this person no Inscripción: the Opción is the only constancia to print.
+          await printDocument("opcion-monotributo");
         } else {
           await submitType(popup, "inscripcion");
           await printDocument("inscripcion");
@@ -290,7 +303,7 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
         }
         return {
           targetCuit,
-          monotributista: shape === "selector",
+          monotributista: shape !== "inscripcion",
           documents,
           ...(warnings.length > 0 ? { warnings } : {}),
         };

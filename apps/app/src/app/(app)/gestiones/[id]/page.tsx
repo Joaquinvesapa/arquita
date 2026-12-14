@@ -238,8 +238,8 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
                 <dd className="mt-0.5 tabular-nums">{monotributistas.length}</dd>
                 <dd className="text-[13px] text-muted-foreground">
                   {monotributistas.length === 1
-                    ? "Con dos PDF: Inscripción y Opción"
-                    : "Con dos PDF cada uno"}
+                    ? "Con su constancia de Opción - Monotributo"
+                    : "Cada uno con su constancia de Opción - Monotributo"}
                   {active > 0 ? " · se descubren al entrar a ARCA" : ""}
                 </dd>
               </div>
@@ -504,7 +504,7 @@ function Who({ job, constancia }: { job: GestionJobView; constancia: boolean }) 
 const NOTICES = {
   unmarked: {
     title: "No está marcado como monotributista",
-    body: "ARCA sí lo muestra como monotributista: bajamos las dos constancias. Actualizá su condición IVA en la ficha.",
+    body: "ARCA sí lo muestra como monotributista: bajamos su constancia de Opción - Monotributo. Actualizá su condición IVA en la ficha.",
   },
   marked: {
     title: "Marcado como monotributista, pero ARCA no lo muestra como monotributista",
