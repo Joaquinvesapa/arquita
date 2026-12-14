@@ -4,8 +4,8 @@ import type { BrowserContext, Request, Route } from "playwright";
 /**
  * Offline stand-in for the ARCA portal's service list and Sistema Registral
  * (padron-puc-consulta-internet) on seti.afip.gob.ar, served through Playwright
- * routing. Follows the flow observed live on 2026-12-04. The "Opción -
- * Monotributo" page layout was never observed: it reuses the Inscripción one.
+ * routing. Follows the flow observed live on 2026-12-04; the "Opción - Monotributo" page
+ * (seen 2026-12-14) keeps the Inscripción layout with its own title.
  * Synthetic data only.
  */
 export interface FakePerson {
@@ -19,6 +19,11 @@ export interface FakeSistemaRegralOptions {
   persons: FakePerson[];
   /** CUITs of persons ARCA shows as monotributista (the tipo selector appears). */
   monotributistas?: string[];
+  /**
+   * CUITs of monotributistas ARCA sends straight to the Constancia de Opción, with no tipo
+   * selector and no Inscripción (seen 2026-12-14).
+   */
+  opcionDirect?: string[];
   /** CUIT shown in the "Representando a" header instead of the selected person's. */
   headerCuit?: string;
   /** CUIT printed on the constancia instead of the selected person's. */
@@ -284,8 +289,11 @@ document.getElementById("exportar").addEventListener("click", function () {
 
   const constancia = (tipo: "inscripcion" | "opcion-monotributo") => {
     const cuit = format((options.constanciaCuit ?? current?.cuit ?? "").padEnd(11, "0"));
+    // Titles as ARCA prints them (Opción seen 2026-12-14).
     const title =
-      tipo === "inscripcion" ? "CONSTANCIA DE INSCRIPCION" : "CONSTANCIA DE OPCION MONOTRIBUTO";
+      tipo === "inscripcion"
+        ? "CONSTANCIA DE INSCRIPCION"
+        : "CONSTANCIA DE OPCIÓN</h1><h2>Régimen Simplificado para Pequeños Contribuyentes";
     const verifier = options.withoutVerifier?.includes(tipo)
       ? ""
       : `<p>Vigencia de la presente constancia:&nbsp; 01-12-2026 &nbsp;a&nbsp; 31-12-2026</p><table><tr><td>Hora</td><td>10:20:30</td><td>Verificador</td><td>${tipo === "inscripcion" ? "111111111111" : "222222222222"}</td></tr></table>`;
@@ -315,6 +323,9 @@ document.getElementById("exportar").addEventListener("click", function () {
     // ARCA redirects Forward to Dispatcher; a request that follows a fulfilled redirect skips
     // routing, so the fake serves the same page from both paths.
     if (path === "ConstanciaForwardAction.do" || path === "ConstanciaDispatcherAction.do") {
+      if (options.opcionDirect?.includes(current?.cuit ?? "")) {
+        return ok(route, constancia("opcion-monotributo"));
+      }
       const isMonotributista = options.monotributistas?.includes(current?.cuit ?? "") ?? false;
       if (!isMonotributista) return ok(route, constancia("inscripcion"));
       if (request.method() !== "POST") return ok(route, selector());

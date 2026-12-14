@@ -158,6 +158,59 @@ describe("constancia-inscripcion run against a fake Sistema Registral", () => {
     expect(result.warnings).toBeUndefined();
   });
 
+  it("prints only the Opción - Monotributo when ARCA shows it without the selector", async () => {
+    const { fake, saved, run } = await execute({ persons, opcionDirect: [OWN] }, OWN);
+    const result = await run;
+    expect(fake.submittedTypes).toEqual([]);
+    expect(saved.map((f) => [f.kind, f.fileName, f.mimeType, f.expiresOn])).toEqual([
+      [
+        "constancia-opcion-monotributo-pdf",
+        `constancia-opcion-monotributo_${OWN}_${today}.pdf`,
+        "application/pdf",
+        "2026-12-31",
+      ],
+    ]);
+    expect(isPdf(saved[0]!.data)).toBe(true);
+    expect(result).toEqual({
+      targetCuit: OWN,
+      monotributista: true,
+      documents: [
+        {
+          tipo: "opcion-monotributo",
+          validFrom: "2026-12-01",
+          validUntil: "2026-12-31",
+          verifier: "222222222222",
+          issuedAt: "10:20:30",
+          file: expect.objectContaining({ kind: "constancia-opcion-monotributo-pdf" }),
+        },
+      ],
+    });
+  });
+
+  it("saves the Opción without vigencia with a warning when ARCA shows it directly", async () => {
+    const { saved, run } = await execute(
+      { persons, opcionDirect: [OWN], withoutVerifier: ["opcion-monotributo"] },
+      OWN,
+    );
+    const result = await run;
+    expect(saved.map((f) => [f.kind, f.expiresOn])).toEqual([
+      ["constancia-opcion-monotributo-pdf", null],
+    ]);
+    expect(result.monotributista).toBe(true);
+    expect(result.warnings).toEqual([
+      "No se pudo leer la vigencia o el verificador de la constancia de Opción - Monotributo: se guardó el PDF sin esos datos",
+    ]);
+  });
+
+  it("fails with WRONG_PERSON and saves nothing on a direct Opción of another person", async () => {
+    const { saved, run } = await execute(
+      { persons, opcionDirect: [OWN], constanciaCuit: OTHER },
+      OWN,
+    );
+    await expect(run).rejects.toMatchObject({ code: "WRONG_PERSON" });
+    expect(saved).toEqual([]);
+  });
+
   it("fails with SERVICE_NOT_ENABLED and saves nothing when the person is not listed", async () => {
     const { saved, run } = await execute({ persons }, OTHER);
     await expect(run).rejects.toMatchObject({

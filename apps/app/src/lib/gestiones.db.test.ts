@@ -933,6 +933,43 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(later.find((p) => p.cuit === REP_NO)!.constancia.status).toBe("ok");
     });
 
+    it("takes the vigencia from the Opción when the latest run printed no Inscripción", async () => {
+      const a = await registralClient();
+      // OWN: an old run printed the Inscripción; the latest one only the Opción (ARCA showed it
+      // directly), so the Opción's vigencia is the person's constancia.
+      const old = await anyJob(a, OWN);
+      await certificate(old.id, a, OWN, {
+        validUntil: "2026-12-03",
+        createdAt: new Date("2026-11-01T00:00:00Z"),
+      });
+      const latest = await anyJob(a, OWN);
+      await certificate(latest.id, a, OWN, {
+        kind: "OPCION_MONOTRIBUTO",
+        validUntil: "2027-01-03",
+        monotributista: true,
+      });
+      // REP_OK only ever got the Opción.
+      const only = await anyJob(a, REP_OK);
+      await certificate(only.id, a, REP_OK, {
+        kind: "OPCION_MONOTRIBUTO",
+        validUntil: "2026-12-11",
+        monotributista: true,
+      });
+
+      const persons = (await gestiones.listGestionClients(userA, TODAY)).find(
+        (c) => c.id === a,
+      )!.persons;
+      const by = (cuit: string) => persons.find((p) => p.cuit === cuit)!;
+
+      expect(by(OWN).constancia).toEqual({ status: "ok", validUntil: "2027-01-03", daysLeft: 30 });
+      expect(by(REP_OK).constancia).toEqual({
+        status: "soon",
+        validUntil: "2026-12-11",
+        daysLeft: 7,
+      });
+      expect(by(OWN).monotributistaWhy).toBe("constancia");
+    });
+
     it("shows the detail with each PDF's vigencia and verificador, and the two notices", async () => {
       const unmarked = await registralClient(userA, OWN, "Sofía Alonso");
       const marked = await registralClient(userA, "30712345671", "Martín Gutiérrez");
