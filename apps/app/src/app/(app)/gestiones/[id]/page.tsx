@@ -126,6 +126,10 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
   const [launchedDate = "", launchedTime = ""] = formatDateTime(detail.createdAt).split(" ");
   // «Sin CCMA» jobs need nothing from the accountant: they are not counted as blocked failures.
   const blocked = failed - noCcmaJobs - detail.retryableJobs;
+  // Only failures with a clave or relations cause are the accountant's to fix.
+  const blockedByAccountant = detail.jobs.filter(
+    (job) => job.phase === "fail" && !job.noCcma && !job.retryable && job.advice !== null,
+  ).length;
   const realFailures = failed - noCcmaJobs;
 
   const waiting = detail.jobs.filter((job) => job.phase !== "done" && job.phase !== "fail");
@@ -379,9 +383,11 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
           <div>
             <GestionRetry runId={detail.id} count={detail.retryableJobs} />
             <p className="mt-1.5 max-w-[46ch] text-[13px] text-muted-foreground">
-              {blocked > 0
-                ? `${blocked} ${blocked === 1 ? "falló por algo que tenés que corregir primero" : "fallaron por algo que tenés que corregir primero"} (clave o relaciones): no se reintentan hasta entonces.`
-                : "Solo se vuelven a correr los trabajos que fallaron."}
+              {blocked === 0
+                ? "Solo se vuelven a correr los trabajos que fallaron."
+                : blockedByAccountant === blocked
+                  ? `${blocked} ${blocked === 1 ? "falló por algo que tenés que corregir primero" : "fallaron por algo que tenés que corregir primero"} (clave o relaciones): no se reintentan hasta entonces.`
+                  : `${blocked} ${blocked === 1 ? "falló por algo que reintentar no arregla" : "fallaron por algo que reintentar no arregla"}: no se reintentan. El motivo de cada uno está en la lista.`}
             </p>
           </div>
         ) : null}
