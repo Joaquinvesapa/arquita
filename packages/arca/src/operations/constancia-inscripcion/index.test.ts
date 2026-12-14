@@ -187,6 +187,30 @@ describe("constancia-inscripcion run against a fake Sistema Registral", () => {
     });
   });
 
+  it("saves the Opción without vigencia with a warning when ARCA shows it directly", async () => {
+    const { saved, run } = await execute(
+      { persons, opcionDirect: [OWN], withoutVerifier: ["opcion-monotributo"] },
+      OWN,
+    );
+    const result = await run;
+    expect(saved.map((f) => [f.kind, f.expiresOn])).toEqual([
+      ["constancia-opcion-monotributo-pdf", null],
+    ]);
+    expect(result.monotributista).toBe(true);
+    expect(result.warnings).toEqual([
+      "No se pudo leer la vigencia o el verificador de la constancia de Opción - Monotributo: se guardó el PDF sin esos datos",
+    ]);
+  });
+
+  it("fails with WRONG_PERSON and saves nothing on a direct Opción of another person", async () => {
+    const { saved, run } = await execute(
+      { persons, opcionDirect: [OWN], constanciaCuit: OTHER },
+      OWN,
+    );
+    await expect(run).rejects.toMatchObject({ code: "WRONG_PERSON" });
+    expect(saved).toEqual([]);
+  });
+
   it("fails with SERVICE_NOT_ENABLED and saves nothing when the person is not listed", async () => {
     const { saved, run } = await execute({ persons }, OTHER);
     await expect(run).rejects.toMatchObject({

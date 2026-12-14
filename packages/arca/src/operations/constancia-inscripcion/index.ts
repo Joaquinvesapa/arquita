@@ -149,7 +149,9 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
       throw unexpected("ARCA no mostró la constancia de inscripción");
     }
     if ((await popup.locator(SELECTOR).count()) > 0) return "selector";
-    return (await popup.getByText(OPCION_TEXT).count()) > 0 ? "opcion" : "inscripcion";
+    // The Inscripción title decides first, as before the Opción page was known.
+    if ((await popup.getByText(CONSTANCIA_TEXT).count()) > 0) return "inscripcion";
+    return "opcion";
   }
 
   async function submitType(popup: Page, tipo: ConstanciaTipo): Promise<void> {
@@ -229,7 +231,7 @@ export function createConstanciaInscripcion(options: ConstanciaInscripcionOption
     id: CONSTANCIA_INSCRIPCION_OPERATION,
     label: "Descargar constancia de inscripción",
     description:
-      "Descarga la constancia de inscripción de ARCA en PDF, con su vigencia y verificador; a los monotributistas también la constancia de opción.",
+      "Descarga la constancia de inscripción de ARCA en PDF, con su vigencia y verificador; a los monotributistas, la constancia de opción (y la de inscripción si ARCA la ofrece).",
     paramsSchema: constanciaInscripcionParamsSchema,
     // 90 days after the vigencia ends (S8); with no vigencia read, 120 days after printing.
     retention: {

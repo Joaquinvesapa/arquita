@@ -180,6 +180,50 @@ describe("buildConstanciaPeople", () => {
     expect(person.notice).toBe("not-marked");
   });
 
+  it("keeps the Inscripción of the latest run and hides an older Opción-only run", () => {
+    const person = own(
+      [
+        cert({
+          jobId: "old",
+          kind: "OPCION_MONOTRIBUTO",
+          monotributista: true,
+          validUntil: "2027-03-01",
+          createdAt: new Date("2026-11-01T00:00:00Z"),
+        }),
+        cert({ jobId: "new", validUntil: "2026-12-10" }),
+      ],
+      { ivaCondition: "MONOTRIBUTISTA" },
+    );
+    expect(person).toMatchObject({
+      state: "vence-pronto",
+      daysLeft: 6,
+      notice: "marked-not-in-arca",
+    });
+    expect(person.docs.map((d) => d.kind)).toEqual(["INSCRIPCION"]);
+  });
+
+  it("uses a represented person's Opción-only run, without notice", () => {
+    const rep = buildConstanciaPeople(
+      client(),
+      [
+        cert({
+          jobId: "r",
+          targetCuit: REP,
+          kind: "OPCION_MONOTRIBUTO",
+          monotributista: true,
+          validUntil: "2026-12-11",
+        }),
+      ],
+      TODAY,
+    ).find((p) => p.cuit === REP)!;
+    expect(rep).toMatchObject({
+      state: "vence-pronto",
+      daysLeft: 7,
+      monotributista: true,
+      notice: null,
+    });
+  });
+
   it("warns when marked as monotributista but ARCA does not show it", () => {
     const person = own([cert({ monotributista: false })], { ivaCondition: "MONOTRIBUTISTA" });
     expect(person.notice).toBe("marked-not-in-arca");

@@ -1239,12 +1239,12 @@ function ConstanciaExplanation() {
           </span>
           <div>
             <b className="block font-semibold">
-              Monotributistas: dos constancias, si ARCA lo confirma
+              Monotributistas: también la de Opción, si ARCA lo confirma
             </b>
             <span className="block text-sm text-muted-foreground">
-              ARCA tiene la última palabra. Si el cliente está marcado como monotributista y ARCA lo
-              confirma al entrar, bajamos las dos; si no, solo la de Inscripción. Si no está marcado
-              pero ARCA lo muestra, bajamos las dos y te avisamos.
+              ARCA tiene la última palabra. Si confirma al entrar que es monotributista, bajamos la
+              de Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no, solo
+              la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos.
             </span>
             <span className="mt-1.5 flex flex-wrap gap-2">
               {[
