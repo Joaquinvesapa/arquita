@@ -196,6 +196,17 @@ Numbers in tables and counters use tabular figures (`tabular-nums`). Scale: disp
 | `AlertDialog` overlay & content | `tw-animate-css` (`fade-in-0`/`fade-out-0`, `zoom-in-95`)                     | Modal entrance and exit                            | `packages/ui/src/components/alert-dialog.tsx` |
 | `prefers-reduced-motion: reduce`| `transition: none !important`; `.animate-spin { animation: none !important }` | Disables drawer/scrim transitions and spin motion  | `packages/ui/src/styles/globals.css`          |
 
+## Copy rules
+
+Owner: `docs/design-system.md#ui-copy-less-text`. Every artboard follows it:
+
+- Show labels, values, states and actions. If the accountant can still act without a mistake after a text is deleted, delete it.
+- Delete text that repeats the title, a badge or a value, or explains internals (encryption, retention, sync, ARCA rules).
+- Occasionally useful info goes in an `(i)` info popover next to what it explains.
+- Keep helper text only when it prevents a mistake or a consequence the user cannot infer: one line, next to its element.
+- No page subtitles that restate the title, no callout panels describing a service, no footnote paragraphs.
+- Status = badge (icon + text), never badge + a sentence saying the same. Empty state = one line + action.
+
 ## Component rules
 
 - **Button** (`packages/ui/src/components/button.tsx`): variants `default|destructive|outline|secondary|ghost|link`; sizes `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg`; `default` hovers with `--primary-hover`; `outline` uses `--input` border on `--card`; `destructive` uses `--destructive` + `--destructive-foreground`.
