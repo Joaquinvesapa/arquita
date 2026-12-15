@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { cn } from "@arquita/ui/lib/utils";
 import { Label as LabelPrimitive } from "radix-ui";
 import * as React from "react";
 

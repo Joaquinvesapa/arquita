@@ -3,8 +3,8 @@ import {
   JOB_INTERRUPTED_MESSAGE,
   OPERATION_JOB_QUEUE_OPTIONS,
   SYNC_RELATIONS_OPERATION,
-} from "@gestion-arca/arca";
-import { prisma, type Prisma } from "@gestion-arca/db";
+} from "@arquita/arca";
+import { prisma, type Prisma } from "@arquita/db";
 
 import type { EnqueueOperationJob } from "./credential-checks.ts";
 import { credentialStatus } from "./credential-status.ts";

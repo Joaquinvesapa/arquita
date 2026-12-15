@@ -18,7 +18,7 @@ describe.skipIf(!enabled)("relations sync (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `rs-a-${run}`;
   const userB = `rs-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let clients: typeof import("./clients.ts");
   let sync: typeof import("./relations-sync.ts");
 
@@ -44,7 +44,7 @@ describe.skipIf(!enabled)("relations sync (database)", () => {
   }
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     clients = await import("./clients.ts");
     sync = await import("./relations-sync.ts");
     await Promise.all(

@@ -1,5 +1,5 @@
-import { Toaster } from "@gestion-arca/ui/components/sonner";
-import { ThemeProvider } from "@gestion-arca/ui/components/theme-provider";
+import { Toaster } from "@arquita/ui/components/sonner";
+import { ThemeProvider } from "@arquita/ui/components/theme-provider";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Source_Serif_4 } from "next/font/google";
 

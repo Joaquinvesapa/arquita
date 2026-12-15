@@ -1,5 +1,5 @@
 {
-  "name": "@gestion-arca/crypto",
+  "name": "@arquita/crypto",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@gestion-arca/config": "workspace:*",
+    "@arquita/config": "workspace:*",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

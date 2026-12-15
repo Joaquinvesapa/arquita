@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # apps/landing (Next.js standalone, static marketing site, no DB). Build context: repo root.
-#   docker build -f docker/landing.Dockerfile -t gestion-arca-landing .
+#   docker build -f docker/landing.Dockerfile -t arquita-landing .
 ARG NODE_IMAGE=node:26-slim
 
 FROM ${NODE_IMAGE} AS base
@@ -11,7 +11,7 @@ WORKDIR /repo
 # 1. Prune the monorepo down to what apps/landing needs.
 FROM base AS prune
 COPY . .
-RUN turbo prune @gestion-arca/landing --docker
+RUN turbo prune @arquita/landing --docker
 
 # 2. Install dependencies (cached while manifests/lockfile are unchanged), then build.
 FROM base AS build
@@ -26,7 +26,7 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_LANDING_URL=$NEXT_PUBLIC_LANDING_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN mkdir -p apps/landing/public \
- && pnpm --filter @gestion-arca/landing build
+ && pnpm --filter @arquita/landing build
 
 # 3. Minimal runtime: standalone server + static assets, non-root.
 FROM ${NODE_IMAGE} AS runtime

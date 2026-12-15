@@ -11,9 +11,9 @@ import {
   type OperationContext,
   startJobTracing,
   stopJobTracing,
-} from "@gestion-arca/arca";
-import { credentialsKeyFromEnv } from "@gestion-arca/crypto";
-import { prisma, type OperationJobStep, type Prisma } from "@gestion-arca/db";
+} from "@arquita/arca";
+import { credentialsKeyFromEnv } from "@arquita/crypto";
+import { prisma, type OperationJobStep, type Prisma } from "@arquita/db";
 import type { Browser, BrowserContext } from "playwright";
 
 import { ensureArcaSession, newClientContext, recordJobFailure } from "./arca-session.ts";

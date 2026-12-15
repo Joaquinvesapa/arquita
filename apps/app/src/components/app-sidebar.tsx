@@ -15,8 +15,8 @@ import {
   SlidersHorizontal,
   User,
   Users,
-} from "@gestion-arca/ui/components/sidebar";
-import { ThemeToggle } from "@gestion-arca/ui/components/theme-toggle";
+} from "@arquita/ui/components/sidebar";
+import { ThemeToggle } from "@arquita/ui/components/theme-toggle";
 import { usePathname } from "next/navigation";
 
 import { GuardedLink } from "@/components/guarded-link";

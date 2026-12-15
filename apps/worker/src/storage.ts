@@ -6,7 +6,7 @@ import {
   type ArcaOperation,
   type ArtifactInput,
   type SavedArtifact,
-} from "@gestion-arca/arca";
+} from "@arquita/arca";
 
 /** Reduces an arbitrary name to a single safe path segment. */
 export function sanitizeFileName(name: string): string {

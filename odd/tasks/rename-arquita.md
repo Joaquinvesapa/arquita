@@ -15,8 +15,8 @@ Issue: #140 · Repo: `Joaquinvesapa/arquita` · Stack: `feat/rename-arquita-01` 
 ## Tasks
 
 - [x] **T1** (S1): Rename GitHub repo to `Joaquinvesapa/arquita`, update remote/gh-stack, open `#140` — inline — commit: N/A (repo metadata)
-- [x] **T2** (S2, S3, S4): PR 1 — Rebrand visible UI, metadata, `localStorage` fallback + tests, and live design system — inline — branch: `feat/rename-arquita-01`
-- [ ] **T3** (S5): PR 2 — Rename monorepo scope `@gestion-arca/*` → `@arquita/*`, Dockerfiles, and CI — inline — branch: `feat/rename-arquita-02`
+- [x] **T2** (S2, S3, S4): PR 1 — Rebrand visible UI, metadata, `localStorage` fallback + tests, and live design system — inline — branch: `feat/rename-arquita-01` (`a74163a`)
+- [x] **T3** (S5): PR 2 — Rename monorepo scope `@gestion-arca/*` → `@arquita/*`, Dockerfiles, and CI — inline — branch: `feat/rename-arquita-02`
 - [ ] **T4** (S6): PR 3 — Rename Docker/DB defaults, backup scripts, and live docs + independent verification (`gentle-ai-verify`, Risk: items 1, 5) — inline + verify — branch: `feat/rename-arquita-03`
 - [ ] **T5** (S7): Submit stack, confirm `pr-policy` + `ci` green on all 3 PRs, merge stack to `development`, update local dev DB — inline
 - [ ] **T6** (S7): Release `v0.3.0` (`development` → `main`) and execute clean VPS migration to `/opt/arquita` — inline + user coordination

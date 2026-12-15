@@ -1,7 +1,7 @@
 /**
  * Manual ARCA login test for one client (odd/tasks/arca-login.md, S4).
  *
- *   pnpm --filter @gestion-arca/worker arca:login-test --client <clientId> [--headless] [--fresh]
+ *   pnpm --filter @arquita/worker arca:login-test --client <clientId> [--headless] [--fresh]
  *
  * Reuses the client's saved session when ARCA still accepts it (no clave
  * sent); otherwise logs in once with the stored clave fiscal and saves the new
@@ -11,9 +11,9 @@
  */
 import { parseArgs } from "node:util";
 
-import { ArcaError, browserLaunchOptions } from "@gestion-arca/arca";
-import { credentialsKeyFromEnv } from "@gestion-arca/crypto";
-import { prisma } from "@gestion-arca/db";
+import { ArcaError, browserLaunchOptions } from "@arquita/arca";
+import { credentialsKeyFromEnv } from "@arquita/crypto";
+import { prisma } from "@arquita/db";
 import { chromium } from "playwright";
 
 import { ensureArcaSession, newClientContext, recordJobFailure } from "../arca-session.ts";

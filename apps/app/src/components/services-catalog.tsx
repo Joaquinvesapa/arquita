@@ -1,17 +1,10 @@
 "use client";
 
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { Button, buttonVariants } from "@gestion-arca/ui/components/button";
-import {
-  ArrowRight,
-  LayoutGrid,
-  LoaderCircle,
-  Pin,
-  Search,
-  X,
-} from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { Badge } from "@arquita/ui/components/badge";
+import { Button, buttonVariants } from "@arquita/ui/components/button";
+import { ArrowRight, LayoutGrid, LoaderCircle, Pin, Search, X } from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
 

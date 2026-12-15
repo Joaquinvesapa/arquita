@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { CircleX, Clock, Lock } from "@gestion-arca/ui/components/icons";
+import { Badge } from "@arquita/ui/components/badge";
+import { CircleX, Clock, Lock } from "@arquita/ui/components/icons";
 
 import { CREDENTIAL_STATUS_LABELS, type CredentialStatus } from "@/lib/credential-status";
 

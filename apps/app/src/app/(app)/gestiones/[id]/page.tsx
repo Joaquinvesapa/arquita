@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { buttonVariants } from "@gestion-arca/ui/components/button";
+import { Badge } from "@arquita/ui/components/badge";
+import { buttonVariants } from "@arquita/ui/components/button";
 import {
   ArrowLeft,
   CircleX,
@@ -7,8 +7,8 @@ import {
   Info,
   LoaderCircle,
   TriangleAlert,
-} from "@gestion-arca/ui/components/icons";
-import { cn } from "@gestion-arca/ui/lib/utils";
+} from "@arquita/ui/components/icons";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 

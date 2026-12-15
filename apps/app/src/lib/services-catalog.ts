@@ -1,5 +1,5 @@
 // Pure catalog metadata, client readiness counting, and pin-partition rules for /servicios.
-// Keep free of @gestion-arca/arca imports so client components can import it safely.
+// Keep free of @arquita/arca imports so client components can import it safely.
 import { blockReason } from "./gestion-form.ts";
 import {
   CCMA_OPERATION_ID,

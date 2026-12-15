@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { decryptSecret } from "@gestion-arca/crypto";
+import { decryptSecret } from "@arquita/crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -25,7 +25,7 @@ describe.skipIf(!enabled)("clients data access (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `t3-a-${run}`;
   const userB = `t3-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let clients: typeof import("./clients.ts");
 
   async function createFor(userId: string, cuit: string, name?: string) {
@@ -35,7 +35,7 @@ describe.skipIf(!enabled)("clients data access (database)", () => {
   }
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     clients = await import("./clients.ts");
     await Promise.all(
       [userA, userB].map((id) =>

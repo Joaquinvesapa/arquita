@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { parseKey } from "@gestion-arca/crypto";
+import { parseKey } from "@arquita/crypto";
 import { z } from "zod";
 
 const ROOT_ENV = resolve(import.meta.dirname, "../../../.env");

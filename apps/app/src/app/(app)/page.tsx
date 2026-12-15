@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@gestion-arca/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@arquita/ui/components/card";
 
 import { requireUser } from "@/lib/session";
 

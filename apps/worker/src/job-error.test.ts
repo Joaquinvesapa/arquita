@@ -1,4 +1,4 @@
-import { ArcaError } from "@gestion-arca/arca";
+import { ArcaError } from "@arquita/arca";
 import { describe, expect, it } from "vitest";
 
 import { jobErrorCode } from "./job-error.ts";

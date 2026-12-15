@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, buttonVariants } from "@gestion-arca/ui/components/button";
+import { Button, buttonVariants } from "@arquita/ui/components/button";
 import {
   ArrowLeft,
   CircleAlert,
@@ -12,10 +12,10 @@ import {
   Key,
   Lock,
   ShieldCheck,
-} from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { Label } from "@gestion-arca/ui/components/label";
-import { cn } from "@gestion-arca/ui/lib/utils";
+} from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { Label } from "@arquita/ui/components/label";
+import { cn } from "@arquita/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";

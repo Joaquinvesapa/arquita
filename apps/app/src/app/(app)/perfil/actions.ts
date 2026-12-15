@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 

@@ -66,7 +66,7 @@ const TABLE = "div#contenedor";
 const P02_URL = /P02_ctacte\.asp/i;
 const P04_URL = /P04_ctacte\.asp/i;
 const OLDER = "#mas0";
-const STALE_MARK = "data-gestion-arca-stale";
+const STALE_MARK = "data-arquita-stale";
 const HEADER_CUIT = /CUIT:\s*(\d{2}-?\d{8}-?\d)/i;
 /** Safety cap on table pages: a ≤ 48-month period fits in one page with rango 48. */
 const MAX_PAGES = 10;

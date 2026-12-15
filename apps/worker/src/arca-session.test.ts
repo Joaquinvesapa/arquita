@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 
-import { ArcaError, type ArcaErrorCode } from "@gestion-arca/arca";
-import { encryptSecret } from "@gestion-arca/crypto";
+import { ArcaError, type ArcaErrorCode } from "@arquita/arca";
+import { encryptSecret } from "@arquita/crypto";
 import { describe, expect, it } from "vitest";
 
 import {

@@ -1,6 +1,6 @@
 import "server-only";
-import { encryptSecret } from "@gestion-arca/crypto";
-import { prisma, Prisma, type IvaCondition } from "@gestion-arca/db";
+import { encryptSecret } from "@arquita/crypto";
+import { prisma, Prisma, type IvaCondition } from "@arquita/db";
 
 import {
   CLIENT_NOT_FOUND,

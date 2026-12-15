@@ -5,7 +5,7 @@ import {
   CCMA_OPERATION,
   ccmaPeriodPresets,
   getOperation,
-} from "@gestion-arca/arca";
+} from "@arquita/arca";
 import { notFound } from "next/navigation";
 
 import { GestionLauncher } from "@/components/gestion-launcher";

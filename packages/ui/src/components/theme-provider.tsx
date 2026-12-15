@@ -1,6 +1,6 @@
 "use client";
 
-import { prePaintScriptType } from "@gestion-arca/ui/components/pre-paint-script";
+import { prePaintScriptType } from "@arquita/ui/components/pre-paint-script";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import * as React from "react";
 

@@ -1,7 +1,7 @@
 import { formatDateTime } from "./client-labels.ts";
 import type { ActiveCheck, PhaseState } from "./credential-check.ts";
 
-// No imports from @gestion-arca/arca here: client components import this file, and the
+// No imports from @arquita/arca here: client components import this file, and the
 // package index pulls Node-only modules into the browser bundle.
 
 /**

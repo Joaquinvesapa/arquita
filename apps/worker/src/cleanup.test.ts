@@ -19,7 +19,7 @@ const FUTURE = new Date("2027-03-01T00:00:00.000Z");
 describe.skipIf(!enabled)("cleanupExpiredArtifacts (database)", () => {
   const tag = randomUUID().slice(0, 8);
   const userId = `cl-${tag}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let cleanup: typeof import("./cleanup.ts");
   let storage: string;
   let outside: string;
@@ -29,7 +29,7 @@ describe.skipIf(!enabled)("cleanupExpiredArtifacts (database)", () => {
   const logs: string[] = [];
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     cleanup = await import("./cleanup.ts");
     await db.prisma.user.create({
       data: { id: userId, name: userId, email: `${userId}@test.invalid`, username: userId },

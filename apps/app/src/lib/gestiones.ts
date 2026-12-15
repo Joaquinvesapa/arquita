@@ -11,8 +11,8 @@ import {
   getOperation,
   MIS_COMPROBANTES_KINDS,
   MIS_COMPROBANTES_OPERATION,
-} from "@gestion-arca/arca";
-import { prisma, Prisma } from "@gestion-arca/db";
+} from "@arquita/arca";
+import { prisma, Prisma } from "@arquita/db";
 import { z } from "zod";
 
 import type { EnqueueOperationJob } from "./credential-checks.ts";

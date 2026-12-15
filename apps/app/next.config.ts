@@ -13,12 +13,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: monorepoRoot,
   turbopack: { root: monorepoRoot },
-  transpilePackages: [
-    "@gestion-arca/ui",
-    "@gestion-arca/db",
-    "@gestion-arca/crypto",
-    "@gestion-arca/arca",
-  ],
+  transpilePackages: ["@arquita/ui", "@arquita/db", "@arquita/crypto", "@arquita/arca"],
   poweredByHeader: false,
 };
 
