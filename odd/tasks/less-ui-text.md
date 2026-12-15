@@ -14,15 +14,15 @@ Branch: `docs/less-ui-text`. Design: `design/menos-texto/`.
 
 ## Tasks
 
-- T1 (S3) rule in `AGENTS.md`, `docs/design-system.md#ui-copy-less-text`, `design/system.md` — inline — done, uncommitted
+- T1 (S3) rule in `AGENTS.md`, `docs/design-system.md#ui-copy-less-text`, `design/system.md` — inline — done `ecc1c6a`
 - T2 (S2) copy inventory per screen with keep / popover / delete — explore — done (`/tmp/menos-texto-gen/inventory.md`)
-- T3 (S1, S4, S5) design `design/menos-texto/`: one artboard per screen, before/after — inline 01-02, workers 03-13 — done (13 artboards built, screenshots checked both modes)
+- T3 (S1, S4, S5) design `design/menos-texto/`: one artboard per screen, before/after — inline 01-02, workers 03-13 — done `69bf44d` (13 artboards built, screenshots checked both modes)
 - T4 (S5, S6) user approval of the design — done (L6)
 - T5 (S1, S2, S4, S6) implement approved copy cuts, split:
-  - T5a `InfoPopover` in `@arquita/ui` (radix-ui Popover, already a dependency) — inline
-  - T5b clientes: ficha, formulario, lista, credential, relations, constancias, active toggle (artboards 01, 07, 08, 13 parts) — worker
-  - T5c servicios: launcher + ccma-setup + catalog (artboards 02-06, launch dialogs in 13); catalog card descriptions unchanged (S6) — worker
-  - T5d gestiones + perfil + panel + login (artboards 09-12, retry dialog in 13) — worker
+  - T5a `InfoPopover` in `@arquita/ui` (radix-ui Popover, already a dependency) — inline — done `c143271`
+  - T5b clientes: ficha, formulario, lista, credential, relations, constancias, active toggle (artboards 01, 07, 08, 13 parts) — worker — done `6981ee1`
+  - T5c servicios: launcher + ccma-setup + catalog (artboards 02-06, launch dialogs in 13); catalog card descriptions unchanged (S6) — worker — done `f7016ae`
+  - T5d gestiones + perfil + panel + login (artboards 09-12, retry dialog in 13) — worker + inline `retention-copy.ts` — done `1248f67`
 
 ## Log
 
@@ -32,3 +32,5 @@ Branch: `docs/less-ui-text`. Design: `design/menos-texto/`.
 - L4: Design `design/menos-texto/` built from `_src/parts/*.html` by `_src/build.mjs` (shared shell, Antes/Después toggle; classes `cut` / `pop` / `short` + `new`, `{{info:…}}` popover). Artboards: 01 cliente ficha, 02 servicio constancia (inline); 03-06 servicios, 07-10 clientes/perfil/panel/login, 11-13 gestiones and dialogs (workers).
 - L5: Worker deviations from the inventory to confirm at approval: Datos registrales panel cut entirely (subtitle "Un PDF por persona · se guarda 183 días."); CCMA 48-month limit to (i); catalog card descriptions drop the file format; launch confirm drops the "Trabajos" row; "Volver a Servicios"/"Volver a Gestiones" cut (breadcrumb); client detail loses "Cargado el". Unverified copy: profile email error "Ingresá tu email.", duration estimates.
 - L6: Bueno me gustan todos los cambios solamente lo unico que quiero dejar son las descripciones en las cards de los servicios, eso si se queda, el resto hacelo como lo propusiste, vamos nomas
+- L7: Decisions outside the design, taken by analogy: in-progress job notes, footnotes and ZIP help cut for every operation; FilesDeletedCallout bodies one line for every operation; launcher-only `LAUNCHER_BLOCK_MESSAGES` so the shared no-key message stays; clave-rejected relations box keeps only its title.
+- L8: Checks: `pnpm check` exit 0 (353 passed, DB tests skipped there); DB tests with `CLIENTS_DB_TEST=1` against dev Postgres: 7 files, 103 passed. Live `/login` checked on :3001. Screens behind login not checked in a browser (no test credentials).
