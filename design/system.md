@@ -1,4 +1,4 @@
-# Design system — gestion-arca
+# Design system — Arquita
 
 > **Status:** synced from `packages/ui/src/styles/globals.css`, `apps/app/src/app/layout.tsx`, and `packages/ui/src/components/*`.
 > Chosen direction: `design/design-system-directions/07-lavanda-y-violeta.html`; shell layout: `design/layout-centrado/02-marco-unico.html`; shell surfaces: `design/sidebar-transparente/03-navegacion-sobre-el-fondo.html` (the shell navigation sits on `--background`, so there is no sidebar background token).
