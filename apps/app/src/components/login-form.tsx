@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@arquita/ui/components/brand-mark";
 import { Button } from "@arquita/ui/components/button";
 import {
   Card,
@@ -56,9 +57,9 @@ export function LoginForm() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary font-serif text-lg text-sidebar-primary-foreground italic"
+          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"
         >
-          A
+          <BrandMark />
         </span>
         <span className="font-serif text-xl font-semibold">Arquita</span>
       </div>

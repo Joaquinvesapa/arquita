@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@arquita/ui/components/brand-mark";
 import {
   Folder,
   History,
@@ -47,7 +48,7 @@ export function AppSidebar({
         brand={
           <GuardedLink href="/" className="sb-brand">
             <span className="sb-stamp" aria-hidden="true">
-              A
+              <BrandMark />
             </span>
             <SidebarLabel>Arquita</SidebarLabel>
           </GuardedLink>

@@ -1,4 +1,5 @@
 import { Badge } from "@arquita/ui/components/badge";
+import { BrandMark } from "@arquita/ui/components/brand-mark";
 import { Button } from "@arquita/ui/components/button";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001";
@@ -9,9 +10,9 @@ export default function HomePage() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary font-serif text-lg text-sidebar-primary-foreground italic"
+          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"
         >
-          A
+          <BrandMark />
         </span>
         <span className="font-serif text-xl font-semibold">Arquita</span>
       </div>
