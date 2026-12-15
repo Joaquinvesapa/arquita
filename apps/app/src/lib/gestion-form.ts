@@ -78,6 +78,12 @@ export const BLOCK_MESSAGES: Record<BlockReason, string> = {
   rejected: "ARCA rechazó su clave fiscal. Cargá la clave nueva en su ficha.",
 };
 
+/** The launcher's short line under a blocked client (design/menos-texto 03-05). */
+export const LAUNCHER_BLOCK_MESSAGES: Record<BlockReason, string> = {
+  ...BLOCK_MESSAGES,
+  "no-key": "Cargá su clave en la ficha.",
+};
+
 /** Why a client cannot be part of a gestión; null when it can run. */
 export function blockReason(
   client: Pick<FormClient, "active" | "hasCredential" | "credentialStatus">,
