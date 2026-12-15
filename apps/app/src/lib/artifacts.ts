@@ -3,7 +3,7 @@ import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 import { Zip, ZipDeflate } from "fflate";
 
 import { isPublicOperation, publicOperationIds } from "./gestion-operations.ts";

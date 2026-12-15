@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { CircleX, Clock, LoaderCircle, TriangleAlert } from "@gestion-arca/ui/components/icons";
+import { Badge } from "@arquita/ui/components/badge";
+import { CircleX, Clock, LoaderCircle, TriangleAlert } from "@arquita/ui/components/icons";
 
 import { CircleCheckIcon, HourglassIcon } from "@/components/gestion-icons";
 import { OVERALL_LABELS, phaseLabel, type OverallState, type Phase } from "@/lib/gestion-states";

@@ -1,5 +1,5 @@
 {
-  "name": "@gestion-arca/db",
+  "name": "@arquita/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "prisma": "7.10.1"
   },
   "devDependencies": {
-    "@gestion-arca/config": "workspace:*",
+    "@arquita/config": "workspace:*",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "typescript": "^7.0.2"

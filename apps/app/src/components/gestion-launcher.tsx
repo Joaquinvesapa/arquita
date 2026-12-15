@@ -9,9 +9,9 @@ import {
   AlertDialogFooter,
   AlertDialogIcon,
   AlertDialogTitle,
-} from "@gestion-arca/ui/components/alert-dialog";
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { Button, buttonVariants } from "@gestion-arca/ui/components/button";
+} from "@arquita/ui/components/alert-dialog";
+import { Badge } from "@arquita/ui/components/badge";
+import { Button, buttonVariants } from "@arquita/ui/components/button";
 import {
   CircleAlert,
   CircleX,
@@ -23,10 +23,10 @@ import {
   Search,
   ShieldCheck,
   Users,
-} from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { Play } from "@gestion-arca/ui/components/sidebar";
-import { cn } from "@gestion-arca/ui/lib/utils";
+} from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { Play } from "@arquita/ui/components/sidebar";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";

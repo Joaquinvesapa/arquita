@@ -1,12 +1,7 @@
-import {
-  isArcaSessionAlive,
-  loginToArca,
-  type ArcaError,
-  type LoginThrottle,
-} from "@gestion-arca/arca";
-import { decryptSecret, encryptSecret } from "@gestion-arca/crypto";
-import type { OperationJobStep, Prisma } from "@gestion-arca/db";
-import { prisma } from "@gestion-arca/db";
+import { isArcaSessionAlive, loginToArca, type ArcaError, type LoginThrottle } from "@arquita/arca";
+import { decryptSecret, encryptSecret } from "@arquita/crypto";
+import type { OperationJobStep, Prisma } from "@arquita/db";
+import { prisma } from "@arquita/db";
 import type { Browser, BrowserContext, Page } from "playwright";
 
 export type ArcaStorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;

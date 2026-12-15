@@ -21,7 +21,7 @@ describe.skipIf(!enabled)("artifact download routes (database)", () => {
   const tag = randomUUID().slice(0, 8);
   const userA = `rt-a-${tag}`;
   const userB = `rt-b-${tag}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let storage: string;
   let outside: string;
   let previousStorageDir: string | undefined;
@@ -29,7 +29,7 @@ describe.skipIf(!enabled)("artifact download routes (database)", () => {
   let jobId: string;
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     const clients = await import("./clients.ts");
     await Promise.all(
       [userA, userB].map((id) =>

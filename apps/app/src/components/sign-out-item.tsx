@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, SidebarButton } from "@gestion-arca/ui/components/sidebar";
+import { LogOut, SidebarButton } from "@arquita/ui/components/sidebar";
 import * as React from "react";
 
 import { signOutAction } from "@/app/actions";

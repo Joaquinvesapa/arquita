@@ -37,7 +37,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `ge-a-${run}`;
   const userB = `ge-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let clients: typeof import("./clients.ts");
   let gestiones: typeof import("./gestiones.ts");
 
@@ -88,7 +88,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
   const ok = () => vi.fn<EnqueueOperationJob>(() => Promise.resolve());
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     clients = await import("./clients.ts");
     gestiones = await import("./gestiones.ts");
     await Promise.all(

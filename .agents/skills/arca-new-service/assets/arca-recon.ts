@@ -20,9 +20,9 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
-import { ArcaError, browserLaunchOptions, pause, STEP_PAUSE_MS } from "@gestion-arca/arca";
-import { credentialsKeyFromEnv } from "@gestion-arca/crypto";
-import { prisma } from "@gestion-arca/db";
+import { ArcaError, browserLaunchOptions, pause, STEP_PAUSE_MS } from "@arquita/arca";
+import { credentialsKeyFromEnv } from "@arquita/crypto";
+import { prisma } from "@arquita/db";
 import { chromium, type Page } from "playwright";
 
 import { ensureArcaSession, newClientContext } from "../src/arca-session.ts";

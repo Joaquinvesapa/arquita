@@ -1,5 +1,5 @@
-import { SYNC_RELATIONS_OPERATION } from "@gestion-arca/arca";
-import type { Prisma } from "@gestion-arca/db";
+import { SYNC_RELATIONS_OPERATION } from "@arquita/arca";
+import type { Prisma } from "@arquita/db";
 
 export { SYNC_RELATIONS_OPERATION };
 import { z } from "zod";

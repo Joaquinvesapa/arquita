@@ -1,7 +1,7 @@
 import { realpath, unlink } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 import type { PgBoss } from "pg-boss";
 
 /** pg-boss queue of the daily retention cleanup. */

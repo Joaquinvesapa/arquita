@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarButton } from "@gestion-arca/ui/components/sidebar";
+import { SidebarButton } from "@arquita/ui/components/sidebar";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import * as React from "react";

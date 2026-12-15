@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # apps/app (Next.js standalone). Build context: repo root.
-#   docker build -f docker/app.Dockerfile -t gestion-arca-app .
+#   docker build -f docker/app.Dockerfile -t arquita-app .
 # Node 26 has no bundled corepack, so pnpm is pinned via npm (same as packageManager).
 ARG NODE_IMAGE=node:26-slim
 
@@ -12,7 +12,7 @@ WORKDIR /repo
 # 1. Prune the monorepo down to what apps/app needs.
 FROM base AS prune
 COPY . .
-RUN turbo prune @gestion-arca/app --docker
+RUN turbo prune @arquita/app --docker
 
 # 2. Install dependencies (cached while manifests/lockfile are unchanged), then build.
 FROM base AS build
@@ -26,9 +26,9 @@ ARG NEXT_PUBLIC_LANDING_URL=http://localhost:3000
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_LANDING_URL=$NEXT_PUBLIC_LANDING_URL \
     NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @gestion-arca/db db:generate \
+RUN pnpm --filter @arquita/db db:generate \
  && mkdir -p apps/app/public \
- && pnpm --filter @gestion-arca/app build
+ && pnpm --filter @arquita/app build
 
 # 3. Operator CLI to create accountant accounts (there is no public sign-up).
 #    Not part of the running stack; used via the compose `tools` profile:

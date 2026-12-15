@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Working guide for AI agents and humans in `gestion-arca`. Read it before any change. It
+Working guide for AI agents and humans in `arquita`. Read it before any change. It
 says what the project is, what it is built with, and the rules every change follows. Details
 live in the linked docs; this file is the entry point.
 
@@ -163,7 +163,7 @@ Every doc is written for two readers at once, a human and an agent:
 ## UI design
 
 1. **Respect the design system.** Tokens live in `packages/ui/src/styles/globals.css`; use the
-   Tailwind classes that map to them, never loose hex values. Build with `@gestion-arca/ui`
+   Tailwind classes that map to them, never loose hex values. Build with `@arquita/ui`
    components. Reference: [`docs/design-system.md`](docs/design-system.md).
 2. **Use the design skills:** `gentle-design` (design directions under `design/<slug>/`),
    `gentle-ui-design` (UX quality) and `design-taste-frontend` (visual taste, mainly for the
@@ -208,15 +208,15 @@ in a checkout another agent is using. Start your own worktree from `development`
 
 ```bash
 git fetch origin
-git worktree add ../gestion-arca-<topic> -b <prefix>/<topic> origin/development
-git -C ../gestion-arca-<topic> branch --unset-upstream   # avoid pushing to development by mistake
+git worktree add ../arquita-<topic> -b <prefix>/<topic> origin/development
+git -C ../arquita-<topic> branch --unset-upstream   # avoid pushing to development by mistake
 ```
 
-Remove it after the PR merges: `git worktree remove ../gestion-arca-<topic>`.
+Remove it after the PR merges: `git worktree remove ../arquita-<topic>`.
 
 ## Security
 
-- A clave fiscal is only stored encrypted with `@gestion-arca/crypto` (`aad` = client id). It is
+- A clave fiscal is only stored encrypted with `@arquita/crypto` (`aad` = client id). It is
   never logged and never sent back to the browser.
 - `proxy.ts` only does an optimistic redirect; every page and server action validates the
   session with `getAuth().api.getSession(...)`.

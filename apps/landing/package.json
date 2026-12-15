@@ -1,5 +1,5 @@
 {
-  "name": "@gestion-arca/landing",
+  "name": "@arquita/landing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,13 +10,13 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@gestion-arca/ui": "workspace:*",
+    "@arquita/ui": "workspace:*",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@gestion-arca/config": "workspace:*",
+    "@arquita/config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

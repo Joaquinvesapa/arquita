@@ -1,7 +1,7 @@
 "use client";
 
-import { buttonVariants } from "@gestion-arca/ui/components/button";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { buttonVariants } from "@arquita/ui/components/button";
+import { cn } from "@arquita/ui/lib/utils";
 import { type VariantProps } from "class-variance-authority";
 import { TriangleAlert } from "lucide-react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";

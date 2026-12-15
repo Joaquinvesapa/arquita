@@ -20,10 +20,10 @@ function backfillSql(): string {
 
 describe.skipIf(!enabled)("artifact_retention migration backfill (database)", () => {
   const userId = `bf-${randomUUID().slice(0, 8)}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
   });
 
   afterAll(async () => {

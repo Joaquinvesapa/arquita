@@ -11,10 +11,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@gestion-arca/ui/components",
-    "utils": "@gestion-arca/ui/lib/utils",
-    "hooks": "@gestion-arca/ui/hooks",
-    "lib": "@gestion-arca/ui/lib",
-    "ui": "@gestion-arca/ui/components"
+    "components": "@arquita/ui/components",
+    "utils": "@arquita/ui/lib/utils",
+    "hooks": "@arquita/ui/hooks",
+    "lib": "@arquita/ui/lib",
+    "ui": "@arquita/ui/components"
   }
 }

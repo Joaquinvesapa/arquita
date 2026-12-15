@@ -1,5 +1,5 @@
 {
-  "name": "@gestion-arca/worker",
+  "name": "@arquita/worker",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,15 +11,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gestion-arca/arca": "workspace:*",
-    "@gestion-arca/crypto": "workspace:*",
-    "@gestion-arca/db": "workspace:*",
+    "@arquita/arca": "workspace:*",
+    "@arquita/crypto": "workspace:*",
+    "@arquita/db": "workspace:*",
     "pg-boss": "^12.40.0",
     "playwright": "^1.65.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@gestion-arca/config": "workspace:*",
+    "@arquita/config": "workspace:*",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

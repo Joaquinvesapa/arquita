@@ -1,4 +1,4 @@
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 import { revalidatePath } from "next/cache";
 
 import { AVATAR_MAX_BYTES, AvatarError, avatarUrl, processAvatar } from "@/lib/avatar";

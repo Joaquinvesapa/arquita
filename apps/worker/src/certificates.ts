@@ -1,5 +1,5 @@
-import type { SavedArtifact } from "@gestion-arca/arca";
-import type { Prisma } from "@gestion-arca/db";
+import type { SavedArtifact } from "@arquita/arca";
+import type { Prisma } from "@arquita/db";
 import { z } from "zod";
 
 /** Id of the operation whose documents are stored as RegistrationCertificate rows. */

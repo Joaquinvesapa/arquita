@@ -4,9 +4,14 @@ import type { LauncherClient } from "./gestion-states.ts";
 import {
   buildServiceCatalog,
   filterAndPartitionServices,
+  isPinnedStorageKey,
+  LEGACY_PIN_STORAGE_PREFIX,
   parsePinnedIds,
+  PIN_STORAGE_PREFIX,
+  readPinnedServicesRaw,
   serviceCategories,
   togglePinnedId,
+  writePinnedServices,
   type ServiceCatalogItem,
 } from "./services-catalog.ts";
 
@@ -106,7 +111,7 @@ describe("buildServiceCatalog", () => {
     ]);
   });
 
-  it("provides sensible fallback metadata for future operations registered in @gestion-arca/arca", () => {
+  it("provides sensible fallback metadata for future operations registered in @arquita/arca", () => {
     const catalog = buildServiceCatalog(
       [{ id: "future-op", label: "Consultar algo", description: "Algo de ARCA." }],
       [makeClient()],
@@ -260,6 +265,40 @@ describe("pinned storage helpers", () => {
     ]);
     expect(togglePinnedId(start, "mis-comprobantes")).toEqual([]);
     expect(start).toEqual(["mis-comprobantes"]);
+  });
+
+  it("reads from the new arquita key first and falls back to the legacy gestion-arca key", () => {
+    const map = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => map.get(key) ?? null,
+      setItem: (key: string, value: string) => void map.set(key, value),
+      removeItem: (key: string) => void map.delete(key),
+    };
+
+    expect(PIN_STORAGE_PREFIX).toBe("arquita:pinned-services:");
+    expect(LEGACY_PIN_STORAGE_PREFIX).toBe("gestion-arca:pinned-services:");
+    expect(readPinnedServicesRaw(storage, "u1")).toBe("");
+
+    // Legacy value is read when the new key is absent
+    map.set("gestion-arca:pinned-services:u1", '["mis-comprobantes"]');
+    expect(readPinnedServicesRaw(storage, "u1")).toBe('["mis-comprobantes"]');
+
+    // Writing persists under the new key and removes the legacy key
+    writePinnedServices(storage, "u1", ["mis-comprobantes", "ccma"]);
+    expect(map.get("arquita:pinned-services:u1")).toBe('["mis-comprobantes","ccma"]');
+    expect(map.has("gestion-arca:pinned-services:u1")).toBe(false);
+    expect(readPinnedServicesRaw(storage, "u1")).toBe('["mis-comprobantes","ccma"]');
+
+    // Explicit empty array under the new key takes precedence over any legacy key
+    map.set("gestion-arca:pinned-services:u1", '["ccma"]');
+    map.set("arquita:pinned-services:u1", "[]");
+    expect(readPinnedServicesRaw(storage, "u1")).toBe("[]");
+
+    // Storage event matcher recognizes both prefixes
+    expect(isPinnedStorageKey("arquita:pinned-services:u1")).toBe(true);
+    expect(isPinnedStorageKey("gestion-arca:pinned-services:u1")).toBe(true);
+    expect(isPinnedStorageKey("theme")).toBe(false);
+    expect(isPinnedStorageKey(null)).toBe(true);
   });
 });
 

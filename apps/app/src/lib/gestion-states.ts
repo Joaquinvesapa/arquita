@@ -1,13 +1,13 @@
-// Pure helpers for the gestiones list and detail. No imports from @gestion-arca/arca.
+// Pure helpers for the gestiones list and detail. No imports from @arquita/arca.
 import type { FormClient, FormPerson } from "./gestion-form.ts";
 
-/** Id of the constancia operation (same string as CONSTANCIA_INSCRIPCION_OPERATION in @gestion-arca/arca). */
+/** Id of the constancia operation (same string as CONSTANCIA_INSCRIPCION_OPERATION in @arquita/arca). */
 export const CONSTANCIA_OPERATION_ID = "constancia-inscripcion";
 
-/** Id of the Datos registrales operation (same string as DATOS_REGISTRALES_OPERATION in @gestion-arca/arca). */
+/** Id of the Datos registrales operation (same string as DATOS_REGISTRALES_OPERATION in @arquita/arca). */
 export const DATOS_REGISTRALES_OPERATION_ID = "datos-registrales";
 
-/** Id of the CCMA operation (same string as CCMA_OPERATION in @gestion-arca/arca). */
+/** Id of the CCMA operation (same string as CCMA_OPERATION in @arquita/arca). */
 export const CCMA_OPERATION_ID = "ccma";
 
 /**
@@ -124,7 +124,7 @@ const RETRYABLE_CODES: ReadonlySet<string> = new Set([
 
 /**
  * Jobs failed before `errorCode` existed have a null code: for those only, the message of
- * the errors in @gestion-arca/arca (ARCA_UNAVAILABLE, BROWSER_CRASHED) and of the enqueue
+ * the errors in @arquita/arca (ARCA_UNAVAILABLE, BROWSER_CRASHED) and of the enqueue
  * failure decides.
  */
 export const ENQUEUE_FAILED_MESSAGE = "No pudimos poner el trabajo en la cola. Probá de nuevo.";
@@ -339,7 +339,7 @@ export function operationTitle(id: string, label: string): string {
 // CCMA (design/ccma/01-configuracion-arriba.html and 04-gestion-ccma.html)
 // ---------------------------------------------------------------------------------------
 
-/** What the accountant can get per person (same values as CCMA_OUTPUTS in @gestion-arca/arca). */
+/** What the accountant can get per person (same values as CCMA_OUTPUTS in @arquita/arca). */
 export type CcmaOutputChoice = "xlsx" | "pdf";
 
 export const CCMA_OUTPUT_LABELS: Record<CcmaOutputChoice, string> = {

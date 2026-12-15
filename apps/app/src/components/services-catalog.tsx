@@ -1,17 +1,10 @@
 "use client";
 
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { Button, buttonVariants } from "@gestion-arca/ui/components/button";
-import {
-  ArrowRight,
-  LayoutGrid,
-  LoaderCircle,
-  Pin,
-  Search,
-  X,
-} from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { Badge } from "@arquita/ui/components/badge";
+import { Button, buttonVariants } from "@arquita/ui/components/button";
+import { ArrowRight, LayoutGrid, LoaderCircle, Pin, Search, X } from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
 
@@ -19,9 +12,12 @@ import { FileIcon, SheetIcon } from "@/components/gestion-icons";
 import { ProgressBar } from "@/components/gestion-status";
 import {
   filterAndPartitionServices,
+  isPinnedStorageKey,
   parsePinnedIds,
+  readPinnedServicesRaw,
   serviceCategories,
   togglePinnedId,
+  writePinnedServices,
   type ServiceCatalogItem,
   type ServiceIconName,
 } from "@/lib/services-catalog";
@@ -36,7 +32,6 @@ export interface RunningRunSummary {
   icon: ServiceIconName;
 }
 
-const PIN_STORAGE_PREFIX = "gestion-arca:pinned-services:";
 const CHIP_PRESSED =
   "aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-foreground";
 const SPIN = "animate-spin motion-reduce:animate-none";
@@ -46,7 +41,7 @@ const pinListeners = new Set<() => void>();
 function subscribePinned(callback: () => void): () => void {
   pinListeners.add(callback);
   const onStorage = (event: StorageEvent) => {
-    if (!event.key || event.key.startsWith(PIN_STORAGE_PREFIX)) callback();
+    if (isPinnedStorageKey(event.key)) callback();
   };
   window.addEventListener("storage", onStorage);
   return () => {
@@ -55,19 +50,19 @@ function subscribePinned(callback: () => void): () => void {
   };
 }
 
-function readPinnedRaw(storageKey: string): string {
+function readPinnedRaw(userId: string): string {
   try {
-    return window.localStorage.getItem(storageKey) ?? "";
+    return readPinnedServicesRaw(window.localStorage, userId);
   } catch {
     return "";
   }
 }
 
-function writePinnedIds(storageKey: string, ids: readonly string[]): void {
+function writePinnedIds(userId: string, ids: readonly string[]): void {
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(ids));
+    writePinnedServices(window.localStorage, userId, ids);
   } catch {
-    // Ignore storage write errors (e.g., private browsing).
+    // Ignore storage access errors (e.g., private browsing).
   }
   for (const listener of pinListeners) listener();
 }
@@ -96,11 +91,10 @@ export function ServicesCatalog({
   services: ServiceCatalogItem[];
   runningRuns: RunningRunSummary[];
 }) {
-  const storageKey = `${PIN_STORAGE_PREFIX}${userId}`;
   const validIds = React.useMemo(() => new Set(services.map((s) => s.id)), [services]);
   const rawPinned = React.useSyncExternalStore(
     subscribePinned,
-    () => readPinnedRaw(storageKey),
+    () => readPinnedRaw(userId),
     () => "",
   );
   const pinnedIds = React.useMemo(
@@ -112,7 +106,7 @@ export function ServicesCatalog({
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   function handleTogglePin(id: string) {
-    writePinnedIds(storageKey, togglePinnedId(pinnedIds, id));
+    writePinnedIds(userId, togglePinnedId(pinnedIds, id));
   }
 
   function resetFilters() {

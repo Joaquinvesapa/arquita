@@ -3,7 +3,7 @@ import {
   OPERATION_JOB_QUEUE,
   OPERATION_JOB_QUEUE_OPTIONS,
   operationJobSendOptions,
-} from "@gestion-arca/arca";
+} from "@arquita/arca";
 import { PgBoss } from "pg-boss";
 
 import type { EnqueueOperationJob } from "./credential-checks.ts";

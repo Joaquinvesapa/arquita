@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { SidebarTrigger } from "@gestion-arca/ui/components/sidebar";
+import { Badge } from "@arquita/ui/components/badge";
+import { SidebarTrigger } from "@arquita/ui/components/sidebar";
 
 import { GuardedLink } from "@/components/guarded-link";
 import { BreadcrumbSlot } from "@/components/shell-slot";
@@ -29,10 +29,10 @@ export function TopBar({ displayName, initials, imageUrl, incomplete = false }: 
         className="flex flex-none items-center gap-2.5 font-serif text-[17px] font-semibold whitespace-nowrap text-foreground no-underline lg:hidden"
       >
         <span className="grid size-8 flex-none place-items-center rounded-xl bg-sidebar-primary text-base text-sidebar-primary-foreground italic">
-          g
+          A
         </span>
         {/* Phones keep only the stamp so the user chip fits. */}
-        <span className="max-sm:hidden">gestión arca</span>
+        <span className="max-sm:hidden">Arquita</span>
       </GuardedLink>
       <BreadcrumbSlot />
       <div className="ml-auto flex min-w-0 items-center gap-3">

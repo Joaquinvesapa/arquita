@@ -12,7 +12,7 @@ const SESSION_EXPIRED = "Tu sesión venció. Volvé a iniciar sesión.";
 const PROFILE_INCOMPLETE = "Completá tu perfil para lanzar gestiones.";
 const BAD_INPUT = "No pudimos pedir la constancia. Probá de nuevo.";
 
-/** Same id as the operation in @gestion-arca/arca; not imported so this stays light. */
+/** Same id as the operation in @arquita/arca; not imported so this stays light. */
 const CONSTANCIA_OPERATION = "constancia-inscripcion";
 
 const requestSchema = z.object({

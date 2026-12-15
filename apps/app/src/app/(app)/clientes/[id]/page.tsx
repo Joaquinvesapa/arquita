@@ -1,5 +1,5 @@
-import { buttonVariants } from "@gestion-arca/ui/components/button";
-import { Pencil } from "@gestion-arca/ui/components/icons";
+import { buttonVariants } from "@arquita/ui/components/button";
+import { Pencil } from "@arquita/ui/components/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 

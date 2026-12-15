@@ -22,7 +22,7 @@ const storedPdf = (path: string) => ({ ...pdf(path), deleteAfter: DELETE_AFTER }
 describe.skipIf(!enabled)("commitJobSuccess (database)", () => {
   const tag = randomUUID().slice(0, 8);
   const userId = `rj-${tag}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let runJob: typeof import("./run-job.ts");
   let clientId: string;
   let runId: string;
@@ -53,7 +53,7 @@ describe.skipIf(!enabled)("commitJobSuccess (database)", () => {
   });
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     runJob = await import("./run-job.ts");
     await db.prisma.user.create({
       data: { id: userId, name: userId, email: `${userId}@test.invalid`, username: userId },

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { cn } from "@arquita/ui/lib/utils";
 import { Menu, X } from "lucide-react";
 import * as React from "react";
 

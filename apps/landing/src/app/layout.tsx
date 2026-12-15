@@ -1,4 +1,4 @@
-import { ThemeProvider } from "@gestion-arca/ui/components/theme-provider";
+import { ThemeProvider } from "@arquita/ui/components/theme-provider";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Source_Serif_4 } from "next/font/google";
 
@@ -13,7 +13,7 @@ const fontMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "gestion-arca — Automatizá ARCA para todos tus clientes",
+  title: "Arquita — Automatizá ARCA para todos tus clientes",
   description: "Gestiones masivas en ARCA para estudios contables.",
 };
 

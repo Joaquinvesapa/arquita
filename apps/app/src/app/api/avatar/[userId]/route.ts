@@ -1,4 +1,4 @@
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 
 import { getSessionUser } from "@/lib/session";
 

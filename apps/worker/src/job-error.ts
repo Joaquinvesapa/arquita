@@ -1,4 +1,4 @@
-import { ArcaError } from "@gestion-arca/arca";
+import { ArcaError } from "@arquita/arca";
 
 /** Stored on a job that was interrupted by a worker shutdown. */
 export const INTERRUPTED_CODE = "INTERRUPTED";

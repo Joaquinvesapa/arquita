@@ -1,4 +1,4 @@
-// Pure date math, no imports from @gestion-arca/arca: the "Nueva gestión" form (a client
+// Pure date math, no imports from @arquita/arca: the "Nueva gestión" form (a client
 // component) uses it, and the package index pulls Node-only modules into the browser bundle.
 
 export interface PeriodPreset {

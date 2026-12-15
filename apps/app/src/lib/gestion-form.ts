@@ -1,5 +1,5 @@
 // Rules of the "Nueva gestión" form, shared by the client component and the server action.
-// No imports from @gestion-arca/arca: a client component imports this file.
+// No imports from @arquita/arca: a client component imports this file.
 import { formatCuit } from "./cuit.ts";
 
 export const MIS_COMPROBANTES_SERVICE = "Mis Comprobantes";

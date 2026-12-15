@@ -1,6 +1,6 @@
-import { buttonVariants } from "@gestion-arca/ui/components/button";
-import { Pencil, Plus, Users } from "@gestion-arca/ui/components/icons";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { buttonVariants } from "@arquita/ui/components/button";
+import { Pencil, Plus, Users } from "@arquita/ui/components/icons";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 
 import { ClientListFilters } from "@/components/client-list-filters";

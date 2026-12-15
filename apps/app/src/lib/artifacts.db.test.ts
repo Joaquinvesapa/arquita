@@ -11,7 +11,7 @@ describe.skipIf(!enabled)("artifact ownership (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `ar-a-${run}`;
   const userB = `ar-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let artifacts: typeof import("./artifacts.ts");
   let mine: {
     runId: string;
@@ -21,7 +21,7 @@ describe.skipIf(!enabled)("artifact ownership (database)", () => {
   };
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     artifacts = await import("./artifacts.ts");
     const clients = await import("./clients.ts");
     await Promise.all(

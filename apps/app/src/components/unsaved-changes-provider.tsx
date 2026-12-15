@@ -10,7 +10,7 @@ import {
   AlertDialogIcon,
   AlertDialogTitle,
   TriangleAlert,
-} from "@gestion-arca/ui/components/alert-dialog";
+} from "@arquita/ui/components/alert-dialog";
 import * as React from "react";
 
 import {

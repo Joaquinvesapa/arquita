@@ -1,10 +1,10 @@
 "use client";
 
-import { Button } from "@gestion-arca/ui/components/button";
-import { Input } from "@gestion-arca/ui/components/input";
-import { Label } from "@gestion-arca/ui/components/label";
-import { CircleAlert, Info, Trash2, Upload } from "@gestion-arca/ui/components/sidebar";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { Button } from "@arquita/ui/components/button";
+import { Input } from "@arquita/ui/components/input";
+import { Label } from "@arquita/ui/components/label";
+import { CircleAlert, Info, Trash2, Upload } from "@arquita/ui/components/sidebar";
+import { cn } from "@arquita/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
@@ -154,7 +154,7 @@ export function ProfileForm({ initial, imageUrl: initialImage, incomplete }: Pro
       setValues(clean);
       setErrors({});
       if (incomplete && result.complete) {
-        toast.success("Perfil completo. Ya podés usar gestión arca.", {
+        toast.success("Perfil completo. Ya podés usar Arquita.", {
           action: { label: "Ir al panel", onClick: () => router.push("/") },
         });
       } else {
@@ -258,7 +258,7 @@ export function ProfileForm({ initial, imageUrl: initialImage, incomplete }: Pro
             id="h-prev"
             className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
           >
-            Así te ven en gestión arca
+            Así te ven en Arquita
           </p>
           <Avatar
             imageUrl={imageUrl}

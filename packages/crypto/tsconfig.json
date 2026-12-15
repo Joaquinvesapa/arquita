@@ -1,4 +1,4 @@
 {
-  "extends": "@gestion-arca/config/tsconfig/node.json",
+  "extends": "@arquita/config/tsconfig/node.json",
   "include": ["src"]
 }

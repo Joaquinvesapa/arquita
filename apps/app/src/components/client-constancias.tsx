@@ -9,8 +9,8 @@ import {
   AlertDialogFooter,
   AlertDialogIcon,
   AlertDialogTitle,
-} from "@gestion-arca/ui/components/alert-dialog";
-import { Button, buttonVariants } from "@gestion-arca/ui/components/button";
+} from "@arquita/ui/components/alert-dialog";
+import { Button, buttonVariants } from "@arquita/ui/components/button";
 import {
   CircleX,
   Clock,
@@ -21,8 +21,8 @@ import {
   ShieldCheck,
   TriangleAlert,
   Users,
-} from "@gestion-arca/ui/components/icons";
-import { cn } from "@gestion-arca/ui/lib/utils";
+} from "@arquita/ui/components/icons";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";

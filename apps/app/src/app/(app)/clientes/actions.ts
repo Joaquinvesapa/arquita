@@ -1,6 +1,6 @@
 "use server";
 
-import { credentialsKeyFromEnv } from "@gestion-arca/crypto";
+import { credentialsKeyFromEnv } from "@arquita/crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 

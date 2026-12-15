@@ -1,6 +1,6 @@
 import { keyStateDescription, keyStateTitle } from "./client-labels.ts";
 
-// No imports from @gestion-arca/arca here: a client component imports this file, and the
+// No imports from @arquita/arca here: a client component imports this file, and the
 // package index pulls Node-only modules into the browser bundle.
 
 /**

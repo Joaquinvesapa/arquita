@@ -1,15 +1,15 @@
 # Local development database. Usage: pnpm db:up / pnpm db:down
 # Optional pgAdmin (profile "pgadmin"): pnpm db:admin -> http://localhost:5050
-name: gestion-arca-dev
+name: arquita-dev
 
 services:
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: gestion_arca
-      POSTGRES_PASSWORD: gestion_arca
-      POSTGRES_DB: gestion_arca
+      POSTGRES_USER: arquita
+      POSTGRES_PASSWORD: arquita
+      POSTGRES_DB: arquita
     ports:
       # Bound to localhost only: never expose the dev DB to the network.
       # Host port 5433 by default to avoid clashing with other local Postgres
@@ -19,7 +19,7 @@ services:
       # Postgres 18+ images keep PGDATA under /var/lib/postgresql/<major>/docker.
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gestion_arca -d gestion_arca"]
+      test: ["CMD-SHELL", "pg_isready -U arquita -d arquita"]
       interval: 5s
       timeout: 5s
       retries: 10

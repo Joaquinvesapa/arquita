@@ -15,8 +15,8 @@ import {
   SlidersHorizontal,
   User,
   Users,
-} from "@gestion-arca/ui/components/sidebar";
-import { ThemeToggle } from "@gestion-arca/ui/components/theme-toggle";
+} from "@arquita/ui/components/sidebar";
+import { ThemeToggle } from "@arquita/ui/components/theme-toggle";
 import { usePathname } from "next/navigation";
 
 import { GuardedLink } from "@/components/guarded-link";
@@ -47,9 +47,9 @@ export function AppSidebar({
         brand={
           <GuardedLink href="/" className="sb-brand">
             <span className="sb-stamp" aria-hidden="true">
-              g
+              A
             </span>
-            <SidebarLabel>gestión arca</SidebarLabel>
+            <SidebarLabel>Arquita</SidebarLabel>
           </GuardedLink>
         }
         topBar={topBar}

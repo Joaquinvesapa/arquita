@@ -1,9 +1,9 @@
 "use client";
 
-import { Search } from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { Label } from "@gestion-arca/ui/components/label";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { Search } from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { Label } from "@arquita/ui/components/label";
+import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";

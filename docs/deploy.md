@@ -47,7 +47,21 @@ www.<your-domain>      A   <IP>     → redirects to DOMAIN_LANDING
 app.<your-domain>      A   <IP>     → DOMAIN_APP
 ```
 
-Caddy needs DNS to already resolve before it can issue certificates.
+`www` can also be a **CNAME** to `<your-domain>`. In panels that ask for a
+record name (DonWeb), use `@` for the root domain and only `www` or `app` for
+the others: writing the full domain can end up as `app.<your-domain>.<your-domain>`.
+
+Caddy needs DNS to already resolve before it can issue certificates. Check it
+against a public resolver before deploying (`dig` comes with the `bind` package
+on Arch, `dnsutils` on Debian):
+
+```bash
+dig +short <your-domain> @1.1.1.1        # repeat for www. and app.: each must print the server IP
+```
+
+Production uses `arquita.com.ar` (landing), `www.arquita.com.ar` (redirect)
+and `app.arquita.com.ar` (app), with DNS hosted on DonWeb
+(`ns1.donweb.com`, `ns2.donweb.com`).
 
 **No domain yet?** Use [sslip.io](https://sslip.io), which resolves any name
 that contains an IP to that IP, with no setup. With dashes instead of dots:
@@ -129,8 +143,8 @@ If you get locked out, the DonWeb web console (VNC) still works.
 ## 4. Code and variables
 
 ```bash
-sudo mkdir -p /opt/gestion-arca && sudo chown deploy:deploy /opt/gestion-arca
-git clone <repo-url> /opt/gestion-arca && cd /opt/gestion-arca
+sudo mkdir -p /opt/arquita && sudo chown deploy:deploy /opt/arquita
+git clone <repo-url> /opt/arquita && cd /opt/arquita
 cp docker/prod.env.example docker/prod.env
 chmod 600 docker/prod.env
 ```
@@ -144,7 +158,7 @@ file is in `.gitignore`.
 | `ACME_EMAIL`                                      | Email for Let's Encrypt                                                        |
 | `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain                                                       |
 | `BETTER_AUTH_URL`                                 | Same as `NEXT_PUBLIC_APP_URL`                                                  |
-| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `gestion_arca`                                                    |
+| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `arquita`                                                         |
 | `POSTGRES_PASSWORD`                               | `openssl rand -hex 32`. Must be URL-safe because it goes inside `DATABASE_URL` |
 | `BETTER_AUTH_SECRET`                              | `openssl rand -base64 32`                                                      |
 | `CREDENTIALS_ENCRYPTION_KEY`                      | `openssl rand -base64 32`                                                      |
@@ -158,7 +172,7 @@ file is in `.gitignore`.
 ## 5. First deploy
 
 ```bash
-cd /opt/gestion-arca
+cd /opt/arquita
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d --build
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env ps
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env logs -f migrate app worker caddy
@@ -172,19 +186,29 @@ Verify:
   then you log in with that username and password.
 
 To avoid repeating the flags:
-`alias dc='docker compose -f /opt/gestion-arca/docker/compose.prod.yml --env-file /opt/gestion-arca/docker/prod.env'`.
+`alias dc='docker compose -f /opt/arquita/docker/compose.prod.yml --env-file /opt/arquita/docker/prod.env'`.
 
 ## 6. Update (every deploy)
 
+The server runs a release tag (`vX.Y.Z`, see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), checked out as a detached
+HEAD, so update by checking out the new tag (`git pull` does not work there):
+
 ```bash
-cd /opt/gestion-arca
-git pull
+cd /opt/arquita
+git fetch --tags origin
+git checkout vX.Y.Z       # the release to deploy
 dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
+dc restart caddy          # only if docker/Caddyfile changed in this release
 docker image prune -f     # cleans up old images (a docker command, not a compose one)
 ```
 
+`up -d --build` does not restart Caddy when only `docker/Caddyfile` changed:
+the file is bind-mounted, so the running container keeps the old version until
+`dc restart caddy`. Check with `git diff --stat <old-tag> <new-tag> -- docker/Caddyfile`.
+
 `NEXT_PUBLIC_*` values are baked in when the image is built: if they change,
-`--build` is required. **Rollback:** `git checkout <previous-commit> && dc up -d --build`.
+`--build` is required. **Rollback:** `git checkout <previous-tag> && dc up -d --build`.
 Migrations are not reverted automatically, so a destructive schema change
 needs a backup first.
 
@@ -198,7 +222,7 @@ docker/scripts/restore.sh backups/<file>      # asks for confirmation; restores 
 Daily cron as `deploy` (`crontab -e`):
 
 ```
-15 3 * * * /opt/gestion-arca/docker/scripts/backup.sh >> /opt/gestion-arca/backup.log 2>&1
+15 3 * * * /opt/arquita/docker/scripts/backup.sh >> /opt/arquita/backup.log 2>&1
 ```
 
 Copy `./backups` **off the server** (for example, with `rsync` to another
@@ -274,5 +298,5 @@ the limit, scale the server in the client area: CPU and RAM can go up or down
 ## From local to production, in short
 
 1. Locally: `pnpm db:up`, then `pnpm db:migrate --name <change>`. This creates the migration in `packages/db/prisma/migrations`, which is committed.
-2. Push and, on the server, `git pull && dc up -d --build`.
+2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), and deploy that tag on the server (step 6).
 3. The `migrate` service applies that migration to the production DB before starting `app` and `worker`.
