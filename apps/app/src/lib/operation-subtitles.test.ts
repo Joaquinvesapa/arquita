@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { operationSubtitle, publicOperationIds } from "./gestion-operations.ts";
+import { publicOperationIds } from "./gestion-operations.ts";
+import { operationSubtitle } from "./operation-subtitles.ts";
 
 describe("operationSubtitle", () => {
   it("gives every public operation its own short line", () => {

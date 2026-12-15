@@ -57,7 +57,7 @@ import {
   type KindChoice,
   type Selection,
 } from "@/lib/gestion-form";
-import { operationSubtitle } from "@/lib/gestion-operations";
+import { operationSubtitle } from "@/lib/operation-subtitles";
 import { inclusiveDays, periodPresets, yesterdayOf } from "@/lib/gestion-presets";
 import {
   CCMA_OPERATION_ID,
