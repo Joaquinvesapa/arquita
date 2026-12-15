@@ -5,7 +5,7 @@ import {
   OPERATION_JOB_QUEUE,
   OPERATION_JOB_QUEUE_OPTIONS,
   operationJobMessageSchema,
-} from "@gestion-arca/arca";
+} from "@arquita/arca";
 import { PgBoss } from "pg-boss";
 import { chromium, type Browser } from "playwright";
 

@@ -187,16 +187,16 @@ importers:
 
   apps/app:
     dependencies:
-      '@gestion-arca/arca':
+      '@arquita/arca':
         specifier: workspace:*
         version: link:../../packages/arca
-      '@gestion-arca/crypto':
+      '@arquita/crypto':
         specifier: workspace:*
         version: link:../../packages/crypto
-      '@gestion-arca/db':
+      '@arquita/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@gestion-arca/ui':
+      '@arquita/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       better-auth:
@@ -230,7 +230,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@tailwindcss/postcss':
@@ -257,7 +257,7 @@ importers:
 
   apps/landing:
     dependencies:
-      '@gestion-arca/ui':
+      '@arquita/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       next:
@@ -270,7 +270,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@tailwindcss/postcss':
@@ -294,13 +294,13 @@ importers:
 
   apps/worker:
     dependencies:
-      '@gestion-arca/arca':
+      '@arquita/arca':
         specifier: workspace:*
         version: link:../../packages/arca
-      '@gestion-arca/crypto':
+      '@arquita/crypto':
         specifier: workspace:*
         version: link:../../packages/crypto
-      '@gestion-arca/db':
+      '@arquita/db':
         specifier: workspace:*
         version: link:../../packages/db
       pg-boss:
@@ -313,7 +313,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
@@ -335,7 +335,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -355,7 +355,7 @@ importers:
 
   packages/crypto:
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -383,7 +383,7 @@ importers:
         specifier: 7.10.1
         version: 7.10.1(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -420,7 +420,7 @@ importers:
         specifier: ^3.7.1
         version: 3.7.1
     devDependencies:
-      '@gestion-arca/config':
+      '@arquita/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':

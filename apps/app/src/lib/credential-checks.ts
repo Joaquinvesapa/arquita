@@ -3,8 +3,8 @@ import {
   JOB_INTERRUPTED_MESSAGE,
   OPERATION_JOB_QUEUE_OPTIONS,
   VERIFY_CREDENTIAL_OPERATION,
-} from "@gestion-arca/arca";
-import { prisma, type Prisma } from "@gestion-arca/db";
+} from "@arquita/arca";
+import { prisma, type Prisma } from "@arquita/db";
 
 import type { ActiveCheck } from "./credential-check.ts";
 import { ENQUEUE_FAILED_CODE, STALE_CODE } from "./gestion-states.ts";

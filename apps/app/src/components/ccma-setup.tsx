@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@gestion-arca/ui/components/button";
-import { CircleAlert, Info } from "@gestion-arca/ui/components/icons";
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { Button } from "@arquita/ui/components/button";
+import { CircleAlert, Info } from "@arquita/ui/components/icons";
+import { cn } from "@arquita/ui/lib/utils";
 
 import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "@/lib/gestion-states";
 

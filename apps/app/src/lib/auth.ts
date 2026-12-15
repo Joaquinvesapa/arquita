@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@gestion-arca/db";
+import { prisma } from "@arquita/db";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
@@ -10,7 +10,7 @@ import { isUsernameAllowed, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./u
 /**
  * Accountant authentication: username + password, sessions stored in Postgres.
  * There is no public sign-up: accounts are created by an operator with
- * `pnpm --filter @gestion-arca/app user:create` (see src/scripts/create-user.ts).
+ * `pnpm --filter @arquita/app user:create` (see src/scripts/create-user.ts).
  */
 function requireSecret(): string | undefined {
   const secret = process.env.BETTER_AUTH_SECRET;

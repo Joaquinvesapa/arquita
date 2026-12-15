@@ -60,7 +60,7 @@ const SELECTOR = "select[name=tipoCertificado]";
 const SUBMIT = "input[type=submit][value=Consultar]";
 /** ARCA's IMPRIMIR PANTALLA: `<a href="javascript:self.print()">`. */
 const PRINT_BUTTON = 'a[href*="print()"]';
-const PRINT_FLAG = "__gestionArcaPrintRequested";
+const PRINT_FLAG = "__arquitaPrintRequested";
 
 /*
  * Chrome's print dialog defaults, measured on PDFs the accountant saved with IMPRIMIR PANTALLA

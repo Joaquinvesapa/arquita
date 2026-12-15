@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { CircleX, Clock, TriangleAlert } from "@gestion-arca/ui/components/icons";
+import { Badge } from "@arquita/ui/components/badge";
+import { CircleX, Clock, TriangleAlert } from "@arquita/ui/components/icons";
 
 import { CircleCheckIcon } from "@/components/gestion-icons";
 import {

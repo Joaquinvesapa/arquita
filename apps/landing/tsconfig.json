@@ -1,5 +1,5 @@
 {
-  "extends": "@gestion-arca/config/tsconfig/nextjs.json",
+  "extends": "@arquita/config/tsconfig/nextjs.json",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

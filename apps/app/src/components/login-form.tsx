@@ -1,16 +1,16 @@
 "use client";
 
-import { Button } from "@gestion-arca/ui/components/button";
+import { Button } from "@arquita/ui/components/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gestion-arca/ui/components/card";
-import { Eye, EyeOff } from "@gestion-arca/ui/components/icons";
-import { Input } from "@gestion-arca/ui/components/input";
-import { Label } from "@gestion-arca/ui/components/label";
+} from "@arquita/ui/components/card";
+import { Eye, EyeOff } from "@arquita/ui/components/icons";
+import { Input } from "@arquita/ui/components/input";
+import { Label } from "@arquita/ui/components/label";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";

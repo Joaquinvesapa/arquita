@@ -1,6 +1,6 @@
 "use server";
 
-import { buenosAiresToday } from "@gestion-arca/arca";
+import { buenosAiresToday } from "@arquita/arca";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 

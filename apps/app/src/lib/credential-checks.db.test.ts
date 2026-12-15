@@ -18,7 +18,7 @@ describe.skipIf(!enabled)("credential checks (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `cc-a-${run}`;
   const userB = `cc-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let clients: typeof import("./clients.ts");
   let checks: typeof import("./credential-checks.ts");
 
@@ -40,7 +40,7 @@ describe.skipIf(!enabled)("credential checks (database)", () => {
   }
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     clients = await import("./clients.ts");
     checks = await import("./credential-checks.ts");
     await Promise.all(

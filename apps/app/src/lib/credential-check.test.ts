@@ -143,10 +143,10 @@ describe("checkPhases", () => {
 });
 
 describe("browser bundle", () => {
-  it("does not import @gestion-arca/arca, whose index pulls Node-only modules", () => {
+  it("does not import @arquita/arca, whose index pulls Node-only modules", () => {
     // credential-check.ts is imported by a client component: anything it imports reaches the
     // browser bundle, and next dev fails on node:timers/promises (pacing.ts).
     const source = readFileSync(new URL("./credential-check.ts", import.meta.url), "utf8");
-    expect(source).not.toMatch(/from "@gestion-arca\/arca"/);
+    expect(source).not.toMatch(/from "@arquita\/arca"/);
   });
 });

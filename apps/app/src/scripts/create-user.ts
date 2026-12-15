@@ -2,7 +2,7 @@
  * Creates an accountant account (username + password). There is no public
  * sign-up, so this is the only way to add users.
  *
- *   pnpm --filter @gestion-arca/app user:create --username estudio-perez [--name "Estudio Pérez"]
+ *   pnpm --filter @arquita/app user:create --username estudio-perez [--name "Estudio Pérez"]
  *
  * The password is asked twice without echo. When stdin is not a terminal
  * (e.g. piped), the first line is the password and the second, if present,

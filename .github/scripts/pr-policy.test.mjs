@@ -8,7 +8,7 @@ import {
   parseStack,
 } from "./pr-policy.mjs";
 
-const REPO = "Joaquinvesapa/gestion-arca";
+const REPO = "Joaquinvesapa/arquita";
 
 const issues = {
   7: { state: "open", isPullRequest: false, labels: ["enhancement"] },

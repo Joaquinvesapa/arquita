@@ -9,7 +9,7 @@ import {
   receiptSource,
 } from "./ci-receipt.mjs";
 
-const REPO = "Joaquinvesapa/gestion-arca";
+const REPO = "Joaquinvesapa/arquita";
 const TREE = "a".repeat(40);
 const OTHER_TREE = "b".repeat(40);
 const MERGE_SHA = "1".repeat(40);
@@ -353,7 +353,7 @@ describe("regressions from the independent verification", () => {
     const pr = releaseContext.pr;
     for (const context of [
       { ...releaseContext, pr: { ...pr, headRef: "feat/x" } },
-      { ...releaseContext, pr: { ...pr, headRepo: "fork/gestion-arca" } },
+      { ...releaseContext, pr: { ...pr, headRepo: "fork/arquita" } },
       { ...releaseContext, event: "workflow_dispatch" },
       { ...releaseContext, pr: null },
     ]) {

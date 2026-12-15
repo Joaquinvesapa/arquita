@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { SidebarTrigger } from "@gestion-arca/ui/components/sidebar";
+import { Badge } from "@arquita/ui/components/badge";
+import { SidebarTrigger } from "@arquita/ui/components/sidebar";
 
 import { GuardedLink } from "@/components/guarded-link";
 import { BreadcrumbSlot } from "@/components/shell-slot";

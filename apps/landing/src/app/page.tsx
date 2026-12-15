@@ -1,5 +1,5 @@
-import { Badge } from "@gestion-arca/ui/components/badge";
-import { Button } from "@gestion-arca/ui/components/button";
+import { Badge } from "@arquita/ui/components/badge";
+import { Button } from "@arquita/ui/components/button";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001";
 

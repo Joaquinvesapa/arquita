@@ -160,7 +160,7 @@ model ClientRepresentee {
 }
 
 /// The client's own ARCA clave fiscal. The password is stored only as an
-/// AES-256-GCM payload produced by @gestion-arca/crypto (aad = client id); it
+/// AES-256-GCM payload produced by @arquita/crypto (aad = client id); it
 /// is never logged and never sent back to the browser.
 model ArcaCredential {
   id                 String    @id @default(uuid(7))
@@ -173,7 +173,7 @@ model ArcaCredential {
   lastLoginOk        Boolean?
   lastLoginAt        DateTime?
   /// ARCA session (Playwright storageState) saved after a login, encrypted with
-  /// @gestion-arca/crypto (aad = "arca-session:<client id>"). It holds live
+  /// @arquita/crypto (aad = "arca-session:<client id>"). It holds live
   /// cookies that can impersonate the client: never logged, never sent to the
   /// browser, cleared when ARCA rejects the clave.
   sessionCiphertext  String?
@@ -219,7 +219,7 @@ model OperationRun {
   id            String             @id @default(uuid(7))
   userId        String
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Operation identifier from @gestion-arca/arca (e.g. "mis-comprobantes").
+  /// Operation identifier from @arquita/arca (e.g. "mis-comprobantes").
   operationType String
   /// Operation-specific input, validated by the operation's schema.
   params        Json

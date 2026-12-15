@@ -4,7 +4,7 @@ import {
   validateCcmaPeriod,
   validateMisComprobantesPeriod,
   type CcmaPeriodIssue,
-} from "@gestion-arca/arca";
+} from "@arquita/arca";
 
 /**
  * Period problems of "Nueva gestión", in Spanish, from the same rules the operation applies

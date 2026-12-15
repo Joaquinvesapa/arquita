@@ -1,5 +1,5 @@
 {
-  "name": "@gestion-arca/app",
+  "name": "@arquita/app",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
     "user:create": "node --conditions=react-server src/scripts/create-user.ts"
   },
   "dependencies": {
-    "@gestion-arca/arca": "workspace:*",
-    "@gestion-arca/crypto": "workspace:*",
-    "@gestion-arca/db": "workspace:*",
-    "@gestion-arca/ui": "workspace:*",
+    "@arquita/arca": "workspace:*",
+    "@arquita/crypto": "workspace:*",
+    "@arquita/db": "workspace:*",
+    "@arquita/ui": "workspace:*",
     "better-auth": "^1.7.29",
     "fflate": "^0.8.3",
     "next": "^16.4.6",
@@ -28,7 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@gestion-arca/config": "workspace:*",
+    "@arquita/config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

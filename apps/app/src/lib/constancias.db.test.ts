@@ -31,7 +31,7 @@ describe.skipIf(!enabled)("client constancias (database)", () => {
   const run = randomUUID().slice(0, 8);
   const userA = `co-a-${run}`;
   const userB = `co-b-${run}`;
-  let db: typeof import("@gestion-arca/db");
+  let db: typeof import("@arquita/db");
   let constancias: typeof import("./constancias.ts");
   let clientId = "";
   let jobId = "";
@@ -70,7 +70,7 @@ describe.skipIf(!enabled)("client constancias (database)", () => {
   }
 
   beforeAll(async () => {
-    db = await import("@gestion-arca/db");
+    db = await import("@arquita/db");
     constancias = await import("./constancias.ts");
     const clients = await import("./clients.ts");
     await Promise.all(

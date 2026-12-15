@@ -1,4 +1,4 @@
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { cn } from "@arquita/ui/lib/utils";
 import * as React from "react";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {

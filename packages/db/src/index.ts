@@ -13,12 +13,12 @@ function createPrismaClient(): PrismaClient {
 // One client per process, reused across hot reloads in development.
 declare global {
   // oxlint-disable-next-line no-var -- global augmentation requires var
-  var gestionArcaPrisma: PrismaClient | undefined;
+  var arquitaPrisma: PrismaClient | undefined;
 }
 
 function getPrisma(): PrismaClient {
-  globalThis.gestionArcaPrisma ??= createPrismaClient();
-  return globalThis.gestionArcaPrisma;
+  globalThis.arquitaPrisma ??= createPrismaClient();
+  return globalThis.arquitaPrisma;
 }
 
 /**

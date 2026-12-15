@@ -10,8 +10,8 @@ import {
   AlertDialogIcon,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@gestion-arca/ui/components/alert-dialog";
-import { Button } from "@gestion-arca/ui/components/button";
+} from "@arquita/ui/components/alert-dialog";
+import { Button } from "@arquita/ui/components/button";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";

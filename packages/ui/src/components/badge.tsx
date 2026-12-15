@@ -1,4 +1,4 @@
-import { cn } from "@gestion-arca/ui/lib/utils";
+import { cn } from "@arquita/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import * as React from "react";

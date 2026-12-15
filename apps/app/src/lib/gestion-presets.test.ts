@@ -1,4 +1,4 @@
-import { validateMisComprobantesPeriod } from "@gestion-arca/arca";
+import { validateMisComprobantesPeriod } from "@arquita/arca";
 import { describe, expect, it } from "vitest";
 
 import { inclusiveDays, periodPresets, yesterdayOf } from "./gestion-presets.ts";

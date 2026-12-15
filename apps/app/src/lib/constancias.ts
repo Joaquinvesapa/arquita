@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, type IvaCondition } from "@gestion-arca/db";
+import { prisma, type IvaCondition } from "@arquita/db";
 
 /**
  * "Constancia de inscripción" of a client and its persons, for the client view

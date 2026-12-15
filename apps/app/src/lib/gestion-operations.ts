@@ -1,4 +1,4 @@
-import { operations } from "@gestion-arca/arca";
+import { operations } from "@arquita/arca";
 
 /** Operations the accountant can launch (internal ones such as verify-credential excluded). */
 export function publicOperationIds(): string[] {

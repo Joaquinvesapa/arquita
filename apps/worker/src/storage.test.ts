@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { getOperation } from "@gestion-arca/arca";
+import { getOperation } from "@arquita/arca";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createArtifactSaver, sanitizeFileName, withRetention } from "./storage.ts";

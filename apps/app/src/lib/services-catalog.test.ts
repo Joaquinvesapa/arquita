@@ -111,7 +111,7 @@ describe("buildServiceCatalog", () => {
     ]);
   });
 
-  it("provides sensible fallback metadata for future operations registered in @gestion-arca/arca", () => {
+  it("provides sensible fallback metadata for future operations registered in @arquita/arca", () => {
     const catalog = buildServiceCatalog(
       [{ id: "future-op", label: "Consultar algo", description: "Algo de ARCA." }],
       [makeClient()],

@@ -1,5 +1,5 @@
 // Pure filtering and status grouping helpers for the /gestiones run history and redirects.
-// Keep free of @gestion-arca/arca imports so client components can import it safely.
+// Keep free of @arquita/arca imports so client components can import it safely.
 import type { Kind } from "./gestion-form.ts";
 import {
   ccmaOutputsLabel,

@@ -1,4 +1,4 @@
-import { publicOperations } from "@gestion-arca/arca";
+import { publicOperations } from "@arquita/arca";
 
 import { Breadcrumb } from "@/components/breadcrumb";
 import { GestionLive } from "@/components/gestion-live";
