@@ -28,7 +28,9 @@ Decided in December 2026, with one client:
 - **Debian 13 over Ubuntu:** everything runs in Docker, so the host OS matters
   little; Debian uses less RAM at idle (no snap) and changes little between
   updates.
-- **No domain yet:** the app runs on `sslip.io` hostnames until we choose one
+- **Domain `arquita.com.ar`** (December 2026), DNS hosted on DonWeb: the
+  landing on `arquita.com.ar` (`www` redirects to it) and the app on
+  `app.arquita.com.ar`. The `sslip.io` hostnames were only for testing
   (`deploy.md` step 2).
 - **Local testing uses seed data only.** Production data never leaves the
   server: its database holds the clients' claves fiscales.

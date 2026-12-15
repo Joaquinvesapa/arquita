@@ -47,7 +47,21 @@ www.<your-domain>      A   <IP>     → redirects to DOMAIN_LANDING
 app.<your-domain>      A   <IP>     → DOMAIN_APP
 ```
 
-Caddy needs DNS to already resolve before it can issue certificates.
+`www` can also be a **CNAME** to `<your-domain>`. In panels that ask for a
+record name (DonWeb), use `@` for the root domain and only `www` or `app` for
+the others: writing the full domain can end up as `app.<your-domain>.<your-domain>`.
+
+Caddy needs DNS to already resolve before it can issue certificates. Check it
+against a public resolver before deploying (`dig` comes with the `bind` package
+on Arch, `dnsutils` on Debian):
+
+```bash
+dig +short <your-domain> @1.1.1.1        # repeat for www. and app.: each must print the server IP
+```
+
+Production uses `arquita.com.ar` (landing), `www.arquita.com.ar` (redirect)
+and `app.arquita.com.ar` (app), with DNS hosted on DonWeb
+(`ns1.donweb.com`, `ns2.donweb.com`).
 
 **No domain yet?** Use [sslip.io](https://sslip.io), which resolves any name
 that contains an IP to that IP, with no setup. With dashes instead of dots:
@@ -176,15 +190,25 @@ To avoid repeating the flags:
 
 ## 6. Update (every deploy)
 
+The server runs a release tag (`vX.Y.Z`, see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), checked out as a detached
+HEAD, so update by checking out the new tag (`git pull` does not work there):
+
 ```bash
 cd /opt/gestion-arca
-git pull
+git fetch --tags origin
+git checkout vX.Y.Z       # the release to deploy
 dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
+dc restart caddy          # only if docker/Caddyfile changed in this release
 docker image prune -f     # cleans up old images (a docker command, not a compose one)
 ```
 
+`up -d --build` does not restart Caddy when only `docker/Caddyfile` changed:
+the file is bind-mounted, so the running container keeps the old version until
+`dc restart caddy`. Check with `git diff --stat <old-tag> <new-tag> -- docker/Caddyfile`.
+
 `NEXT_PUBLIC_*` values are baked in when the image is built: if they change,
-`--build` is required. **Rollback:** `git checkout <previous-commit> && dc up -d --build`.
+`--build` is required. **Rollback:** `git checkout <previous-tag> && dc up -d --build`.
 Migrations are not reverted automatically, so a destructive schema change
 needs a backup first.
 
@@ -274,5 +298,5 @@ the limit, scale the server in the client area: CPU and RAM can go up or down
 ## From local to production, in short
 
 1. Locally: `pnpm db:up`, then `pnpm db:migrate --name <change>`. This creates the migration in `packages/db/prisma/migrations`, which is committed.
-2. Push and, on the server, `git pull && dc up -d --build`.
+2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), and deploy that tag on the server (step 6).
 3. The `migrate` service applies that migration to the production DB before starting `app` and `worker`.
