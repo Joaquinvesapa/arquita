@@ -1,9 +1,8 @@
-# PRD-001: gestion-arca — Bulk ARCA operations for accounting firms
+# PRD-001: Arquita — Bulk ARCA operations for accounting firms
 
 > Status: **draft v0**. Contains only what was explicitly requested. Before
 > implementing features, run it through the audit loop (skill `create-prd`):
 > NFRs marked `[to be defined]` need an agreed number.
-> Working name: `gestion-arca`.
 
 ## Context and Problem
 

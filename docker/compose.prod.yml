@@ -3,7 +3,7 @@
 #   cp docker/prod.env.example docker/prod.env   # then edit it
 #   docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d --build
 # Variables come from --env-file (compose interpolation); see docs/deploy.md.
-name: gestion-arca
+name: arquita
 
 services:
   postgres:

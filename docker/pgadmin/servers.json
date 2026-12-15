@@ -1,12 +1,12 @@
 {
   "Servers": {
     "1": {
-      "Name": "gestion-arca (dev)",
+      "Name": "arquita (dev)",
       "Group": "Servers",
       "Host": "postgres",
       "Port": 5432,
-      "MaintenanceDB": "gestion_arca",
-      "Username": "gestion_arca",
+      "MaintenanceDB": "arquita",
+      "Username": "arquita",
       "PassFile": "/var/lib/pgadmin/.pgpass",
       "SSLMode": "prefer"
     }

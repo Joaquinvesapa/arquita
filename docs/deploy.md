@@ -143,8 +143,8 @@ If you get locked out, the DonWeb web console (VNC) still works.
 ## 4. Code and variables
 
 ```bash
-sudo mkdir -p /opt/gestion-arca && sudo chown deploy:deploy /opt/gestion-arca
-git clone <repo-url> /opt/gestion-arca && cd /opt/gestion-arca
+sudo mkdir -p /opt/arquita && sudo chown deploy:deploy /opt/arquita
+git clone <repo-url> /opt/arquita && cd /opt/arquita
 cp docker/prod.env.example docker/prod.env
 chmod 600 docker/prod.env
 ```
@@ -158,7 +158,7 @@ file is in `.gitignore`.
 | `ACME_EMAIL`                                      | Email for Let's Encrypt                                                        |
 | `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain                                                       |
 | `BETTER_AUTH_URL`                                 | Same as `NEXT_PUBLIC_APP_URL`                                                  |
-| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `gestion_arca`                                                    |
+| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `arquita`                                                         |
 | `POSTGRES_PASSWORD`                               | `openssl rand -hex 32`. Must be URL-safe because it goes inside `DATABASE_URL` |
 | `BETTER_AUTH_SECRET`                              | `openssl rand -base64 32`                                                      |
 | `CREDENTIALS_ENCRYPTION_KEY`                      | `openssl rand -base64 32`                                                      |
@@ -172,7 +172,7 @@ file is in `.gitignore`.
 ## 5. First deploy
 
 ```bash
-cd /opt/gestion-arca
+cd /opt/arquita
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d --build
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env ps
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env logs -f migrate app worker caddy
@@ -186,7 +186,7 @@ Verify:
   then you log in with that username and password.
 
 To avoid repeating the flags:
-`alias dc='docker compose -f /opt/gestion-arca/docker/compose.prod.yml --env-file /opt/gestion-arca/docker/prod.env'`.
+`alias dc='docker compose -f /opt/arquita/docker/compose.prod.yml --env-file /opt/arquita/docker/prod.env'`.
 
 ## 6. Update (every deploy)
 
@@ -195,7 +195,7 @@ The server runs a release tag (`vX.Y.Z`, see
 HEAD, so update by checking out the new tag (`git pull` does not work there):
 
 ```bash
-cd /opt/gestion-arca
+cd /opt/arquita
 git fetch --tags origin
 git checkout vX.Y.Z       # the release to deploy
 dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
@@ -222,7 +222,7 @@ docker/scripts/restore.sh backups/<file>      # asks for confirmation; restores 
 Daily cron as `deploy` (`crontab -e`):
 
 ```
-15 3 * * * /opt/gestion-arca/docker/scripts/backup.sh >> /opt/gestion-arca/backup.log 2>&1
+15 3 * * * /opt/arquita/docker/scripts/backup.sh >> /opt/arquita/backup.log 2>&1
 ```
 
 Copy `./backups` **off the server** (for example, with `rsync` to another

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restore a backup made by backup.sh into the production database.
-# Usage: docker/scripts/restore.sh backups/gestion_arca-YYYYmmdd-HHMMSS.sql.gz [--yes]
+# Usage: docker/scripts/restore.sh backups/arquita-YYYYmmdd-HHMMSS.sql.gz [--yes]
 #
 # DESTRUCTIVE: replaces current data. Steps:
 #   1. restore the dump into a scratch database <db>_restore (single transaction);
