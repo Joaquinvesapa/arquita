@@ -11,10 +11,10 @@ import {
   Info,
   Key,
   Lock,
-  ShieldCheck,
 } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
 import { Label } from "@arquita/ui/components/label";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -46,8 +46,6 @@ export type ClientFormClient = {
   /** Null = "No aplica". */
   ivaCondition: IvaConditionKey | null;
   active: boolean;
-  /** dd/mm/aaaa. */
-  loadedOn: string;
   /** The saved "Tiene relaciones" check. */
   hasRelations: boolean;
   /** dd/mm/aaaa of the last good read of the relations; null = never read. */
@@ -307,20 +305,13 @@ export function ClientForm(props: ClientFormProps) {
         >
           <ArrowLeft aria-hidden="true" />
         </GuardedLink>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-3xl font-semibold [overflow-wrap:anywhere]">
-            {props.mode === "edit" ? props.client.name : "Nuevo cliente"}
-          </h1>
-          <p className="text-muted-foreground">
-            {props.mode === "edit"
-              ? "Editá los datos del cliente."
-              : "Lo vas a poder incluir en tus gestiones."}
-          </p>
-        </div>
+        <h1 className="min-w-0 text-3xl font-semibold [overflow-wrap:anywhere]">
+          {props.mode === "edit" ? props.client.name : "Nuevo cliente"}
+        </h1>
       </header>
 
       <form onSubmit={submit} noValidate>
-        <div className="mt-7 grid items-start gap-12 lg:grid-cols-[minmax(0,640px)_320px]">
+        <div className="mt-7 max-w-[640px]">
           <div className="flex flex-col gap-8">
             <section aria-labelledby="h-datos" className="border-t border-border pt-5">
               <h2 id="h-datos" className="mb-4 text-xl font-semibold">
@@ -363,11 +354,13 @@ export function ClientForm(props: ClientFormProps) {
                   <FieldError id="client-cuit-err" message={errors.cuit} />
                 </div>
 
-                <fieldset
-                  className="flex flex-col gap-1.5"
-                  aria-describedby="client-iva-help client-iva-err"
-                >
-                  <legend className="mb-1.5 text-sm font-medium">Condición frente al IVA</legend>
+                <fieldset className="flex flex-col gap-1.5" aria-describedby="client-iva-err">
+                  <legend className="mb-1.5 flex items-center gap-1 text-sm font-medium">
+                    Condición frente al IVA
+                    <InfoPopover>
+                      Elegí «No aplica» si el cliente no es monotributista ni responsable inscripto.
+                    </InfoPopover>
+                  </legend>
                   <div
                     className={cn(
                       "inline-flex gap-0.5 self-start rounded-md border border-input bg-card p-[3px]",
@@ -394,9 +387,6 @@ export function ClientForm(props: ClientFormProps) {
                       </label>
                     ))}
                   </div>
-                  <p id="client-iva-help" className="text-[13px] text-muted-foreground">
-                    Elegí «No aplica» si el cliente no es monotributista ni responsable inscripto.
-                  </p>
                   <FieldError id="client-iva-err" message={errors.ivaCondition} />
                 </fieldset>
               </div>
@@ -404,7 +394,7 @@ export function ClientForm(props: ClientFormProps) {
 
             <section aria-labelledby="h-clave" className="border-t border-border pt-5">
               <h2 id="h-clave" className="mb-4 text-xl font-semibold">
-                Clave fiscal de ARCA
+                Clave fiscal
               </h2>
               <div className="flex flex-col gap-5">
                 {client?.stored ? (
@@ -442,7 +432,7 @@ export function ClientForm(props: ClientFormProps) {
                           className="h-10 pr-12"
                           aria-labelledby="client-clave-label"
                           aria-invalid={errors.clave ? true : undefined}
-                          aria-describedby="client-clave-help client-clave-err"
+                          aria-describedby="client-clave-err"
                         />
                         <button
                           type="button"
@@ -471,18 +461,17 @@ export function ClientForm(props: ClientFormProps) {
                       ) : null}
                     </>
                   )}
-                  <p id="client-clave-help" className="text-[13px] text-muted-foreground">
-                    Se guarda cifrada y no se vuelve a mostrar: solo se usa para entrar a ARCA en
-                    tus gestiones.
-                  </p>
                   <FieldError id="client-clave-err" message={errors.clave} />
                 </div>
               </div>
             </section>
 
             <section aria-labelledby="h-relaciones" className="border-t border-border pt-5">
-              <h2 id="h-relaciones" className="mb-4 text-xl font-semibold">
+              <h2 id="h-relaciones" className="mb-4 flex items-center gap-1 text-xl font-semibold">
                 Relaciones
+                <InfoPopover>
+                  Solo leemos. No modificamos, aceptamos ni revocamos nada en ARCA.
+                </InfoPopover>
               </h2>
               <div className="flex items-start gap-3">
                 <input
@@ -498,65 +487,23 @@ export function ClientForm(props: ClientFormProps) {
                     Tiene relaciones además de la suya
                   </label>
                   <p id="client-relations-help" className="text-[13px] text-muted-foreground">
-                    Marcalo si este cliente también representa a otras personas en ARCA, por ejemplo
-                    un fideicomiso o una sucesión. Las leemos del «Administrador de Relaciones de
-                    Clave Fiscal» para que puedas elegirlas al lanzar una gestión. No cambiamos nada
-                    en ARCA.
+                    Fideicomiso, sucesión u otra persona que represente.
                   </p>
                 </div>
               </div>
-              {values.hasRelations ? (
-                <div className="mt-4 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5">
-                  {editing && client?.relationsSyncedAt ? (
-                    <>
-                      <h3 className="mb-2 text-sm font-semibold">Personas ya leídas</h3>
-                      <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-                        <li>
-                          Hoy hay{" "}
-                          {client.relationsCount === 1
-                            ? "1 persona guardada"
-                            : `${client.relationsCount} personas guardadas`}
-                          , leídas de ARCA el {client.relationsSyncedAt}.
-                        </li>
-                        <li>
-                          Para actualizarlas, usá «Actualizar relaciones» en la ficha del cliente.
-                          Guardar este formulario no entra a ARCA.
-                        </li>
-                      </ol>
-                    </>
-                  ) : (
-                    <>
-                      <h3 className="mb-2 text-sm font-semibold">Qué pasa cuando guardás</h3>
-                      <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-                        <li>Guardamos el cliente y su clave.</li>
-                        <li>
-                          Entramos a ARCA con esa clave y leemos a quién representa. Puede tardar
-                          hasta 2 minutos.
-                        </li>
-                        <li>
-                          Guardamos cada persona (CUIT, nombre y servicios) y la ofrecemos en las
-                          gestiones que la necesiten.
-                        </li>
-                      </ol>
-                    </>
-                  )}
-                  <p className="mt-2.5 flex items-start gap-1.5 text-[13px]">
-                    <ShieldCheck
-                      className="mt-0.5 size-4 flex-none text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>Solo leemos. No modificamos, aceptamos ni revocamos nada en ARCA.</span>
-                  </p>
-                </div>
+              {values.hasRelations && !(editing && client?.relationsSyncedAt) ? (
+                <p className="mt-4 flex items-start gap-1.5 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5 text-[13px]">
+                  <Clock className="mt-0.5 size-4 flex-none text-primary" aria-hidden="true" />
+                  <span>Al guardar leemos sus relaciones en ARCA: hasta 2 minutos.</span>
+                </p>
               ) : null}
               {editing && !values.hasRelations && client && client.relationsCount > 0 ? (
                 <p className="mt-3 flex items-start gap-1.5 rounded-md bg-accent px-2.5 py-2 text-[13px]">
                   <Info className="mt-0.5 size-4 flex-none text-primary" aria-hidden="true" />
                   <span>
                     {client.relationsCount === 1
-                      ? "La persona ya guardada se conserva, pero deja"
-                      : `Las ${client.relationsCount} personas ya guardadas se conservan, pero dejan`}{" "}
-                    de ofrecerse en las gestiones hasta que vuelvas a marcar esta opción.
+                      ? "Su persona deja de ofrecerse en las gestiones."
+                      : `Sus ${client.relationsCount} personas dejan de ofrecerse en las gestiones.`}
                   </span>
                 </p>
               ) : null}
@@ -586,54 +533,12 @@ export function ClientForm(props: ClientFormProps) {
                     <span>Cliente activo</span>
                   </button>
                   <p id="client-active-help" className="text-[13px] text-muted-foreground">
-                    Los clientes inactivos no aparecen al elegir clientes para una gestión. Podés
-                    reactivarlos cuando quieras.
+                    Inactivo: no aparece al lanzar gestiones.
                   </p>
                 </div>
               </section>
             ) : null}
           </div>
-
-          <aside aria-label="Información" className="flex flex-col gap-3.5 lg:sticky lg:top-0">
-            <div className="rounded-[10px] border border-border bg-card px-[18px] pt-[18px] pb-4">
-              <h2 className="flex items-start gap-2.5 text-lg leading-tight font-semibold">
-                <Info className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />
-                Qué son las relaciones
-              </h2>
-              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted-foreground">
-                <li>
-                  Son las personas que el cliente representa con su clave fiscal: una sociedad, un
-                  fideicomiso, una sucesión.
-                </li>
-                <li>
-                  Cada una tiene sus propios servicios en ARCA. Una gestión solo ofrece las que
-                  tienen el servicio que necesita.
-                </li>
-                <li>Si no las marcás, las gestiones usan solo la persona del cliente.</li>
-              </ul>
-            </div>
-            <div className="rounded-[10px] border border-border bg-card px-[18px] pt-[18px] pb-4">
-              <h2 className="flex items-start gap-2.5 text-lg leading-tight font-semibold">
-                <ShieldCheck className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />
-                Cómo cuidamos la clave fiscal
-              </h2>
-              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted-foreground">
-                <li>
-                  Se guarda cifrada (AES-256-GCM) con una llave que no está en la base de datos.
-                </li>
-                <li>
-                  Nadie puede volver a verla, ni siquiera vos: solo la usa el proceso que entra a
-                  ARCA.
-                </li>
-                <li>Si la cambiás, la próxima gestión usa la clave nueva.</li>
-              </ul>
-            </div>
-            {props.mode === "edit" ? (
-              <p className="text-[13px] text-muted-foreground">
-                Cargado el {props.client.loadedOn}
-              </p>
-            ) : null}
-          </aside>
         </div>
 
         {formError ? (

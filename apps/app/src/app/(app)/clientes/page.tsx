@@ -39,11 +39,11 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
       <header className="flex items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-semibold">Clientes</h1>
-          <p className="mt-1.5 text-muted-foreground">
-            {empty
-              ? "Acá vas a ver a tus clientes y el estado de su clave fiscal."
-              : `${totals.all} ${totals.all === 1 ? "cliente" : "clientes"} · ${totals.active} ${totals.active === 1 ? "activo" : "activos"}`}
-          </p>
+          {empty ? null : (
+            <p className="mt-1.5 text-muted-foreground">
+              {`${totals.all} ${totals.all === 1 ? "cliente" : "clientes"} · ${totals.active} ${totals.active === 1 ? "activo" : "activos"}`}
+            </p>
+          )}
         </div>
         {empty ? null : (
           <Link href="/clientes/nuevo" className={buttonVariants({ size: "lg" })}>
@@ -58,14 +58,10 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
           <span className="grid size-12 place-items-center rounded-xl bg-accent text-primary">
             <Users className="size-6" aria-hidden="true" />
           </span>
-          <h2 className="mt-1.5 text-2xl font-semibold">Todavía no cargaste clientes</h2>
-          <p className="mb-2 text-muted-foreground">
-            Cargá el primero con su CUIT, su condición frente al IVA y su clave fiscal para poder
-            incluirlo en tus gestiones.
-          </p>
+          <h2 className="mt-1.5 mb-2 text-2xl font-semibold">Sin clientes todavía</h2>
           <Link href="/clientes/nuevo" className={buttonVariants({ size: "lg" })}>
             <Plus aria-hidden="true" />
-            Cargar el primer cliente
+            Nuevo cliente
           </Link>
         </div>
       ) : (
@@ -75,7 +71,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
             <output className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card px-5 py-8">
               <p>No hay clientes que coincidan con: {describeQuery(query)}.</p>
               <Link href={clearHref} className={buttonVariants({ variant: "outline", size: "lg" })}>
-                Limpiar búsqueda y filtros
+                Limpiar filtros
               </Link>
             </output>
           ) : (

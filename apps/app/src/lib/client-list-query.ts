@@ -59,7 +59,7 @@ export function hasActiveFilters(query: ClientListQuery): boolean {
   return query.search !== "" || query.status !== DEFAULT_STATUS || query.ivaCondition !== null;
 }
 
-/** "Limpiar búsqueda y filtros": show everything, without search. */
+/** "Limpiar filtros": show everything, without search. */
 export function clearedQuery(): ClientListQuery {
   return { search: "", status: "all", ivaCondition: null };
 }

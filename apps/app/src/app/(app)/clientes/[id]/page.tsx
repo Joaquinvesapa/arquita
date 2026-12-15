@@ -9,7 +9,7 @@ import { ClientConstancias } from "@/components/client-constancias";
 import { ClientRelations } from "@/components/client-relations";
 import { ActivePill } from "@/components/client-status";
 import { CredentialCheck } from "@/components/credential-check";
-import { formatDate, ivaLabel } from "@/lib/client-labels";
+import { ivaLabel } from "@/lib/client-labels";
 import { clientEditHref } from "@/lib/client-origin";
 import { getClient } from "@/lib/clients";
 import { getClientConstancias } from "@/lib/constancias";
@@ -77,41 +77,9 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
       </header>
 
       <div className="mt-7 flex flex-col gap-8">
-        <section aria-labelledby="s-datos" className="border-t border-border pt-5">
-          <h2 id="s-datos" className="mb-4 text-xl font-semibold">
-            Datos
-          </h2>
-          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">
-                Nombre o razón social
-              </dt>
-              <dd className="mt-0.5 [overflow-wrap:anywhere]">{client.name}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">CUIT</dt>
-              <dd className="mt-0.5 font-mono text-sm tabular-nums">{cuit}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">
-                Condición frente al IVA
-              </dt>
-              <dd className="mt-0.5">{ivaLabel(client.ivaCondition)}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">Estado</dt>
-              <dd className="mt-0.5">{client.active ? "Activo" : "Inactivo"}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">Cargado el</dt>
-              <dd className="mt-0.5">{formatDate(client.createdAt)}</dd>
-            </div>
-          </dl>
-        </section>
-
         <section aria-labelledby="s-clave" className="border-t border-border pt-5">
           <h2 id="s-clave" className="mb-4 text-xl font-semibold">
-            Clave fiscal de ARCA
+            Clave fiscal
           </h2>
           <CredentialCheck
             clientId={client.id}
@@ -120,10 +88,6 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
             lastLoginAt={client.credential?.lastLoginAt ?? null}
             editHref={clientEditHref(client.id, "ficha")}
           />
-          <p className="mt-2.5 text-[13px] text-muted-foreground">
-            La clave se guarda cifrada y no se puede ver. También se confirma sola en la primera
-            gestión de este cliente.
-          </p>
         </section>
 
         <ClientRelations
@@ -145,7 +109,6 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
         {constancias ? (
           <ClientConstancias
             clientId={client.id}
-            clientName={client.name}
             people={constancias.people.map((person) => ({
               ...person,
               cuitLabel: formatCuit(person.cuit),
@@ -157,11 +120,11 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
 
         <section aria-labelledby="s-gestiones" className="border-t border-border pt-5">
           <h2 id="s-gestiones" className="mb-4 text-xl font-semibold">
-            Últimas gestiones de este cliente
+            Últimas gestiones
           </h2>
           {/* Real data arrives with the Gestiones feature; the user chose to show it empty (S8). */}
           <p className="border border-border bg-card px-5 py-7 text-muted-foreground">
-            Todavía no participó en ninguna gestión
+            Sin gestiones todavía
           </p>
         </section>
       </div>
