@@ -58,9 +58,9 @@ export function LoginForm() {
           aria-hidden="true"
           className="grid size-9 place-items-center rounded-xl bg-sidebar-primary font-serif text-lg text-sidebar-primary-foreground italic"
         >
-          g
+          A
         </span>
-        <span className="font-serif text-xl font-semibold">gestión arca</span>
+        <span className="font-serif text-xl font-semibold">Arquita</span>
       </div>
       <Card>
         <CardHeader>

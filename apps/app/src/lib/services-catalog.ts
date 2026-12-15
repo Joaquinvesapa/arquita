@@ -208,6 +208,44 @@ export function parsePinnedIds(raw: string | null, validIds: ReadonlySet<string>
   }
 }
 
+export const PIN_STORAGE_PREFIX = "arquita:pinned-services:";
+export const LEGACY_PIN_STORAGE_PREFIX = "gestion-arca:pinned-services:";
+
+export interface PinStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export function isPinnedStorageKey(key: string | null): boolean {
+  return !key || key.startsWith(PIN_STORAGE_PREFIX) || key.startsWith(LEGACY_PIN_STORAGE_PREFIX);
+}
+
+/** Reads pinned service ids from the Arquita key, falling back to the legacy key if unset. */
+export function readPinnedServicesRaw(storage: PinStorage, userId: string): string {
+  try {
+    const current = storage.getItem(`${PIN_STORAGE_PREFIX}${userId}`);
+    if (current !== null) return current;
+    return storage.getItem(`${LEGACY_PIN_STORAGE_PREFIX}${userId}`) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Persists pinned service ids under the Arquita key and clears any legacy key. */
+export function writePinnedServices(
+  storage: PinStorage,
+  userId: string,
+  ids: readonly string[],
+): void {
+  try {
+    storage.setItem(`${PIN_STORAGE_PREFIX}${userId}`, JSON.stringify(ids));
+    storage.removeItem(`${LEGACY_PIN_STORAGE_PREFIX}${userId}`);
+  } catch {
+    // Ignore storage write errors (e.g., private browsing).
+  }
+}
+
 /** Adds or removes one service id from the pinned list without mutating `current`. */
 export function togglePinnedId(current: readonly string[], id: string): string[] {
   return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];

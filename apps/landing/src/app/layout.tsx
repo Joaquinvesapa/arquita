@@ -13,7 +13,7 @@ const fontMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "gestion-arca — Automatizá ARCA para todos tus clientes",
+  title: "Arquita — Automatizá ARCA para todos tus clientes",
   description: "Gestiones masivas en ARCA para estudios contables.",
 };
 

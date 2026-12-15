@@ -47,9 +47,9 @@ export function AppSidebar({
         brand={
           <GuardedLink href="/" className="sb-brand">
             <span className="sb-stamp" aria-hidden="true">
-              g
+              A
             </span>
-            <SidebarLabel>gestión arca</SidebarLabel>
+            <SidebarLabel>Arquita</SidebarLabel>
           </GuardedLink>
         }
         topBar={topBar}
