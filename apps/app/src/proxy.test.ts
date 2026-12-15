@@ -16,10 +16,14 @@ describe("proxy matcher", () => {
     expect(isProtected(path)).toBe(true);
   });
 
-  it.each(["/login", "/api/auth/sign-in/username", "/_next/static/x.js", "/favicon.ico"])(
-    "exempts %s",
-    (path) => {
-      expect(isProtected(path)).toBe(false);
-    },
-  );
+  it.each([
+    "/login",
+    "/api/auth/sign-in/username",
+    "/_next/static/x.js",
+    "/favicon.ico",
+    "/icon.svg",
+    "/apple-icon.png",
+  ])("exempts %s", (path) => {
+    expect(isProtected(path)).toBe(false);
+  });
 });
