@@ -177,6 +177,10 @@ No shadow, with a `--border` border. `CardTitle` uses the serif font.
 
 `--input` border, `--card` background, focus with `--ring`. In the invalid state (`aria-invalid`) the border and message use `--destructive`; the error message is shown as text, not only as a red border.
 
+### InfoPopover
+
+`InfoPopover` (`@arquita/ui/components/popover`): an `(i)` button next to a title, label or badge that opens a short popover. It holds help that is useful only sometimes ([UI copy](#ui-copy-less-text)). One or two short sentences; never the only place for something the accountant needs to act. `Popover`, `PopoverTrigger` and `PopoverContent` are exported for other cases.
+
 ### Toaster
 
 Sonner works with the same tokens; it needs no custom styles.
@@ -224,12 +228,12 @@ Applies to every screen, dialog, empty state and operation description, new or c
 
 Every text that is not a label, a value, a status or an action goes through this table, top to bottom:
 
-| The text…                                                                                                                        | Do                                                          |
-| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Repeats the title, a badge, a value or another text on the same screen                                                           | Delete it                                                   |
-| Explains how the app or ARCA works inside (encryption, retention, sync, who has the last word)                                   | Delete it                                                   |
-| Is useful only sometimes (a rule, a limit, why a client is not listed)                                                           | Move it to an info popover (`(i)`) next to what it explains |
-| Prevents a mistake or a consequence the accountant cannot infer (irreversible action, why a button is disabled, what is missing) | Keep it: one line, next to the element it explains          |
+| The text…                                                                                                                        | Do                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Repeats the title, a badge, a value or another text on the same screen                                                           | Delete it                                                    |
+| Explains how the app or ARCA works inside (encryption, retention, sync, who has the last word)                                   | Delete it                                                    |
+| Is useful only sometimes (a rule, a limit, why a client is not listed)                                                           | Move it to an `InfoPopover` (`(i)`) next to what it explains |
+| Prevents a mistake or a consequence the accountant cannot infer (irreversible action, why a button is disabled, what is missing) | Keep it: one line, next to the element it explains           |
 
 ### Rules
 
