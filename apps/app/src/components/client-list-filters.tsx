@@ -42,7 +42,7 @@ export function ClientListFilters({
   const [search, setSearch] = React.useState(query.search);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Follows the URL (back button, "Limpiar búsqueda y filtros") without fighting the typing.
+  // Follows the URL (back button, "Limpiar filtros") without fighting the typing.
   const [seenSearch, setSeenSearch] = React.useState(query.search);
   if (seenSearch !== query.search) {
     setSeenSearch(query.search);

@@ -7,11 +7,13 @@ Reference for anyone building UI in this repo: sober, dense enough for daily wor
 1. Use the Tailwind classes that map to tokens (`bg-card`, `text-muted-foreground`, `bg-status-success`), never loose hex values.
 2. Build the screen with the `@arquita/ui` components (Button, Badge, Card, Input, Sidebar).
 3. Show every state with icon + text. Test in light and dark.
+4. Cut the copy: labels, values, states and actions; explanation only where it prevents a mistake. See [UI copy](#ui-copy-less-text).
 
 | If you need…                         | Go to                                           |
 | ------------------------------------ | ----------------------------------------------- |
 | A color                              | [Tokens](#tokens-by-mode)                       |
 | A component                          | [Components](#components)                       |
+| To write any text on screen          | [UI copy](#ui-copy-less-text)                   |
 | To change a value or add a component | [How to change a token](#how-to-change-a-token) |
 | To see everything together           | `design/system.html`                            |
 
@@ -22,6 +24,7 @@ Reference for anyone building UI in this repo: sober, dense enough for daily wor
 - **State is never conveyed by color alone.** Always icon + text.
 - **No pure white or pure black.** The light background is `#f8f5ff` and the text is `#241f4a`.
 - **No generic blue.** The action color is a custom violet-leaning indigo (`#5652d9`).
+- **Few words.** A screen shows labels, values, states and actions. Explaining is the exception.
 
 ## Palette
 
@@ -174,6 +177,10 @@ No shadow, with a `--border` border. `CardTitle` uses the serif font.
 
 `--input` border, `--card` background, focus with `--ring`. In the invalid state (`aria-invalid`) the border and message use `--destructive`; the error message is shown as text, not only as a red border.
 
+### InfoPopover
+
+`InfoPopover` (`@arquita/ui/components/popover`): an `(i)` button next to a title, label or badge that opens a short popover. It holds help that is useful only sometimes ([UI copy](#ui-copy-less-text)). One or two short sentences; never the only place for something the accountant needs to act. `Popover`, `PopoverTrigger` and `PopoverContent` are exported for other cases.
+
 ### Toaster
 
 Sonner works with the same tokens; it needs no custom styles.
@@ -198,6 +205,12 @@ Brand and navigation sit on the page background (`--background`) with no box, fi
 | Motion           | With `prefers-reduced-motion` the drawer has no slide transition                                                                                                                                                                                                           |
 | Footer           | Theme button and "Cerrar sesión", separated by a `--border` top border. The user chip lives in the top bar and links to Mi perfil                                                                                                                                          |
 
+### Navigation
+
+Nested pages (`/clientes/nuevo`, `/clientes/[id]`, `/clientes/[id]/editar`, `/servicios/[slug]`, `/gestiones/[id]`) show a back arrow left of the page title (and left of the header icon, if any). It goes to the parent route, never `history.back`. Top-level pages (`/`, `/clientes`, `/servicios`, `/gestiones`, `/perfil`) have none.
+
+Use `BackLink` (`apps/app/src/components/back-link.tsx`): icon-only, 36px, muted, hover `--accent`, `aria-label` and `title` "Volver a <parent>" ("Volver a Clientes", "Volver al cliente"). It keeps the unsaved-changes guard.
+
 Accessibility: the "Menú" button exposes `aria-controls` and `aria-expanded`; disabled items are exposed as links with `aria-disabled="true"` (not focusable, with "Próximamente" in the accessible name); labels are always visible.
 
 ## Theme
@@ -212,6 +225,40 @@ Follows the system, with a button to switch. Uses `next-themes` with `attribute=
 - State is never conveyed by color alone: icon + text.
 - `prefers-reduced-motion` disables animations, including the `LoaderCircle` spin.
 - Icons with text or `aria-label`.
+
+## UI copy: less text
+
+Applies to every screen, dialog, empty state and operation description, new or changed. The accountant uses the app every day: they need to act, not to read how the app works. Short test: **if the accountant can still act without a mistake after you delete a text, delete it.**
+
+### Decide each text
+
+Every text that is not a label, a value, a status or an action goes through this table, top to bottom:
+
+| The text…                                                                                                                        | Do                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Repeats the title, a badge, a value or another text on the same screen                                                           | Delete it                                                    |
+| Explains how the app or ARCA works inside (encryption, retention, sync, who has the last word)                                   | Delete it                                                    |
+| Is useful only sometimes (a rule, a limit, why a client is not listed)                                                           | Move it to an `InfoPopover` (`(i)`) next to what it explains |
+| Prevents a mistake or a consequence the accountant cannot infer (irreversible action, why a button is disabled, what is missing) | Keep it: one line, next to the element it explains           |
+
+### Rules
+
+1. **The title says what it is.** No subtitle that restates it. A page subtitle is optional and one line at most.
+2. **One fact, one place.** If the header shows the CUIT and the status, the sections below do not repeat them.
+3. **A status is a badge** (icon + text). No sentence next to it saying the same (`Nunca descargada` + "Todavía no pedimos su constancia" is one fact twice).
+4. **Helper text: one line,** under the element it applies to. No footnote paragraphs at the end of a section, no callout panels listing how a service works.
+5. **Empty state: one line + the action.** `Sin gestiones todavía` + button. Do not explain the feature.
+6. **Errors and disabled actions: what is wrong, in one line,** written so the fix is obvious (`Elegí al menos un cliente.`).
+7. **Buttons: verb + object,** and drop the object when the page is already about it (`Lanzar` on the "Constancia de inscripción" page).
+8. **Operation descriptions** (`description` in `packages/arca/src/operations/<id>/index.ts`): one short sentence saying what the accountant gets.
+
+### Example
+
+| Before                                                                                              | After                                                |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| "Clave fiscal de ARCA" + status + "Se usa solo para entrar a ARCA…" + "La clave se guarda cifrada…" | "Clave fiscal" + status badge + actions              |
+| "Personas que representa" + 3-line paragraph on how to enable relations                             | "Solo su persona" + `Editar`                         |
+| Service page: 3-line subtitle + panel with 2 explanations and 3 notes                               | Title + `(i)` popover with the one rule that matters |
 
 ## How to change a token
 

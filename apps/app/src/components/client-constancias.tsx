@@ -22,6 +22,7 @@ import {
   TriangleAlert,
   Users,
 } from "@arquita/ui/components/icons";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
@@ -30,7 +31,7 @@ import { toast } from "sonner";
 import { requestConstanciasAction } from "@/app/(app)/clientes/constancia-actions";
 // Types only: constancias.ts reads the database and must never reach the browser bundle.
 import type { ConstanciaPerson, ConstanciaState } from "@/lib/constancias";
-import { CONSTANCIA_RETENTION_HINT, EXPIRED_PDF_NOTE } from "@/lib/retention-copy";
+import { EXPIRED_PDF_NOTE } from "@/lib/retention-copy";
 
 export interface ConstanciaPersonView extends ConstanciaPerson {
   /** Already formatted XX-XXXXXXXX-X. */
@@ -197,13 +198,11 @@ function Docs({ person }: { person: ConstanciaPersonView }) {
 
 export function ClientConstancias({
   clientId,
-  clientName,
   people,
   blocked,
   editHref,
 }: {
   clientId: string;
-  clientName: string;
   people: ConstanciaPersonView[];
   /** Why the client cannot run a gestión (inactive, no clave, rejected); null when it can. */
   blocked: string | null;
@@ -236,8 +235,12 @@ export function ClientConstancias({
   return (
     <section aria-labelledby="s-constancia" className="border-t border-border pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="s-constancia" className="text-xl font-semibold">
+        <h2 id="s-constancia" className="flex items-center gap-1 text-xl font-semibold">
           Constancia de inscripción
+          <InfoPopover>
+            <p>Te avisamos 7 días antes de que venza.</p>
+            <p>Solo se puede pedir para personas con «Sistema registral» delegado en ARCA.</p>
+          </InfoPopover>
         </h2>
         {needing.length >= 2 ? (
           <Button type="button" disabled={blocked !== null} onClick={() => setAsking(needing)}>
@@ -245,10 +248,6 @@ export function ClientConstancias({
           </Button>
         ) : null}
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">
-        Es el PDF que ARCA imprime desde Sistema registral, con su vigencia. Te avisamos cuando
-        falten 7 días para que venza.
-      </p>
       {blocked ? (
         <p className="mt-2 flex items-start gap-1.5 text-[13px] text-status-failed" role="note">
           <Lock className="mt-0.5 size-4 flex-none" aria-hidden="true" />
@@ -346,9 +345,7 @@ export function ClientConstancias({
                           {when ? <b className="font-semibold text-foreground">{when}</b> : null}
                           <span>Descargada el {downloadedOn(person.downloadedAt)}</span>
                         </>
-                      ) : (
-                        <span>Todavía no pedimos su constancia.</span>
-                      )}
+                      ) : null}
                     </p>
                     {person.filesDeleted ? (
                       <DeletedNote person={person} />
@@ -381,21 +378,6 @@ export function ClientConstancias({
         })}
       </ul>
 
-      <p className="mt-3 text-[13px] text-muted-foreground">
-        Mostramos «Monotributista» cuando marcaste así al cliente o cuando ARCA nos entregó la
-        constancia de Opción - Monotributo. Solo se pueden pedir las personas que tienen el servicio
-        “Sistema registral” delegado en ARCA.
-      </p>
-      <p className="mt-1 text-[13px] text-muted-foreground">
-        {CONSTANCIA_RETENTION_HINT}{" "}
-        <Link
-          href="/gestiones"
-          className="font-semibold text-primary underline-offset-2 hover:underline"
-        >
-          Ver gestiones
-        </Link>
-      </p>
-
       <AlertDialog
         open={asking !== null}
         onOpenChange={(open) => (open || pending ? null : setAsking(null))}
@@ -410,31 +392,12 @@ export function ClientConstancias({
               : "¿Pedir una constancia nueva?"}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
-            <div className="flex flex-col gap-3">
-              <p>
-                Vamos a{" "}
-                <b className="font-semibold text-foreground">
-                  entrar a ARCA con la clave fiscal de {clientName}
-                </b>{" "}
-                para imprimir{" "}
-                {asking && asking.length === 1
-                  ? `la constancia de inscripción de ${asking[0]!.name ?? asking[0]!.cuitLabel}.`
-                  : "la constancia de inscripción de cada persona."}
-              </p>
-              <ul className="list-disc space-y-1 pl-5 text-sm">
-                {asking && asking.length > 1
-                  ? asking.map((p) => <li key={p.cuit}>{p.name ?? p.cuitLabel}</li>)
-                  : null}
-                <li>
-                  Si es monotributista, bajamos la de Opción - Monotributo (y la de Inscripción si
-                  ARCA la ofrece).
-                </li>
-                <li>
-                  Se lanza como una gestión: la ves en Gestiones y, cuando termina, la constancia
-                  nueva aparece acá.
-                </li>
-              </ul>
-            </div>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {asking && asking.length > 1
+                ? asking.map((p) => <li key={p.cuit}>{p.name ?? p.cuitLabel}</li>)
+                : null}
+              <li>Se lanza como una gestión.</li>
+            </ul>
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>

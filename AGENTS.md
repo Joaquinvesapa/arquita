@@ -14,6 +14,7 @@ live in the linked docs; this file is the entry point.
 | Commits         | Conventional Commits, English, imperative, lowercase, no trailing period, no emojis.                  |
 | DB tables       | Plural, English, camelCase: `clients`, `users`, `clientsLogins`.                                      |
 | UI work         | Follow the design system and design skills; propose a design and get it approved before implementing. |
+| UI text         | Less text: labels, values, states, actions. Help text only if it prevents a mistake, one line.        |
 | Workflow        | Issue → branch → PR to `development`. Any change to this workflow updates this file in the same PR.   |
 | Chained PRs     | Native stacked PRs with `gh stack`: one issue per feature, `Refs` below the top, `Closes` on top.     |
 | Parallel agents | Never touch another agent's checkout: work in your own `git worktree`.                                |
@@ -168,7 +169,14 @@ Every doc is written for two readers at once, a human and an agent:
 2. **Use the design skills:** `gentle-design` (design directions under `design/<slug>/`),
    `gentle-ui-design` (UX quality) and `design-taste-frontend` (visual taste, mainly for the
    landing page). If a skill conflicts with the design system, the design system wins.
-3. **Propose before building.** Before implementing a new screen or a visible UI change,
+3. **Less text.** No subtitles that restate the title, no descriptions of how the app or ARCA
+   works, no repeated facts; a status is a badge, not a sentence. Helper text only when it
+   prevents a mistake, one line. Rules and examples:
+   [`docs/design-system.md`](docs/design-system.md#ui-copy-less-text).
+4. **Back arrow on nested pages.** A nested page has a back arrow left of its title that goes to
+   the parent route; top-level pages have none. Rules:
+   [`docs/design-system.md`](docs/design-system.md#navigation).
+5. **Propose before building.** Before implementing a new screen or a visible UI change,
    create a design under `design/<slug>/`, show it, and wait for the user's approval.
 
 `design-taste-frontend` is installed globally at `~/.agents/skills/design-taste-frontend/`

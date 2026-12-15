@@ -1,17 +1,12 @@
 import { Badge } from "@arquita/ui/components/badge";
 import { buttonVariants } from "@arquita/ui/components/button";
-import {
-  ArrowLeft,
-  CircleX,
-  Clock,
-  Info,
-  LoaderCircle,
-  TriangleAlert,
-} from "@arquita/ui/components/icons";
+import { CircleX, Info, LoaderCircle, TriangleAlert } from "@arquita/ui/components/icons";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { MonotributistaPill } from "@/components/constancia-status";
 import {
@@ -62,7 +57,6 @@ import {
   type GestionReportView,
 } from "@/lib/gestiones";
 import { FILES_DELETED_LABEL, filesDeletedCallout } from "@/lib/retention-copy";
-import { serviceDisplayTitle } from "@/lib/services-catalog";
 import { requireUser } from "@/lib/session";
 
 const KIND_TITLES = { emitidos: "Emitidos", recibidos: "Recibidos" } as const;
@@ -129,7 +123,18 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
   // Only failures with a clave or relations cause are the accountant's to fix.
   const blockedByAccountant = detail.jobs.filter(
     (job) => job.phase === "fail" && !job.noCcma && !job.retryable && job.advice !== null,
-  ).length;
+  );
+  const blockedByClave = blockedByAccountant.every((job) => job.advice === "clave");
+  const blockedNote =
+    blocked === 0
+      ? null
+      : `${blocked} ${blocked === 1 ? "no se reintenta" : "no se reintentan"}: ${
+          blockedByAccountant.length !== blocked
+            ? "el motivo está en la lista"
+            : blockedByClave
+              ? `corregí ${blocked === 1 ? "su clave" : "sus claves"}`
+              : "corregí su clave o sus relaciones"
+        }.`;
   const realFailures = failed - noCcmaJobs;
 
   const waiting = detail.jobs.filter((job) => job.phase !== "done" && job.phase !== "fail");
@@ -185,25 +190,24 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
         ]}
       />
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold">{title}</h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-2.5 text-muted-foreground">
-            <span>
-              Lanzada el {launchedDate} a las {launchedTime} por {detail.launchedBy}
-            </span>
-            <OverallBadge state={detail.state} />
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <BackLink href="/gestiones" label="Volver a Gestiones" />
+          <div>
+            <h1 className="text-3xl font-semibold">{title}</h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-2.5 text-muted-foreground">
+              <span>
+                Lanzada el {launchedDate} a las {launchedTime} por {detail.launchedBy}
+              </span>
+              <OverallBadge state={detail.state} />
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={`/servicios/${detail.operationId}`}
             className={buttonVariants({ variant: "outline" })}
           >
-            Volver a lanzar {serviceDisplayTitle(detail.operationId, detail.operationLabel)}
-          </Link>
-          <Link href="/gestiones" className={buttonVariants({ variant: "outline" })}>
-            <ArrowLeft aria-hidden="true" />
-            Volver a Gestiones
+            Volver a lanzar
           </Link>
         </div>
       </header>
@@ -218,36 +222,13 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
         <dl className="grid gap-x-7 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
           {ccma && ccmaCounts ? (
             <CcmaSummary ccma={ccma} counts={ccmaCounts} />
-          ) : datos ? (
+          ) : datos ? null : constancia ? (
             <div>
-              <dt className="text-[13px] font-semibold text-muted-foreground">Qué se descarga</dt>
-              <dd className="mt-0.5">Datos registrales</dd>
-              <dd className="text-[13px] text-muted-foreground">
-                El reporte de ARCA en PDF, tal cual lo exporta
-              </dd>
+              <dt className="text-[13px] font-semibold text-muted-foreground">
+                Monotributistas detectados
+              </dt>
+              <dd className="mt-0.5 tabular-nums">{monotributistas.length}</dd>
             </div>
-          ) : constancia ? (
-            <>
-              <div>
-                <dt className="text-[13px] font-semibold text-muted-foreground">Qué se descarga</dt>
-                <dd className="mt-0.5">Constancia de inscripción</dd>
-                <dd className="text-[13px] text-muted-foreground">
-                  PDF oficial de ARCA, sin período
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[13px] font-semibold text-muted-foreground">
-                  Monotributistas detectados
-                </dt>
-                <dd className="mt-0.5 tabular-nums">{monotributistas.length}</dd>
-                <dd className="text-[13px] text-muted-foreground">
-                  {monotributistas.length === 1
-                    ? "Con su constancia de Opción - Monotributo"
-                    : "Cada uno con su constancia de Opción - Monotributo"}
-                  {active > 0 ? " · se descubren al entrar a ARCA" : ""}
-                </dd>
-              </div>
-            </>
           ) : (
             <>
               <div>
@@ -305,17 +286,7 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
           />
         </div>
         {active > 0 ? (
-          <div className="mt-4 flex gap-3 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5">
-            <Clock className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />
-            <div>
-              <b className="block font-semibold">Esto lleva su tiempo, y es a propósito</b>
-              <span className="text-sm text-muted-foreground">
-                Entramos a ARCA de a un cliente por vez, con 45 a 120 segundos entre ingresos, para
-                que no nos tome como un robot. Podés cerrar esta pantalla: la gestión sigue y los
-                archivos quedan guardados.
-              </span>
-            </div>
-          </div>
+          <p className="mt-2.5 text-[13px] text-muted-foreground">Podés cerrar esta pantalla.</p>
         ) : null}
       </section>
 
@@ -349,46 +320,19 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
                 Descargar todo (ZIP)
               </button>
             )}
-            <p className="mt-1.5 text-[13px] text-muted-foreground">
-              {active > 0 ? "Por ahora incluye " : "Incluye "}
-              {ccma ? (
-                <>
-                  <b>
-                    {detail.files} {detail.files === 1 ? "archivo" : "archivos"}
-                  </b>{" "}
-                  de los {done} trabajos completados: {ccmaOutputsLabel(ccma.outputs)}. Cada archivo
-                  se guarda 183 días desde su descarga.
-                </>
-              ) : datos ? (
-                <>
-                  <b>{detail.files} PDF</b> de los {done} trabajos listos. Cada PDF se guarda 183
-                  días desde su descarga.
-                </>
-              ) : constancia ? (
-                <>
-                  <b>{detail.files} PDF</b> de los {done} trabajos listos. Cada constancia vale
-                  hasta la fecha que dice su vigencia; te avisamos en la ficha del cliente antes de
-                  que venza.
-                </>
-              ) : (
-                <>
-                  {detail.files} {detail.files === 1 ? "archivo" : "archivos"} de los {done}{" "}
-                  trabajos listos: CSV de ARCA y Excel.
-                </>
-              )}
+            <p className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
+              {datos || constancia
+                ? `${detail.files} PDF`
+                : `${detail.files} ${detail.files === 1 ? "archivo" : "archivos"}`}
             </p>
           </div>
         )}
         {realFailures > 0 && active === 0 ? (
           <div>
             <GestionRetry runId={detail.id} count={detail.retryableJobs} />
-            <p className="mt-1.5 max-w-[46ch] text-[13px] text-muted-foreground">
-              {blocked === 0
-                ? "Solo se vuelven a correr los trabajos que fallaron."
-                : blockedByAccountant === blocked
-                  ? `${blocked} ${blocked === 1 ? "falló por algo que tenés que corregir primero" : "fallaron por algo que tenés que corregir primero"} (clave o relaciones): no se reintentan hasta entonces.`
-                  : `${blocked} ${blocked === 1 ? "falló por algo que reintentar no arregla" : "fallaron por algo que reintentar no arregla"}: no se reintentan. El motivo de cada uno está en la lista.`}
-            </p>
+            {blockedNote ? (
+              <p className="mt-1.5 max-w-[46ch] text-[13px] text-muted-foreground">{blockedNote}</p>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -429,11 +373,19 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
                 Estado
               </th>
               <th scope="col" className={TH}>
-                {datos
-                  ? "Datos registrales en PDF"
-                  : constancia
-                    ? "Constancias en PDF"
-                    : "Comprobantes y archivos"}
+                {datos ? (
+                  "Datos registrales en PDF"
+                ) : constancia ? (
+                  <span className="inline-flex items-center gap-1">
+                    Constancias en PDF
+                    <InfoPopover>
+                      El verificador es el número que ARCA imprime en la constancia: sirve para
+                      comprobar que es auténtica.
+                    </InfoPopover>
+                  </span>
+                ) : (
+                  "Comprobantes y archivos"
+                )}
               </th>
             </tr>
           </thead>
@@ -445,7 +397,7 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
                 </td>
                 <td className="px-5 py-3.5">
                   <PhaseBadge phase={job.phase} operation={detail.operationId} />
-                  <JobNote job={job} operation={detail.operationId} />
+                  <JobNote job={job} />
                   {job.retryable ? (
                     <div className="mt-2">
                       <GestionRetry
@@ -464,15 +416,6 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
           </tbody>
         </table>
       )}
-      <p className="mt-3.5 text-[13px] text-muted-foreground">
-        {ccma
-          ? "Los archivos se guardan 183 días. El Excel trae una fila por período e impuesto; el PDF es la página «Última deuda calculada» de ARCA."
-          : datos
-            ? "Cada trabajo es un cliente y una persona. El PDF es el reporte de Datos registrales que exporta ARCA, sin cambios."
-            : constancia
-              ? "Cada trabajo es un cliente y una persona. El PDF es la constancia que imprime ARCA, sin cambios. El verificador es el número que ARCA imprime en la constancia: sirve para comprobar que es auténtica. Los avisos son informativos: el trabajo se completó igual. ARCA decide quién es monotributista; si lo marcado no coincide, te lo avisamos."
-              : "Cada trabajo es un cliente y una persona. Los que comparten cliente comparten el ingreso a ARCA. El CSV es el original de ARCA; el Excel lo generamos nosotros a partir de él."}
-      </p>
     </div>
   );
 }
@@ -510,11 +453,11 @@ function Who({ job, constancia }: { job: GestionJobView; constancia: boolean }) 
 const NOTICES = {
   unmarked: {
     title: "No está marcado como monotributista",
-    body: "ARCA sí lo muestra como monotributista: bajamos su constancia de Opción - Monotributo. Actualizá su condición IVA en la ficha.",
+    body: "Actualizá su condición IVA.",
   },
   marked: {
     title: "Marcado como monotributista, pero ARCA no lo muestra como monotributista",
-    body: "Bajamos solo la de Inscripción. Revisá su condición IVA en la ficha.",
+    body: "Revisá su condición IVA.",
   },
 } as const;
 
@@ -542,8 +485,8 @@ function Notice({ job }: { job: GestionJobView }) {
   );
 }
 
-function JobNote({ job, operation }: { job: GestionJobView; operation: string }) {
-  const message = jobMessage(job.phase, job.retrying, job.error, operation);
+function JobNote({ job }: { job: GestionJobView }) {
+  const message = jobMessage(job.phase, job.retrying, job.error);
   if (!message) return <Notice job={job} />;
   const failed = job.phase === "fail";
   return (
@@ -606,7 +549,14 @@ function Results({
   constancia: boolean;
   datos: boolean;
 }) {
-  if (job.phase === "fail") return <span className="text-muted-foreground">Sin archivos</span>;
+  if (job.phase === "fail") {
+    return (
+      <span className="text-muted-foreground">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">Sin archivos</span>
+      </span>
+    );
+  }
   if (job.filesDeleted) {
     return <span className="text-muted-foreground">{FILES_DELETED_LABEL}</span>;
   }
@@ -937,7 +887,7 @@ function CcmaTable({
                 ) : (
                   <>
                     <PhaseBadge phase={job.phase} operation={operation} />
-                    <JobNote job={job} operation={operation} />
+                    <JobNote job={job} />
                   </>
                 )}
               </td>
@@ -967,7 +917,7 @@ function CcmaFiles({
   if (state === "fail") {
     return (
       <div className="flex flex-col items-start gap-2.5">
-        <JobNote job={job} operation="ccma" />
+        <JobNote job={job} />
         {job.retryable ? (
           <GestionRetry
             runId={runId}

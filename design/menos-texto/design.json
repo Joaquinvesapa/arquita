@@ -1,0 +1,98 @@
+{
+  "title": "Menos texto: todas las pantallas, antes y después",
+  "brief": "Aplicar la regla «UI copy: less text» (docs/design-system.md) a todas las pantallas de la app: cada artboard muestra la pantalla actual con los textos que se sacan, van a un popover (i) o se acortan, y el botón Después muestra cómo queda.",
+  "feature": "odd/tasks/less-ui-text.md",
+  "artboards": [
+    {
+      "file": "01-cliente-ficha.html",
+      "title": "01 · Cliente: ficha",
+      "tradeoff": "El encabezado ya dice CUIT, condición y estado, así que la sección Datos desaparece (se pierde «Cargado el»). Cada sección queda en título + estado + acción; las dos reglas de la constancia que a veces importan pasan a un (i).",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-servicio-constancia.html",
+      "title": "02 · Servicio: Constancia de inscripción",
+      "tradeoff": "El panel de explicación (2 bloques y 3 avisos) queda en una línea bajo el título; la única regla que cambia a quién se puede elegir (Sistema registral) pasa a un (i). La tabla llega más arriba, pero el detalle de cómo ARCA decide quién es monotributista ya no está a la vista.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-servicio-mis-comprobantes.html",
+      "title": "03 · Servicio: Mis Comprobantes",
+      "tradeoff": "Se van las pistas bajo Emitidos y Recibidos y la descripción larga; el límite del período (365 días, hasta ayer) queda porque evita un error. La aclaración de que «Ambos» usa una sola entrada a ARCA se pierde.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-servicio-datos-registrales.html",
+      "title": "04 · Servicio: Datos registrales",
+      "tradeoff": "El panel «Qué vas a obtener» (2 bloques y un aviso) queda en una línea bajo el título; la regla de Sistema registral pasa a un (i). Se pierde la ruta exacta en ARCA de donde sale el PDF y que la gestión sigue en el historial después de borrar el archivo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-servicio-ccma.html",
+      "title": "05 · Servicio: CCMA",
+      "tradeoff": "Quedan el límite del período (en un (i), porque el contador «12 meses de 48» ya lo muestra), las dos salidas y el aviso de la fecha de cálculo en una línea. El detalle de columnas del Excel pasa a un (i); se pierde la explicación de que ARCA usa esa fecha como fecha de cálculo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "06-servicios-catalogo.html",
+      "title": "06 · Servicios: catálogo",
+      "tradeoff": "Sin subtítulo ni ayudas de orden y pin (el pin ya dice Fijar/Desfijar). Las descripciones quedan en una frase sin el formato, que ya está al pie de cada tarjeta. Se pierde la explicación de cómo funciona el catálogo para quien entra por primera vez.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "07-cliente-formulario.html",
+      "title": "07 · Cliente: formulario",
+      "tradeoff": "Se van los dos paneles laterales (qué son las relaciones, cómo cuidamos la clave) y los pasos de qué pasa al guardar: el formulario queda solo con campos, sus límites y las consecuencias que no se ven (dejar de ofrecer personas, cliente inactivo). Se pierde la explicación de AES-256-GCM y «Cargado el».",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "08-clientes-lista.html",
+      "title": "08 · Clientes: lista",
+      "tradeoff": "La lista ya era casi solo datos: queda igual. Cambia el estado vacío, que pasa de un párrafo que explica qué cargar a una línea y el botón; los campos los muestra el propio formulario.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "09-perfil.html",
+      "title": "09 · Mi perfil",
+      "tradeoff": "Se van el subtítulo, la etiqueta de la tarjeta y la ayuda del email. El aviso de perfil incompleto queda en su título. Del usuario queda solo el formato válido; que con él se inicia sesión ya lo dice el aviso al cambiarlo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "10-panel-y-login.html",
+      "title": "10 · Panel e ingreso",
+      "tradeoff": "El panel todavía no tiene contenido: hoy son dos frases que prometen lo que vendrá. Después queda solo el saludo hasta que el panel tenga datos reales. En el ingreso se va la bajada; los errores quedan.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "11-gestion-detalle.html",
+      "title": "11 · Gestión: detalle",
+      "tradeoff": "El resumen, el ZIP y los avisos quedan en datos y acciones; se van la nota al pie, las explicaciones de cómo entra a ARCA y las líneas que repiten el badge de cada trabajo. Qué es el verificador pasa a un (i); el motivo de cada falla y por qué uno no se reintenta se quedan.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "12-gestiones-lista.html",
+      "title": "12 · Gestiones: historial",
+      "tradeoff": "Sin subtítulo ni párrafos en los estados vacíos: el historial arranca con los filtros. Se pierde la aclaración de que ARCA se consulta de a un cliente por vez y el orden «Más recientes primero», que se ve en la columna Lanzada.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "13-dialogos.html",
+      "title": "13 · Diálogos y estados de relaciones",
+      "tradeoff": "Cada diálogo queda en título + datos + la única consecuencia que no se adivina (bloqueo de clave, personas que dejan de ofrecerse, inactivo fuera de las gestiones). Se pierden las explicaciones de cómo entramos a ARCA, las pausas entre ingresos y quién decide si es monotributista.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

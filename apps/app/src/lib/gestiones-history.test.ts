@@ -156,9 +156,7 @@ describe("CCMA in the history (design/ccma)", () => {
   it("describes the run by its outputs, like the others by what they get", () => {
     expect(historyDetail(ccma, 2)).toBe("Excel + PDF de ARCA · 2 clientes");
     expect(historyDetail(makeRun({ kinds: ["emitidos"] }), 1)).toBe("Emitidos · 1 cliente");
-    expect(historyDetail(makeRun({ operationId: "datos-registrales" }), 3)).toBe(
-      "PDF oficial · 3 clientes",
-    );
+    expect(historyDetail(makeRun({ operationId: "datos-registrales" }), 3)).toBe("3 clientes");
   });
 
   it("is found by its period and its outputs", () => {

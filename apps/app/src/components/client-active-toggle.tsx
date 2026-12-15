@@ -69,10 +69,7 @@ export function ClientActiveToggle({
           <TriangleAlert aria-hidden="true" />
         </AlertDialogIcon>
         <AlertDialogTitle>¿Desactivar a {name}?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Los clientes inactivos no aparecen al elegir clientes para una gestión. Podés reactivarlo
-          cuando quieras.
-        </AlertDialogDescription>
+        <AlertDialogDescription>No va a aparecer al lanzar gestiones.</AlertDialogDescription>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction

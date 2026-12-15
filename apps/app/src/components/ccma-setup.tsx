@@ -1,7 +1,8 @@
 "use client";
 
 import { Button } from "@arquita/ui/components/button";
-import { CircleAlert, Info } from "@arquita/ui/components/icons";
+import { CircleAlert, Clock } from "@arquita/ui/components/icons";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 
 import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "@/lib/gestion-states";
@@ -26,22 +27,13 @@ const SELECT =
   "h-[38px] cursor-pointer rounded-md border border-input bg-background px-2.5 text-sm text-foreground tabular-nums outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 const checkboxClass = "size-[18px] flex-none accent-primary";
 
-const OUTPUT_OPTIONS: { value: CcmaOutputChoice; hint: React.ReactNode }[] = [
+const OUTPUT_OPTIONS: { value: CcmaOutputChoice; info?: string; hint?: string }[] = [
   {
     value: "xlsx",
-    hint: (
-      <>
-        Una fila por período e impuesto, con el debe y el haber de capital{" "}
-        <code className="font-mono">019</code>, intereses <code className="font-mono">051</code> y
-        cada otro subconcepto en sus columnas, más el saldo. Los totales de arriba suman solo lo que
-        dejes filtrado.
-      </>
-    ),
+    hint: "Una fila por período e impuesto, con su saldo.",
+    info: "Una fila por período e impuesto: debe y haber de capital 019, intereses 051, otros subconceptos y saldo.",
   },
-  {
-    value: "pdf",
-    hint: "La página «Última deuda calculada» del CCMA impresa tal cual, con todos los períodos que elegiste.",
-  },
+  { value: "pdf", hint: "Página «Última deuda calculada»" },
 ];
 
 /** One end of the period: month and year selects (MM/AAAA). */
@@ -72,7 +64,7 @@ function MonthField({
           id={`${id}-m`}
           value={month}
           aria-invalid={invalid}
-          aria-describedby="per-err per-rule"
+          aria-describedby="per-err"
           className={SELECT}
           onChange={(e) => onChange(`${year}-${e.target.value}`)}
         >
@@ -89,7 +81,7 @@ function MonthField({
           id={`${id}-y`}
           value={year}
           aria-invalid={invalid}
-          aria-describedby="per-err per-rule"
+          aria-describedby="per-err"
           className={SELECT}
           onChange={(e) => onChange(`${e.target.value}-${month}`)}
         >
@@ -141,10 +133,9 @@ export function CcmaSetup({
       className="mt-6 flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4"
     >
       <fieldset className="min-w-0 border-0 p-0">
-        <legend className="mb-1 text-sm font-semibold">Período</legend>
-        <p id="per-rule" className="mb-3 text-[13px] text-muted-foreground">
-          Mes y año (MM/AAAA). Hasta 48 meses por gestión, desde 04/2000 en adelante.
-        </p>
+        <legend className="mb-3 text-sm font-semibold">
+          Período <InfoPopover>Hasta 48 meses por gestión, desde 04/2000.</InfoPopover>
+        </legend>
         <fieldset className="mb-3 flex min-w-0 flex-wrap gap-2 border-0 p-0">
           <legend className="sr-only">Atajos de período</legend>
           {config.presets.map((preset) => (
@@ -207,10 +198,7 @@ export function CcmaSetup({
       <hr className="border-border" />
 
       <fieldset className="min-w-0 border-0 p-0">
-        <legend className="mb-1 text-sm font-semibold">Qué querés obtener</legend>
-        <p className="mb-3 text-[13px] text-muted-foreground">
-          Elegí uno o los dos. Se genera uno por persona.
-        </p>
+        <legend className="mb-3 text-sm font-semibold">Qué querés obtener</legend>
         <div className="grid gap-3 md:grid-cols-2">
           {OUTPUT_OPTIONS.map((option) => (
             <label
@@ -224,15 +212,29 @@ export function CcmaSetup({
                 type="checkbox"
                 value={option.value}
                 checked={value.outputs.includes(option.value)}
-                aria-describedby={`out-${option.value}-d${noOutputs ? " out-err" : ""}`}
+                aria-describedby={
+                  [option.hint ? `out-${option.value}-d` : null, noOutputs ? "out-err" : null]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
                 onChange={(e) => toggleOutput(option.value, e.target.checked)}
                 className={cn(checkboxClass, "mt-0.5")}
               />
               <span className="flex flex-col">
-                <b className="font-semibold">{CCMA_OUTPUT_LABELS[option.value]}</b>
-                <span id={`out-${option.value}-d`} className="text-[13px] text-muted-foreground">
-                  {option.hint}
+                <span>
+                  <b className="font-semibold">{CCMA_OUTPUT_LABELS[option.value]}</b>
+                  {option.info ? (
+                    <>
+                      {" "}
+                      <InfoPopover>{option.info}</InfoPopover>
+                    </>
+                  ) : null}
                 </span>
+                {option.hint ? (
+                  <span id={`out-${option.value}-d`} className="text-[13px] text-muted-foreground">
+                    {option.hint}
+                  </span>
+                ) : null}
               </span>
             </label>
           ))}
@@ -247,12 +249,10 @@ export function CcmaSetup({
         </div>
       </fieldset>
 
-      <p className="flex items-start gap-1.5 rounded-md bg-accent px-2.5 py-2 text-[13px]">
-        <Info className="mt-0.5 size-4 flex-none" aria-hidden="true" />
+      <p className="flex items-start gap-1.5 text-[13px] text-muted-foreground">
+        <Clock className="mt-0.5 size-4 flex-none" aria-hidden="true" />
         <span>
-          <b className="font-semibold">La deuda se calcula al día en que corre la gestión.</b>{" "}
-          Usamos esa fecha como fecha de cálculo en ARCA; los intereses pueden cambiar de un día a
-          otro.
+          La deuda se calcula al día en que corre la gestión: los intereses cambian día a día.
         </span>
       </p>
     </section>

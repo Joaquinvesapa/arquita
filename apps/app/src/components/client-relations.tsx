@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   Users,
 } from "@arquita/ui/components/icons";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -82,33 +83,25 @@ function PersonIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Note({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mt-2 flex items-start gap-1.5 text-[13px] text-muted-foreground">
-      <Info className="mt-0.5 size-4 flex-none" aria-hidden="true" />
-      <span>{children}</span>
-    </p>
-  );
-}
-
 function Empty({
   icon,
   title,
-  children,
+  info,
 }: {
   icon: React.ReactNode;
   title: string;
-  children: React.ReactNode;
+  /** Help useful only sometimes, behind an (i) next to the title. */
+  info?: string;
 }) {
   return (
-    <div className="mt-4 flex items-start gap-3.5 rounded-[10px] border border-dashed border-border-strong bg-card px-5 py-[22px]">
+    <div className="mt-4 flex items-center gap-3.5 rounded-[10px] border border-dashed border-border-strong bg-card px-5 py-[22px]">
       <span className="grid size-9 flex-none place-items-center rounded-full bg-accent text-primary [&>svg]:size-5">
         {icon}
       </span>
-      <div>
-        <b className="block text-base">{title}</b>
-        <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">{children}</p>
-      </div>
+      <b className="flex items-center gap-1 text-base">
+        {title}
+        {info ? <InfoPopover>{info}</InfoPopover> : null}
+      </b>
     </div>
   );
 }
@@ -139,7 +132,6 @@ function People({
             <span className="font-mono text-sm tabular-nums">{ownCuit}</span>
             <span className={PILL}>Titular</span>
           </div>
-          <Note>Entra con su propia clave. Siempre está disponible en las gestiones.</Note>
         </div>
       </li>
       {people.map((person) => {
@@ -156,6 +148,12 @@ function People({
                 </b>
                 <span className="font-mono text-sm tabular-nums">{person.cuit}</span>
                 <span className={PILL}>Representada</span>
+                {!mc ? (
+                  <span className="inline-flex items-center gap-1 self-center rounded-full bg-status-queued-bg px-2 py-px text-xs font-semibold whitespace-nowrap text-status-queued">
+                    <Lock className="size-3.5" aria-hidden="true" />
+                    Sin Mis Comprobantes
+                  </span>
+                ) : null}
               </div>
               {person.services.length > 0 ? (
                 <ul aria-label="Servicios delegados" className="mt-2 flex flex-wrap gap-1.5">
@@ -173,9 +171,6 @@ function People({
                     </li>
                   ))}
                 </ul>
-              ) : null}
-              {!mc ? (
-                <Note>No tiene el servicio Mis Comprobantes: no se ofrece en esa gestión.</Note>
               ) : null}
             </div>
           </li>
@@ -330,23 +325,15 @@ export function ClientRelations({
               <AlertDialogIcon className="bg-accent text-primary">
                 <Users aria-hidden="true" />
               </AlertDialogIcon>
-              <AlertDialogTitle>¿Actualizar las relaciones?</AlertDialogTitle>
+              <AlertDialogTitle className="flex items-center gap-1">
+                ¿Actualizar las relaciones?
+                <InfoPopover>Solo lee: no cambia ni revoca nada en ARCA.</InfoPopover>
+              </AlertDialogTitle>
               <AlertDialogDescription asChild>
-                <div className="flex flex-col gap-3">
-                  <p>
-                    Vamos a entrar a ARCA una vez con la clave de{" "}
-                    <b className="font-semibold text-foreground">{clientName}</b> y leer a quién
-                    representa.
-                  </p>
-                  <ul className="list-disc space-y-1 pl-5 text-sm">
-                    <li>
-                      Puede tardar hasta 2 minutos: esperamos entre ingresos para que ARCA no nos
-                      tome como un robot.
-                    </li>
-                    <li>Solo lee: no cambia ni revoca nada en ARCA.</li>
-                    <li>Las personas que ARCA ya no lista dejan de ofrecerse en las gestiones.</li>
-                  </ul>
-                </div>
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  <li>Puede tardar hasta 2 minutos.</li>
+                  <li>Las personas que ARCA ya no lista dejan de ofrecerse en las gestiones.</li>
+                </ul>
               </AlertDialogDescription>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
@@ -380,9 +367,6 @@ export function ClientRelations({
           </span>
           <div className="min-w-0 flex-1">
             <b className="block text-sm">Leyendo relaciones en ARCA</b>
-            <span className="block text-[13px] text-muted-foreground">
-              Puede tardar hasta 2 minutos. Podés seguir usando la app: te avisamos cuando termine.
-            </span>
           </div>
         </div>
       ) : null}
@@ -439,45 +423,29 @@ export function ClientRelations({
       />
 
       {view === "never" ? (
-        <Empty
-          icon={<Users aria-hidden="true" />}
-          title="Todavía no leímos las relaciones de este cliente"
-        >
-          Marcaste que tiene relaciones además de la suya. Entramos a ARCA con su clave, leemos a
-          quién representa y las guardamos acá. Mientras tanto, las gestiones usan solo su propia
-          persona.
-        </Empty>
+        <Empty icon={<Users aria-hidden="true" />} title="Sin leer todavía" />
       ) : null}
       {view === "empty" ? (
         <>
           <People label="Personas" ownName={clientName} ownCuit={clientCuit} people={[]} />
           <Empty
             icon={<Info aria-hidden="true" />}
-            title="ARCA no devolvió otras personas para esta clave"
-          >
-            Las gestiones van a usar solo la persona del cliente. Si esperabas ver alguna, revisá en
-            ARCA que la relación esté aceptada y volvé a actualizar. Si no representa a nadie, podés
-            desmarcar «Tiene relaciones» en Editar.
-          </Empty>
+            title="ARCA no devolvió otras personas"
+            info="Revisá que la relación esté aceptada en ARCA."
+          />
         </>
       ) : null}
       {view === "bad" ? (
-        <Empty icon={<Lock aria-hidden="true" />} title="No podemos leer las relaciones todavía">
-          ARCA rechazó la clave fiscal guardada. Cargá la clave nueva y después actualizá las
-          relaciones.
-        </Empty>
+        <Empty icon={<Lock aria-hidden="true" />} title="No podemos leer las relaciones todavía" />
       ) : null}
       {view === "off" ? (
-        <Empty icon={<Key aria-hidden="true" />} title="Este cliente usa solo su propia persona">
-          Las gestiones entran directo con su CUIT. Si también representa a un fideicomiso, una
-          sucesión u otra persona, activá «Tiene relaciones además de la suya» al editar el cliente.
-          <span className="mt-3.5 flex">
-            <Link href={editHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <Pencil aria-hidden="true" />
-              Editar cliente
-            </Link>
-          </span>
-        </Empty>
+        <div className="mt-4 flex items-center justify-between gap-3 border border-border bg-card px-5 py-4 text-muted-foreground">
+          <span>Solo su persona</span>
+          <Link href={editHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Pencil aria-hidden="true" />
+            Editar
+          </Link>
+        </div>
       ) : null}
     </section>
   );
