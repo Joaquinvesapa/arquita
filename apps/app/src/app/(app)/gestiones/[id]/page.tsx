@@ -6,6 +6,7 @@ import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { MonotributistaPill } from "@/components/constancia-status";
 import {
@@ -189,14 +190,17 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
         ]}
       />
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold">{title}</h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-2.5 text-muted-foreground">
-            <span>
-              Lanzada el {launchedDate} a las {launchedTime} por {detail.launchedBy}
-            </span>
-            <OverallBadge state={detail.state} />
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <BackLink href="/gestiones" label="Volver a Gestiones" />
+          <div>
+            <h1 className="text-3xl font-semibold">{title}</h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-2.5 text-muted-foreground">
+              <span>
+                Lanzada el {launchedDate} a las {launchedTime} por {detail.launchedBy}
+              </span>
+              <OverallBadge state={detail.state} />
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link

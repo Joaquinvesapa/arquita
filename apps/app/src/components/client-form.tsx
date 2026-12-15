@@ -2,7 +2,6 @@
 
 import { Button, buttonVariants } from "@arquita/ui/components/button";
 import {
-  ArrowLeft,
   CircleAlert,
   CircleX,
   Clock,
@@ -21,6 +20,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { createClient, updateClient, type ClientErrors } from "@/app/(app)/clientes/actions";
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { maskCuitInput } from "@/components/cuit-input";
 import { GuardedLink } from "@/components/guarded-link";
@@ -297,14 +297,11 @@ export function ClientForm(props: ClientFormProps) {
             : [{ label: "Clientes", href: "/clientes" }, { label: "Nuevo cliente" }]
         }
       />
-      <header className="flex items-center gap-4">
-        <GuardedLink
-          href={returnHref}
-          aria-label="Volver"
-          className={cn(buttonVariants({ variant: "outline", size: "icon-lg" }), "flex-none")}
-        >
-          <ArrowLeft aria-hidden="true" />
-        </GuardedLink>
+      <header className="flex items-center gap-3">
+        <BackLink
+          href={props.mode === "edit" ? `/clientes/${props.client.id}` : "/clientes"}
+          label={props.mode === "edit" ? "Volver al cliente" : "Volver a Clientes"}
+        />
         <h1 className="min-w-0 text-3xl font-semibold [overflow-wrap:anywhere]">
           {props.mode === "edit" ? props.client.name : "Nuevo cliente"}
         </h1>

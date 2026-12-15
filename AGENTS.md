@@ -173,7 +173,10 @@ Every doc is written for two readers at once, a human and an agent:
    works, no repeated facts; a status is a badge, not a sentence. Helper text only when it
    prevents a mistake, one line. Rules and examples:
    [`docs/design-system.md`](docs/design-system.md#ui-copy-less-text).
-4. **Propose before building.** Before implementing a new screen or a visible UI change,
+4. **Back arrow on nested pages.** A nested page has a back arrow left of its title that goes to
+   the parent route; top-level pages have none. Rules:
+   [`docs/design-system.md`](docs/design-system.md#navigation).
+5. **Propose before building.** Before implementing a new screen or a visible UI change,
    create a design under `design/<slug>/`, show it, and wait for the user's approval.
 
 `design-taste-frontend` is installed globally at `~/.agents/skills/design-taste-frontend/`

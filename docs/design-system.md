@@ -205,6 +205,12 @@ Brand and navigation sit on the page background (`--background`) with no box, fi
 | Motion           | With `prefers-reduced-motion` the drawer has no slide transition                                                                                                                                                                                                           |
 | Footer           | Theme button and "Cerrar sesión", separated by a `--border` top border. The user chip lives in the top bar and links to Mi perfil                                                                                                                                          |
 
+### Navigation
+
+Nested pages (`/clientes/nuevo`, `/clientes/[id]`, `/clientes/[id]/editar`, `/servicios/[slug]`, `/gestiones/[id]`) show a back arrow left of the page title (and left of the header icon, if any). It goes to the parent route, never `history.back`. Top-level pages (`/`, `/clientes`, `/servicios`, `/gestiones`, `/perfil`) have none.
+
+Use `BackLink` (`apps/app/src/components/back-link.tsx`): icon-only, 36px, muted, hover `--accent`, `aria-label` and `title` "Volver a <parent>" ("Volver a Clientes", "Volver al cliente"). It keeps the unsaved-changes guard.
+
 Accessibility: the "Menú" button exposes `aria-controls` and `aria-expanded`; disabled items are exposed as links with `aria-disabled="true"` (not focusable, with "Próximamente" in the accessible name); labels are always visible.
 
 ## Theme

@@ -3,6 +3,7 @@ import { Pencil } from "@arquita/ui/components/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ClientActiveToggle } from "@/components/client-active-toggle";
 import { ClientConstancias } from "@/components/client-constancias";
@@ -55,14 +56,17 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
     <div className="mx-auto flex max-w-[880px] flex-col pb-10">
       <Breadcrumb items={[{ label: "Clientes", href: "/clientes" }, { label: client.name }]} />
       <header className="flex items-end justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-3xl font-semibold [overflow-wrap:anywhere]">{client.name}</h1>
-          <p className="flex flex-wrap items-center gap-2.5 text-muted-foreground">
-            <span className="font-mono text-sm tabular-nums">{cuit}</span>
-            <span aria-hidden="true">·</span>
-            <span>{ivaLabel(client.ivaCondition)}</span>
-            <ActivePill active={client.active} />
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <BackLink href="/clientes" label="Volver a Clientes" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="text-3xl font-semibold [overflow-wrap:anywhere]">{client.name}</h1>
+            <p className="flex flex-wrap items-center gap-2.5 text-muted-foreground">
+              <span className="font-mono text-sm tabular-nums">{cuit}</span>
+              <span aria-hidden="true">·</span>
+              <span>{ivaLabel(client.ivaCondition)}</span>
+              <ActivePill active={client.active} />
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link

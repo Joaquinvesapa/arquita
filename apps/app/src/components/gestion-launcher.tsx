@@ -36,6 +36,7 @@ import {
   checkGestionPeriodAction,
   launchGestionAction,
 } from "@/app/(app)/gestiones/actions";
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { CcmaSetup, type CcmaLauncherConfig, type CcmaSetupValue } from "@/components/ccma-setup";
 import { ConstanciaStatus, MonotributistaPill } from "@/components/constancia-status";
@@ -57,7 +58,6 @@ import {
   type KindChoice,
   type Selection,
 } from "@/lib/gestion-form";
-import { operationSubtitle } from "@/lib/operation-subtitles";
 import { inclusiveDays, periodPresets, yesterdayOf } from "@/lib/gestion-presets";
 import {
   CCMA_OPERATION_ID,
@@ -76,6 +76,7 @@ import {
   type LauncherClient,
   type LauncherPerson,
 } from "@/lib/gestion-states";
+import { operationSubtitle } from "@/lib/operation-subtitles";
 import { serviceDisplayTitle, serviceMetaFor } from "@/lib/services-catalog";
 
 export interface GestionOperation {
@@ -357,6 +358,7 @@ export function GestionLauncher({
       <Breadcrumb items={[{ label: "Servicios", href: "/servicios" }, { label: displayTitle }]} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-start gap-3.5">
+          <BackLink href="/servicios" label="Volver a Servicios" className="mt-0.5 -mr-1.5" />
           <span className="mt-0.5 grid size-11 flex-none place-items-center rounded-lg bg-accent text-primary">
             {serviceMeta.icon === "sheet" ? (
               <SheetIcon className="size-5" aria-hidden="true" />
