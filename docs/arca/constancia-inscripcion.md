@@ -11,7 +11,7 @@ Template and rules: `.agents/skills/arca-new-service/`.
 | Opens in      | popup `https://seti.afip.gob.ar/padron-puc-consulta-internet/AccessPointAction.do`; content in an iframe |
 | Person picker | «Elegí una persona para ingresar», links `ResponsiveIndexInternetAction.do?idPersona=<CUIT>`             |
 | Output        | one-page PDF printed like ARCA's «IMPRIMIR PANTALLA», plus vigencia and verificador                      |
-| Last verified | 2026-12-04, monotributista and a non-monotributo represented person                                      |
+| Last verified | 2026-12-14, a monotributista that only gets the Opción (2026-12-04: the other two variants)              |
 
 ## Flow
 
@@ -20,12 +20,24 @@ Template and rules: `.agents/skills/arca-new-service/`.
 | 1   | portal `/portal/app/mis-servicios`    | open the card                        | `title="padron-puc-consulta-internet"`                                                                      |
 | 2   | `AccessPointAction.do`                | choose the person by CUIT            | `a[href*="ResponsiveIndexInternetAction.do?idPersona="]`                                                    |
 | 3   | `ContenidoInternetAction.do` (iframe) | go to the constancia                 | `GET ConstanciaForwardAction.do` → `ConstanciaDispatcherAction.do?cuit=<CUIT>`                              |
-| 4   | selector (monotributistas only)       | pick the certificate and submit      | `select[name=tipoCertificado]` (1 Inscripción, 2 Opción Monotributo), `input[type=submit][value=Consultar]` |
-| 5   | constancia                            | read vigencia and verificador, print | text «CONSTANCIA DE INSCRIPCION», `a[href*="print()"]`                                                      |
+| 4   | selector (some monotributistas)       | pick the certificate and submit      | `select[name=tipoCertificado]` (1 Inscripción, 2 Opción Monotributo), `input[type=submit][value=Consultar]` |
+| 5   | constancia                            | read vigencia and verificador, print | text «CONSTANCIA DE INSCRIPCION» or «CONSTANCIA DE OPCIÓN», `a[href*="print()"]`                            |
 
 ## Variants
 
-- Non-monotributo persons get the constancia directly; monotributistas get the selector first.
+ARCA shows one of three pages at step 3; the operation tells them apart and never guesses.
+
+| Person                        | Page at step 3                                                                                                                                      | Operation prints         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Not a monotributista          | «CONSTANCIA DE INSCRIPCION» directly                                                                                                                | Inscripción              |
+| Monotributista, with selector | the tipo selector                                                                                                                                   | Inscripción, then Opción |
+| Monotributista, Opción only   | «CONSTANCIA DE OPCIÓN» / «Régimen Simplificado para Pequeños Contribuyentes» directly, title «Formulario de Impresión de Constancia de Monotributo» | Opción only              |
+
+- Opción only: the Sistema Registral menu has no other constancia entry, so ARCA offers this
+  person no Inscripción. A GET to `ConstanciaDispatcherAction.do?cuit=<CUIT>&tipoCertificado=1`
+  does return one («No registra impuestos activos»), but it is not reachable from the UI: the
+  operation does not use it. The Opción page has the same layout, vigencia, hora, verificador
+  and «IMPRIMIR PANTALLA» as the Inscripción one.
 - Only persons with the Sistema Registral service appear in the picker.
 - Changing person: `ResponsiveIndexInternetAction.do?idPersona=<other>`, then step 3 again.
 

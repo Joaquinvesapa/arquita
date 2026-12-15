@@ -171,22 +171,24 @@ export function buildConstanciaPeople(
 
   return persons.map((person): ConstanciaPerson => {
     const mine = certificates.filter((c) => c.targetCuit === person.cuit).toSorted(newestFirst);
-    const inscripcion = mine.find((c) => c.kind === "INSCRIPCION");
-    const opcion = inscripcion
-      ? mine.find((c) => c.kind === "OPCION_MONOTRIBUTO" && c.jobId === inscripcion.jobId)
-      : undefined;
+    // Only the latest run's constancias count. Its Inscripción decides the vigencia; when ARCA
+    // showed that monotributista only the Opción, the Opción does.
+    const latestJob = mine[0]?.jobId;
+    const inscripcion = mine.find((c) => c.kind === "INSCRIPCION" && c.jobId === latestJob);
+    const opcion = mine.find((c) => c.kind === "OPCION_MONOTRIBUTO" && c.jobId === latestJob);
+    const primary = inscripcion ?? opcion;
     const docs = [inscripcion, opcion].filter((c) => c !== undefined).map(toDoc);
     const arcaMonotributista = opcion !== undefined || inscripcion?.monotributista === true;
 
     let state: ConstanciaState;
     let daysLeft: number | null = null;
     if (!person.hasService) state = "sin-servicio";
-    else if (!inscripcion) state = "nunca";
-    else ({ state, daysLeft } = constanciaState(inscripcion.validUntil, today));
+    else if (!primary) state = "nunca";
+    else ({ state, daysLeft } = constanciaState(primary.validUntil, today));
 
     const marked = client.ivaCondition === "MONOTRIBUTISTA";
     let notice: ConstanciaNotice | null = null;
-    if (person.own && inscripcion) {
+    if (person.own && primary) {
       if (marked && !arcaMonotributista) notice = "marked-not-in-arca";
       else if (!marked && arcaMonotributista) notice = "not-marked";
     }
@@ -195,7 +197,7 @@ export function buildConstanciaPeople(
       ...person,
       state,
       daysLeft,
-      downloadedAt: inscripcion ? inscripcion.createdAt.toISOString() : null,
+      downloadedAt: primary ? primary.createdAt.toISOString() : null,
       docs,
       filesDeleted: docs.length > 0 && docs.every((doc) => doc.artifactId === null),
       monotributista: person.own ? marked || arcaMonotributista : arcaMonotributista,

@@ -425,7 +425,10 @@ export function ClientConstancias({
                 {asking && asking.length > 1
                   ? asking.map((p) => <li key={p.cuit}>{p.name ?? p.cuitLabel}</li>)
                   : null}
-                <li>Si es monotributista, también bajamos la de Opción - Monotributo.</li>
+                <li>
+                  Si es monotributista, bajamos la de Opción - Monotributo (y la de Inscripción si
+                  ARCA la ofrece).
+                </li>
                 <li>
                   Se lanza como una gestión: la ves en Gestiones y, cuando termina, la constancia
                   nueva aparece acá.

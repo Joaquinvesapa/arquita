@@ -10,7 +10,8 @@ const date = z.iso.date().nullable();
 const resultSchema = z.object({
   targetCuit: z.string(),
   monotributista: z.boolean(),
-  // Every constancia run prints at least the Inscripción (S3, S5).
+  // Every constancia run prints at least one constancia: the Inscripción (S3, S5) or, when ARCA
+  // shows a monotributista only that one, the Opción - Monotributo.
   documents: z
     .array(
       z.object({
