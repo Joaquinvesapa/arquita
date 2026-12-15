@@ -8,12 +8,8 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-[980px] flex-col gap-7">
-      <header className="flex flex-col gap-1.5">
+      <header>
         <h1 className="text-3xl font-semibold">Tu perfil</h1>
-        <p className="text-muted-foreground">
-          Tu nombre aparece arriba a la izquierda en todas las pantallas. Con tu usuario iniciás
-          sesión.
-        </p>
       </header>
       <ProfileForm
         userId={user.id}

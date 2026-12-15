@@ -149,18 +149,14 @@ describe("kindsLabel", () => {
 });
 
 describe("jobMessage", () => {
-  it("says what each phase is doing", () => {
-    expect(jobMessage("queue", false, null)).toBe(
-      "En cola. Entra a ARCA cuando le toque su turno.",
-    );
-    expect(jobMessage("turn", false, null)).toBe(
-      "Esperando su turno: hacemos una pausa antes de entrar a ARCA.",
-    );
+  it("only adds what the badge does not say: an automatic retry or the failure", () => {
+    expect(jobMessage("queue", false, null)).toBeNull();
+    expect(jobMessage("turn", false, null)).toBeNull();
     expect(jobMessage("turn", true, null)).toBe(
       "ARCA no respondió: se reintenta solo en unos minutos.",
     );
-    expect(jobMessage("login", false, null)).toBe("Entrando a ARCA con la clave guardada.");
-    expect(jobMessage("down", false, null)).toBe("Descargando los comprobantes del período.");
+    expect(jobMessage("login", false, null)).toBeNull();
+    expect(jobMessage("down", false, null)).toBeNull();
     expect(jobMessage("done", false, null)).toBeNull();
     expect(jobMessage("fail", false, "Motivo")).toBe("Motivo");
   });
@@ -239,15 +235,6 @@ describe("failureAdvice for the constancia", () => {
       "clave",
     );
     expect(failureAdvice("ARCA no está respondiendo", "ARCA_UNAVAILABLE")).toBeNull();
-  });
-});
-
-describe("jobMessage for the constancia", () => {
-  it("describes the printing step instead of the download", () => {
-    expect(jobMessage("down", false, null, "constancia-inscripcion")).toBe(
-      "Imprimiendo la constancia de ARCA. Si es monotributista, sigue con la de Opción.",
-    );
-    expect(jobMessage("down", false, null)).toBe("Descargando los comprobantes del período.");
   });
 });
 
@@ -331,11 +318,9 @@ describe("datos registrales (design/datos-registrales)", () => {
     expect(phaseLabel("login", "datos-registrales")).toBe("Ingresando a ARCA");
   });
 
-  it("describes the working step as waiting for ARCA's report", () => {
-    expect(jobMessage("down", false, null, "datos-registrales")).toBe(
-      "Esperando el reporte de ARCA…",
-    );
-    expect(jobMessage("fail", false, "ARCA no generó el reporte", "datos-registrales")).toBe(
+  it("leaves the working step to the badge and shows the failure reason", () => {
+    expect(jobMessage("down", false, null)).toBeNull();
+    expect(jobMessage("fail", false, "ARCA no generó el reporte")).toBe(
       "ARCA no generó el reporte",
     );
   });
@@ -439,6 +424,5 @@ describe("ccma (design/ccma/04-gestion-ccma.html)", () => {
   it("says the job calculates the debt while it works in ARCA", () => {
     expect(phaseLabel("down", "ccma")).toBe("Calculando la deuda");
     expect(phaseLabel("done", "ccma")).toBe("Listo");
-    expect(jobMessage("down", false, null, "ccma")).toBe("Calculando la deuda en ARCA…");
   });
 });

@@ -164,34 +164,14 @@ export function kindsLabel(kinds: readonly string[]): string {
   return titles[0] ?? "";
 }
 
-/** What a job in progress is doing, for the row's detail line; null when there is nothing to add. */
-export function jobMessage(
-  phase: Phase,
-  retrying: boolean,
-  error: string | null,
-  operation?: string,
-): string | null {
-  switch (phase) {
-    case "queue":
-      return "En cola. Entra a ARCA cuando le toque su turno.";
-    case "turn":
-      return retrying
-        ? "ARCA no respondió: se reintenta solo en unos minutos."
-        : "Esperando su turno: hacemos una pausa antes de entrar a ARCA.";
-    case "login":
-      return "Entrando a ARCA con la clave guardada.";
-    case "down":
-      if (operation === CONSTANCIA_OPERATION_ID) {
-        return "Imprimiendo la constancia de ARCA. Si es monotributista, sigue con la de Opción.";
-      }
-      if (operation === DATOS_REGISTRALES_OPERATION_ID) return "Esperando el reporte de ARCA…";
-      if (operation === CCMA_OPERATION_ID) return "Calculando la deuda en ARCA…";
-      return "Descargando los comprobantes del período.";
-    case "done":
-      return null;
-    case "fail":
-      return error;
-  }
+/**
+ * The row's detail line under the state badge: only what the badge does not say (an
+ * automatic retry or the failure reason); null otherwise.
+ */
+export function jobMessage(phase: Phase, retrying: boolean, error: string | null): string | null {
+  if (phase === "fail") return error;
+  if (phase === "turn" && retrying) return "ARCA no respondió: se reintenta solo en unos minutos.";
+  return null;
 }
 
 /** "2026-11-01" -> "01/11/2026". */

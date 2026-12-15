@@ -38,7 +38,7 @@ export function historyDetail(
   if (item.ccma) {
     return `${ccmaOutputsLabel(item.ccma.outputs)} · ${clients}`;
   }
-  if (isRegistralOperation(item.operationId)) return `PDF oficial · ${clients}`;
+  if (isRegistralOperation(item.operationId)) return clients;
   return `${kindsLabel(item.kinds)} · ${clients}`;
 }
 

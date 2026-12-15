@@ -74,13 +74,10 @@ export function GestionRetry({
         <AlertDialogTitle>¿Reintentar los trabajos fallidos?</AlertDialogTitle>
         <AlertDialogDescription asChild>
           <div className="flex flex-col gap-3">
-            <p>
-              Vamos a volver a correr solo {single ? "este trabajo" : "estos trabajos"}. Los que ya
-              están listos no se tocan.
-            </p>
+            <p>Los listos no se tocan.</p>
             <ul className="list-disc space-y-1 pl-5 text-sm">
               {single ? <li>{job.label}</li> : null}
-              <li>Vuelve a esperar su turno: puede tardar unos minutos.</li>
+              <li>Puede tardar unos minutos.</li>
             </ul>
           </div>
         </AlertDialogDescription>

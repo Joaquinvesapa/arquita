@@ -2,13 +2,7 @@
 
 import { BrandMark } from "@arquita/ui/components/brand-mark";
 import { Button } from "@arquita/ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@arquita/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@arquita/ui/components/card";
 import { Eye, EyeOff } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
 import { Label } from "@arquita/ui/components/label";
@@ -66,7 +60,6 @@ export function LoginForm() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Ingresar</CardTitle>
-          <CardDescription>Accedé con tu usuario del estudio.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
