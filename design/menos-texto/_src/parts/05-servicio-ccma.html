@@ -1,0 +1,79 @@
+<!--meta {"title":"05 · Servicio: CCMA","nav":"Servicios","crumbs":["Servicios","CCMA"],"tradeoff":"Quedan el límite del período (en un (i), porque el contador «12 meses de 48» ya lo muestra), las dos salidas y el aviso de la fecha de cálculo en una línea. El detalle de columnas del Excel pasa a un (i); se pierde la explicación de que ARCA usa esa fecha como fecha de cálculo."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div class="row" style="align-items:flex-start;gap:14px">
+    <span class="iconcirc" style="width:44px;height:44px;border-radius:var(--radius-xl)">{{i:file}}</span>
+    <div>
+      <h1>CCMA</h1>
+      <p class="short sub">Cuenta corriente de monotributistas y autónomos. Bajá la deuda de ARCA de un período, en Excel, en el PDF de ARCA o en los dos, para cada cliente y las personas que representa.</p>
+      <p class="new sub">Cuenta corriente de monotributistas y autónomos.</p>
+    </div>
+  </div>
+  <a class="btn btn-outline btn-sm" href="#">{{i:history}}<span class="short">Historial de este servicio</span><span class="new">Historial</span></a>
+</div>
+
+<section class="box stack" style="margin-top:24px;gap:16px">
+  <div>
+    <h3>Período <span class="new">{{info:<p>Hasta 48 meses por gestión, desde 04/2000.</p>}}</span></h3>
+    <p class="pop help" style="margin:4px 0 0">Mes y año (MM/AAAA). Hasta 48 meses por gestión, desde 04/2000 en adelante.</p>
+    <div class="row" style="gap:8px;margin:12px 0">
+      <button class="chip" type="button" aria-pressed="true">Últimos 12 meses</button>
+      <button class="chip" type="button" aria-pressed="false">Este año</button>
+      <button class="chip" type="button" aria-pressed="false">Año anterior</button>
+      <button class="chip" type="button" aria-pressed="false">Últimos 48 meses</button>
+    </div>
+    <div class="row" style="align-items:flex-end;gap:12px">
+      <div class="field" style="margin:0"><label>Desde</label><div class="row" style="flex-wrap:nowrap;gap:6px" style="gap:6px"><select class="input" style="width:76px" aria-label="Mes"><option>01</option></select><select class="input" style="width:100px" aria-label="Año"><option>2026</option></select></div></div>
+      <span style="padding-bottom:8px;color:var(--muted-foreground)">→</span>
+      <div class="field" style="margin:0"><label>Hasta</label><div class="row" style="flex-wrap:nowrap;gap:6px" style="gap:6px"><select class="input" style="width:76px" aria-label="Mes"><option>12</option></select><select class="input" style="width:100px" aria-label="Año"><option>2026</option></select></div></div>
+      <span class="help" style="padding-bottom:8px"><b style="color:var(--foreground)">12</b> meses de 48</span>
+    </div>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--border);margin:0;width:100%">
+  <div>
+    <h3>Qué querés obtener</h3>
+    <p class="cut help" style="margin:4px 0 0">Elegí uno o los dos. Se genera uno por persona.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+      <label class="check box" style="padding:10px 14px;border-color:var(--primary);background:var(--accent);align-items:flex-start"><input type="checkbox" checked><span><b>Excel</b> <span class="new">{{info:<p>Una fila por período e impuesto: debe y haber de capital 019, intereses 051, otros subconceptos y saldo.</p>}}</span><br><span class="pop help">Una fila por período e impuesto, con el debe y el haber de capital <code class="mono">019</code>, intereses <code class="mono">051</code> y cada otro subconcepto en sus columnas, más el saldo. Los totales de arriba suman solo lo que dejes filtrado.</span></span></label>
+      <label class="check box" style="padding:10px 14px;border-color:var(--primary);background:var(--accent);align-items:flex-start"><input type="checkbox" checked><span><b>PDF de ARCA</b><br><span class="short help">La página «Última deuda calculada» del CCMA impresa tal cual, con todos los períodos que elegiste.</span><span class="new help">Página «Última deuda calculada»</span></span></label>
+    </div>
+  </div>
+  <div class="short callout">{{i:info}}<span><b>La deuda se calcula al día en que corre la gestión.</b> Usamos esa fecha como fecha de cálculo en ARCA; los intereses pueden cambiar de un día a otro.</span></div>
+  <p class="new help" style="margin:0;display:flex;gap:6px;align-items:center">{{i:clock}}La deuda se calcula al día en que corre la gestión: los intereses cambian día a día.</p>
+</section>
+
+<div class="tablebox" style="margin-top:20px">
+  <div class="tablehead"><h2>Clientes</h2><span class="help"><span class="short">3 clientes elegidos de 3 disponibles</span><span class="new">3 de 3 elegidos</span></span></div>
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar por nombre o CUIT" aria-label="Buscar cliente">
+    <button class="chip" type="button" aria-pressed="true">Todos <span class="n">4</span></button>
+    <button class="chip" type="button" aria-pressed="false">Con relaciones <span class="n">1</span></button>
+    <button class="chip" type="button" aria-pressed="false">No disponibles <span class="n">1</span></button>
+    <button class="btn btn-outline btn-sm" type="button" style="margin-left:auto">Elegir los 3 activos con clave</button>
+  </div>
+  <table>
+    <thead><tr><th scope="col" style="width:40px"><input type="checkbox" aria-label="Elegir todos"></th><th scope="col">Cliente</th><th scope="col">Clave fiscal</th><th scope="col">Personas</th><th scope="col" style="width:52px"></th></tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"></td><td class="who"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>2 de 3 personas<br><span class="help">Leídas el 02/12/2026 {{info:<p>Si cambiaron sus relaciones en ARCA, actualizalas desde su ficha.</p>}}</span></td><td>▾</td></tr>
+      <tr><td colspan="5" style="padding:0"><div style="margin-left:58px;border-left:2px solid var(--primary)">
+        <div class="row" style="padding:10px 14px;gap:10px"><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span><span class="badge b-outline">Propia</span></div>
+        <div class="row" style="padding:10px 14px;gap:10px;border-top:1px solid var(--border)"><input type="checkbox" checked aria-label="Elegir Marta Ferreyra"><b>Marta Ferreyra</b><span class="cuit">27-23456789-4</span><span class="badge b-outline">Representada</span></div>
+        <div style="padding:10px 14px;border-top:1px solid var(--border);color:var(--muted-foreground)"><div class="row" style="gap:10px"><input type="checkbox" disabled aria-label="Elegir Hugo Ferreyra"><span>Hugo Ferreyra</span><span class="cuit">20-18765432-7</span><span class="badge b-outline">Representada</span></div>
+          <p class="help" style="margin:4px 0 0 28px;display:flex;gap:6px;align-items:center">{{i:lock}}<span class="short">No tiene el servicio “CCMA” delegado en ARCA, por eso no se puede elegir.</span><span class="new">Sin CCMA delegado.</span></p></div>
+        <p class="pop help" style="margin:4px 14px 12px">Relaciones leídas de ARCA el 02/12/2026. Si cambiaron, actualizalas desde su <a href="#">ficha</a>.</p>
+      </div></td></tr>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Lucía Benítez"></td><td class="who"><b>Lucía Benítez</b><span class="cuit">27-30987654-2</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr><td><input type="checkbox" aria-label="Elegir Martín Gómez"></td><td class="who"><b>Martín Gómez</b><span class="cuit">20-12345678-9</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr style="background:var(--secondary)"><td><input type="checkbox" disabled aria-label="Elegir Carlos Sosa"></td><td class="who"><b style="font-weight:500;color:var(--muted-foreground)">Carlos Sosa</b><span class="cuit">20-27654321-5</span><div class="err" style="margin-top:4px;display:flex;gap:6px;align-items:center">{{i:x}}<span class="short">Todavía no tiene clave fiscal. Cargala en su ficha para poder entrar a ARCA.</span><span class="new">Cargá su clave en la ficha.</span></div></td><td><span class="badge b-queued">{{i:clock}}Sin clave</span></td><td>—</td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footerbar">
+  <span><b>3</b> clientes</span><span><b>4</b> personas = <b>4</b> trabajos</span>
+  <span>01/2026 a 12/2026</span><span>Excel + PDF de ARCA</span><span>Tarda 2 min a 6 min</span>
+  <span style="flex:1"></span>
+  <a class="cut btn btn-ghost btn-sm" href="#">Volver a Servicios</a>
+  <button class="btn btn-primary" type="button">{{i:play}}<span class="short">Lanzar CCMA</span><span class="new">Lanzar</span></button>
+</div>
+</div>

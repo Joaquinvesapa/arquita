@@ -1,0 +1,52 @@
+<!--meta {"title":"02 · Servicio: Constancia de inscripción","nav":"Servicios","crumbs":["Servicios","Constancia de inscripción"],"tradeoff":"El panel de explicación (2 bloques y 3 avisos) queda en una línea bajo el título; la única regla que cambia a quién se puede elegir (Sistema registral) pasa a un (i). La tabla llega más arriba, pero el detalle de cómo ARCA decide quién es monotributista ya no está a la vista."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div class="row" style="align-items:flex-start;gap:14px">
+    <span class="iconcirc" style="width:44px;height:44px;border-radius:var(--radius-xl)">{{i:file}}</span>
+    <div>
+      <h1>Constancia de inscripción {{info:<p>Solo se ofrecen las personas con «Sistema registral» delegado en ARCA.</p>}}</h1>
+      <p class="cut sub">Descarga la constancia de inscripción de ARCA en PDF, con su vigencia y verificador; a los monotributistas, la constancia de opción (y la de inscripción si ARCA la ofrece).</p>
+      <p class="new sub">Un PDF por persona. Monotributistas: también la de Opción.</p>
+    </div>
+  </div>
+  <a class="btn btn-outline btn-sm" href="#">{{i:history}}<span class="short">Historial de este servicio</span><span class="new">Historial</span></a>
+</div>
+
+<div class="short box stack" style="margin-bottom:20px">
+  <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:file}}</span><div class="grow"><h3>Un PDF por persona: la Constancia de inscripción</h3><p class="help">El que ARCA imprime desde Sistema registral, sin cambios. Guardamos su vigencia y su verificador.</p></div></div>
+  <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:users}}</span><div class="grow"><h3>Monotributistas: también la de Opción, si ARCA lo confirma</h3><p class="help">ARCA tiene la última palabra. Si confirma al entrar que es monotributista, bajamos la de Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no, solo la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos.</p>
+    <div class="row" style="gap:6px;margin-top:6px"><span class="badge b-outline">{{i:file}}Inscripción</span><span class="badge b-outline" style="border-style:dashed">{{i:file}}Opción - Monotributo</span></div></div></div>
+  <div class="callout">{{i:clock}}Sin período ni tipo: ARCA la emite con los datos de hoy. Te avisamos antes de que venza.</div>
+  <div class="pop callout">{{i:info}}Solo se ofrecen las personas que tienen el servicio “Sistema registral” delegado en ARCA.</div>
+  <div class="callout">{{i:users}}«Monotributista» sale de la marca en la ficha del cliente o de una constancia anterior; en las personas representadas, solo de una constancia anterior.</div>
+</div>
+
+<div class="tablebox">
+  <div class="tablehead"><h2>Clientes</h2><span class="help"><span class="short">0 clientes elegidos de 2 disponibles</span><span class="new">0 de 2 elegidos</span></span></div>
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar por nombre o CUIT" aria-label="Buscar cliente">
+    <button class="chip" type="button" aria-pressed="true">Todos <span class="n">2</span></button>
+    <button class="chip" type="button" aria-pressed="false">Sin constancia vigente <span class="n">2</span></button>
+    <button class="chip" type="button" aria-pressed="false">Con relaciones <span class="n">0</span></button>
+    <button class="chip" type="button" aria-pressed="false">No disponibles <span class="n">0</span></button>
+    <button class="btn btn-outline btn-sm" type="button" style="margin-left:auto">Elegir los 2 activos con clave</button>
+  </div>
+  <table>
+    <thead><tr><th scope="col" style="width:40px"><input type="checkbox" aria-label="Elegir todos"></th><th scope="col">Cliente</th><th scope="col">Clave fiscal</th><th scope="col">Personas</th><th scope="col">Constancia</th></tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox" aria-label="Elegir Joaquín Vesco Aparicio"></td><td class="who"><b>Joaquín Vesco Aparicio</b><span class="cuit">20-44496243-8</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td><span class="badge b-queued">{{i:clock}}Nunca descargada</span></td></tr>
+      <tr><td><input type="checkbox" aria-label="Elegir Ricardo Iván Guillermo Vesco"></td><td class="who"><b>Ricardo Iván Guillermo Vesco</b><span class="cuit">20-22095614-9</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td><span class="badge b-queued">{{i:clock}}Nunca descargada</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footerbar">
+  <span><b>0</b> clientes</span><span><b>0</b> personas = <b>0</b> trabajos</span>
+  <span class="cut">Constancia de inscripción</span>
+  <span class="err">{{i:alert}}Elegí al menos un cliente.</span>
+</div>
+<div class="row" style="margin-top:14px">
+  <button class="btn btn-primary" type="button" disabled>{{i:play}}<span class="short">Lanzar Constancia de inscripción</span><span class="new">Lanzar</span></button>
+  <a class="cut btn btn-ghost btn-sm" href="#">Volver a Servicios</a>
+</div>
+</div>

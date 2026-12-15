@@ -1,0 +1,44 @@
+<!--meta {"title":"08 · Clientes: lista","nav":"Clientes","crumbs":["Clientes"],"tradeoff":"La lista ya era casi solo datos: queda igual. Cambia el estado vacío, que pasa de un párrafo que explica qué cargar a una línea y el botón; los campos los muestra el propio formulario."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div><h1>Clientes</h1><p class="sub">4 clientes · 3 activos</p></div>
+  <a class="btn btn-primary" href="#">{{i:plus}}Nuevo cliente</a>
+</div>
+<div class="toolbar" style="margin-bottom:14px">
+  <input class="input" type="search" placeholder="Buscar por nombre o CUIT" aria-label="Buscar cliente">
+  <button class="chip" type="button" aria-pressed="true">Activos <span class="n">3</span></button>
+  <button class="chip" type="button" aria-pressed="false">Inactivos <span class="n">1</span></button>
+  <button class="chip" type="button" aria-pressed="false">Todos <span class="n">4</span></button>
+  <select class="input" aria-label="Condición IVA" style="max-width:220px"><option>Condición IVA: todas</option></select>
+</div>
+<div class="tablebox">
+<table>
+  <thead><tr><th scope="col">Cliente</th><th scope="col">CUIT</th><th scope="col">Condición IVA</th><th scope="col">Clave fiscal</th><th scope="col" aria-label="Acciones"></th></tr></thead>
+  <tbody>
+    <tr><td><b>María Laura Gómez</b></td><td class="mono">27-28456123-4</td><td>Monotributista</td><td><span class="help">{{i:lock}} Confirmada</span></td><td style="text-align:right"><a class="btn btn-ghost btn-sm" href="#">{{i:pencil}}Editar</a></td></tr>
+    <tr><td><b>Ricardo Iván Guillermo Vesco</b></td><td class="mono">20-22095614-9</td><td>Responsable inscripto</td><td><span class="badge b-queued">{{i:clock}}Sin probar</span></td><td style="text-align:right"><a class="btn btn-ghost btn-sm" href="#">{{i:pencil}}Editar</a></td></tr>
+    <tr><td><b>Ferretería El Tornillo SRL</b></td><td class="mono">30-71234567-1</td><td style="color:var(--muted-foreground)">No aplica</td><td><span class="badge b-failed">{{i:x}}Rechazada por ARCA</span></td><td style="text-align:right"><a class="btn btn-ghost btn-sm" href="#">{{i:pencil}}Editar</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<section class="block" style="margin-top:32px">
+  <p class="dlg-label">Búsqueda sin resultados</p>
+  <div class="box stack" style="align-items:flex-start">
+    <p>No hay clientes que coincidan con: «pereyra».</p>
+    <a class="btn btn-outline btn-sm" href="#"><span class="short">Limpiar búsqueda y filtros</span><span class="new">Limpiar filtros</span></a>
+  </div>
+</section>
+
+<section class="block">
+  <p class="dlg-label">Sin clientes (estado vacío)</p>
+  <h1 style="font-size:24px">Clientes</h1>
+  <p class="cut sub">Acá vas a ver a tus clientes y el estado de su clave fiscal.</p>
+  <div class="stack" style="align-items:flex-start;max-width:520px;margin-top:20px">
+    <span class="iconcirc">{{i:users}}</span>
+    <h2><span class="short">Todavía no cargaste clientes</span><span class="new">Sin clientes todavía</span></h2>
+    <p class="cut help">Cargá el primero con su CUIT, su condición frente al IVA y su clave fiscal para poder incluirlo en tus gestiones.</p>
+    <a class="btn btn-primary" href="#">{{i:plus}}<span class="short">Cargar el primer cliente</span><span class="new">Nuevo cliente</span></a>
+  </div>
+</section>
+</div>

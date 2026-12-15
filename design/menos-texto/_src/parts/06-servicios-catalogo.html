@@ -1,0 +1,61 @@
+<!--meta {"title":"06 · Servicios: catálogo","nav":"Servicios","crumbs":["Servicios"],"tradeoff":"Sin subtítulo ni ayudas de orden y pin (el pin ya dice Fijar/Desfijar). Las descripciones quedan en una frase sin el formato, que ya está al pie de cada tarjeta. Se pierde la explicación de cómo funciona el catálogo para quien entra por primera vez."} -->
+<div class="wrap wide">
+<div class="page-head"><div>
+  <h1>Servicios</h1>
+  <p class="cut sub">Elegí un servicio de ARCA para configurar los clientes y lanzar la gestión en lote. Fijá arriba los que usás todos los meses.</p>
+</div></div>
+
+<div class="stack" style="margin-top:20px">
+  <input class="input" type="search" placeholder="Buscá un servicio por nombre o descripción…" aria-label="Buscar servicios" style="height:44px">
+  <div class="row" style="justify-content:space-between">
+    <div class="row" style="gap:6px"><button class="chip" type="button" aria-pressed="true">Todos</button><button class="chip" type="button" aria-pressed="false">Comprobantes</button><button class="chip" type="button" aria-pressed="false">Cuenta corriente</button><button class="chip" type="button" aria-pressed="false">Padrón</button></div>
+    <span class="help">Mostrando 4 servicios</span>
+  </div>
+</div>
+
+<section style="margin-top:24px">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="help" style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">{{i:pin}} Fijados del estudio (1)</span><span class="cut help">Tocá el pin para mover un servicio entre Fijados y el catálogo</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+  <article class="box" style="display:flex;flex-direction:column;gap:8px;min-height:184px;border-color:var(--border-strong)">
+    <div class="row" style="justify-content:space-between;gap:8px"><div class="row" style="gap:10px"><span class="iconcirc" style="border-radius:var(--radius)">{{i:file}}</span><span class="cut help" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Mis Comprobantes</span></div><button class="btn btn-ghost btn-sm" type="button" aria-pressed="true" aria-label="Desfijar Mis Comprobantes" style="color:var(--primary);background:var(--accent)">{{i:pin}}</button></div>
+    <h3 style="font-size:18px">Mis Comprobantes</h3>
+    <p class="short help" style="margin:0;flex:1">Descarga los comprobantes emitidos o recibidos de una persona en Mis Comprobantes para un período, en el CSV de ARCA y en Excel.</p><p class="new help" style="margin:0;flex:1">Emitidos o recibidos, de un período.</p>
+    <div class="row" style="flex-wrap:nowrap;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:12.5px"><b style="font-weight:500">3 clientes listos · CSV y Excel</b><a class="link" href="#" style="font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap">Configurar →</a></div>
+  </article>
+  </div>
+</section>
+
+<section style="margin-top:24px">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="help" style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Más servicios (3)</span><span class="cut help">Orden alfabético · sin repetir los fijados</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+  <article class="box" style="display:flex;flex-direction:column;gap:8px;min-height:184px;background:var(--background)">
+    <div class="row" style="justify-content:space-between;gap:8px"><div class="row" style="gap:10px"><span class="iconcirc" style="border-radius:var(--radius)">{{i:file}}</span><span class="help" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Cuenta corriente</span></div><button class="btn btn-ghost btn-sm" type="button" aria-pressed="false" aria-label="Fijar CCMA" >{{i:pin}}</button></div>
+    <h3 style="font-size:18px">CCMA</h3>
+    <p class="short help" style="margin:0;flex:1">Bajá la deuda de ARCA de un período, en Excel, en el PDF de ARCA o en los dos, para cada cliente y las personas que representa.</p><p class="new help" style="margin:0;flex:1">Deuda de un período, por persona.</p>
+    <div class="row" style="flex-wrap:nowrap;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:12.5px"><b style="font-weight:500">3 clientes listos · Excel y PDF de ARCA</b><a class="link" href="#" style="font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap">Configurar →</a></div>
+  </article>
+  <article class="box" style="display:flex;flex-direction:column;gap:8px;min-height:184px;background:var(--background)">
+    <div class="row" style="justify-content:space-between;gap:8px"><div class="row" style="gap:10px"><span class="iconcirc" style="border-radius:var(--radius)">{{i:file}}</span><span class="help" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Sistema registral</span></div><button class="btn btn-ghost btn-sm" type="button" aria-pressed="false" aria-label="Fijar Constancia de inscripción" >{{i:pin}}</button></div>
+    <h3 style="font-size:18px">Constancia de inscripción</h3>
+    <p class="short help" style="margin:0;flex:1">Descarga la constancia de inscripción de ARCA en PDF, con su vigencia y verificador; a los monotributistas, la constancia de opción (y la de inscripción si ARCA la ofrece).</p><p class="new help" style="margin:0;flex:1">La constancia, con su vigencia. Monotributistas: también la de Opción.</p>
+    <div class="row" style="flex-wrap:nowrap;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:12.5px"><b style="font-weight:500">2 clientes listos · PDF oficial</b><a class="link" href="#" style="font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap">Configurar →</a></div>
+  </article>
+  <article class="box" style="display:flex;flex-direction:column;gap:8px;min-height:184px;background:var(--background)">
+    <div class="row" style="justify-content:space-between;gap:8px"><div class="row" style="gap:10px"><span class="iconcirc" style="border-radius:var(--radius)">{{i:file}}</span><span class="help" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Sistema registral</span></div><button class="btn btn-ghost btn-sm" type="button" aria-pressed="false" aria-label="Fijar Datos registrales" >{{i:pin}}</button></div>
+    <h3 style="font-size:18px">Datos registrales</h3>
+    <p class="short help" style="margin:0;flex:1">El reporte de datos registrales que exporta ARCA, en PDF.</p><p class="new help" style="margin:0;flex:1">El reporte que exporta ARCA.</p>
+    <div class="row" style="flex-wrap:nowrap;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:12.5px"><b style="font-weight:500">2 clientes listos · PDF oficial</b><a class="link" href="#" style="font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap">Configurar →</a></div>
+  </article>
+  </div>
+</section>
+
+<section style="margin-top:32px">
+  <p class="dlg-label">Búsqueda sin coincidencias</p>
+  <div class="row" style="justify-content:flex-end;margin-bottom:10px"><span class="help">0 coincidencias</span></div>
+  <div class="box dashed" style="background:var(--background);text-align:center;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:10px">
+    <h2 style="margin:0"><span class="short">Sin resultados para los filtros actuales</span><span class="new">Sin resultados</span></h2>
+    <p class="cut help" style="margin:0;max-width:48ch">Probá con otro nombre de servicio de ARCA o limpiá los filtros para volver a ver el catálogo.</p>
+    <button class="btn btn-outline" type="button">Limpiar filtros</button>
+  </div>
+</section>
+</div>

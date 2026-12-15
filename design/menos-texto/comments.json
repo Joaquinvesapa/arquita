@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "xg7p8gb1",
+      "file": "06-servicios-catalogo.html",
+      "selector": "#contenido > div > section:nth-of-type(1) > div:nth-of-type(2) > article > p:nth-of-type(1)",
+      "excerpt": "SE ACORTADescarga los comprobantes emitidos o recibidos de una persona en Mis Comprobantes para un período, en el CSV de ARCA y en Excel.",
+      "comment": "Aca lo que son los detalles de los servicios si me gusta que queden en las cards",
+      "createdAt": "2026-12-15T17:58:05.982Z",
+      "status": "open",
+      "sentAt": null,
+      "resolvedAt": null
+    }
+  ]
+}
