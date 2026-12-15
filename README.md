@@ -1,4 +1,4 @@
-# gestion-arca
+# Arquita
 
 A system for accountants: each accountant registers their clients with their
 ARCA _clave fiscal_ (ARCA tax password) and runs **bulk operations**, meaning
@@ -6,7 +6,7 @@ headless automations inside ARCA across many clients at once. The operations are
 downloading "Mis Comprobantes", printing the "Constancia de inscripción", exporting the "Datos registrales" report and reading the "CCMA" cuenta corriente (debt) for a period as Excel, ARCA's PDF or both. It includes a public landing page,
 on a separate domain, to attract accountants.
 
-> Provisional name. What to build and in what order: [`docs/PRD.md`](docs/PRD.md).
+> What to build and in what order: [`docs/PRD.md`](docs/PRD.md).
 > How to deploy: [`docs/deploy.md`](docs/deploy.md). Staged infrastructure plan:
 > [`docs/infra-roadmap.md`](docs/infra-roadmap.md).
 
@@ -56,8 +56,8 @@ cp env.example .env                 # fill in CREDENTIALS_ENCRYPTION_KEY and BET
                                     #   openssl rand -base64 32
 pnpm db:up                          # Postgres 18 on localhost:5433
 pnpm db:migrate                     # apply migrations
-pnpm --filter @gestion-arca/worker exec playwright install chromium   # once
-pnpm --filter @gestion-arca/app user:create --username <username>   # your user
+pnpm --filter @arquita/worker exec playwright install chromium   # once
+pnpm --filter @arquita/app user:create --username <username>   # your user
 pnpm dev                            # landing :3000, app :3001, worker
 ```
 
@@ -80,7 +80,7 @@ The root `.env` is read by all apps and packages. If port 5433 is taken:
 ### Test a client's ARCA login
 
 ```bash
-pnpm --filter @gestion-arca/worker arca:login-test --client <clientId> [--headless] [--fresh]
+pnpm --filter @arquita/worker arca:login-test --client <clientId> [--headless] [--fresh]
 ```
 
 Reuses the client's saved ARCA session when ARCA still accepts it (no clave sent); otherwise
@@ -125,16 +125,16 @@ daily worker task deletes what is due. Details: _Stored files: retention and cle
 ## Database
 
 In development, Postgres 18 runs in Docker (`docker/compose.dev.yml`) and its
-data lives in the `gestion-arca-dev_pgdata` volume, so it is not lost when you
+data lives in the `arquita-dev_pgdata` volume, so it is not lost when you
 stop the containers or reboot your machine.
 
-| Item     | Value                                                                |
-| -------- | -------------------------------------------------------------------- |
-| Host     | `localhost:5433` (from pgAdmin: `postgres:5432`)                     |
-| Database | `gestion_arca`                                                       |
-| User     | `gestion_arca`                                                       |
-| Password | `gestion_arca`                                                       |
-| URL      | `postgresql://gestion_arca:gestion_arca@localhost:5433/gestion_arca` |
+| Item     | Value                                                 |
+| -------- | ----------------------------------------------------- |
+| Host     | `localhost:5433` (from pgAdmin: `postgres:5432`)      |
+| Database | `arquita`                                             |
+| User     | `arquita`                                             |
+| Password | `arquita`                                             |
+| URL      | `postgresql://arquita:arquita@localhost:5433/arquita` |
 
 ### Comandos
 
@@ -166,17 +166,17 @@ change it, adjust `DATABASE_URL` in `.env`) and `PGADMIN_PORT` the pgAdmin port
 ### pgAdmin
 
 Run `pnpm db:admin` and open `http://localhost:5050`. It asks for no login and
-already has the server **gestion-arca (dev)** registered with its password,
+already has the server **arquita (dev)** registered with its password,
 both loaded from `docker/pgadmin/servers.json` and `docker/pgadmin/pgpass`.
 
 The configuration (servers, preferences, saved queries) lives in the
-`gestion-arca-dev_pgadmin-data` volume: it survives reboots and
+`arquita-dev_pgadmin-data` volume: it survives reboots and
 `pnpm db:down`, including servers you add by hand. The files in
 `docker/pgadmin/` are imported only the first time; to apply them again:
 
 ```bash
 pnpm db:down
-docker volume rm gestion-arca-dev_pgadmin-data   # also deletes servers added by hand
+docker volume rm arquita-dev_pgadmin-data   # also deletes servers added by hand
 pnpm db:admin
 ```
 
@@ -190,7 +190,7 @@ pnpm db:admin
 
   ```bash
   pnpm db:down
-  docker volume rm gestion-arca-dev_pgdata
+  docker volume rm arquita-dev_pgdata
   pnpm db:up && pnpm db:migrate
   ```
 
@@ -207,7 +207,7 @@ Agent and contributor rules: [AGENTS.md](AGENTS.md).
   `defineOperation({ id, label, description, paramsSchema, run })` and register
   it in `packages/arca/src/registry.ts`. The worker picks it up with no other
   changes.
-- **Claves fiscales:** stored only encrypted with `@gestion-arca/crypto`
+- **Claves fiscales:** stored only encrypted with `@arquita/crypto`
   (`aad` = client id). Never logged and never sent back to the browser. Losing
   `CREDENTIALS_ENCRYPTION_KEY` makes every clave unreadable: keep it separate
   from the DB backup.

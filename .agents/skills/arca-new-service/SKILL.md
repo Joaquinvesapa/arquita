@@ -9,7 +9,7 @@ metadata:
 
 ## Activation Contract
 
-Use when adding a new ARCA operation to gestion-arca, or when an existing operation broke because
+Use when adding a new ARCA operation to Arquita, or when an existing operation broke because
 an ARCA screen changed. Covers the whole cycle: brief, live read-only reconnaissance, service map,
 decisions and design, implementation, live run.
 

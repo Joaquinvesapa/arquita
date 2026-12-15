@@ -16,7 +16,7 @@
     "db:up": "docker compose -f docker/compose.dev.yml up -d",
     "db:down": "docker compose -f docker/compose.dev.yml --profile pgadmin down",
     "db:admin": "docker compose -f docker/compose.dev.yml --profile pgadmin up -d && echo \"pgAdmin: http://localhost:${PGADMIN_PORT:-5050}\"",
-    "db:cli": "pgcli postgresql://gestion_arca:gestion_arca@localhost:${DB_PORT:-5433}/gestion_arca",
+    "db:cli": "pgcli postgresql://arquita:arquita@localhost:${DB_PORT:-5433}/arquita",
     "db:migrate": "pnpm --filter @arquita/db migrate:dev",
     "db:studio": "pnpm --filter @arquita/db studio"
   },

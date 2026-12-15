@@ -5,7 +5,7 @@ Reference for anyone building UI in this repo: sober, dense enough for daily wor
 ## Quick path
 
 1. Use the Tailwind classes that map to tokens (`bg-card`, `text-muted-foreground`, `bg-status-success`), never loose hex values.
-2. Build the screen with the `@gestion-arca/ui` components (Button, Badge, Card, Input, Sidebar).
+2. Build the screen with the `@arquita/ui` components (Button, Badge, Card, Input, Sidebar).
 3. Show every state with icon + text. Test in light and dark.
 
 | If you need…                         | Go to                                           |
