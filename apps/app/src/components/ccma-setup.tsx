@@ -30,6 +30,7 @@ const checkboxClass = "size-[18px] flex-none accent-primary";
 const OUTPUT_OPTIONS: { value: CcmaOutputChoice; info?: string; hint?: string }[] = [
   {
     value: "xlsx",
+    hint: "Una fila por período e impuesto, con su saldo.",
     info: "Una fila por período e impuesto: debe y haber de capital 019, intereses 051, otros subconceptos y saldo.",
   },
   { value: "pdf", hint: "Página «Última deuda calculada»" },
