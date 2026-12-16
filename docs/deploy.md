@@ -243,6 +243,8 @@ environment variables ([One-time GitHub setup](#one-time-github-setup)) and cut 
 
 ### Automatic deploy
 
+Release procedure (issue, PR, tag, watching the run): [`docs/releasing.md`](releasing.md).
+
 When `AUTO_DEPLOY` is `true`, a pushed `vX.Y.Z` tag runs, in order:
 
 1. `tag`: the tag is `vX.Y.Z` and its commit is on `main`.
