@@ -155,6 +155,7 @@ Every doc is written for two readers at once, a human and an agent:
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)             | branches, issues, PRs, releases, CI      |
 | [`docs/PRD.md`](docs/PRD.md)                     | product requirements                     |
 | [`docs/deploy.md`](docs/deploy.md)               | deployment and operations                |
+| [`docs/releasing.md`](docs/releasing.md)         | release and production deploy procedure  |
 | [`docs/infra-roadmap.md`](docs/infra-roadmap.md) | infrastructure stages                    |
 | [`docs/design-system.md`](docs/design-system.md) | design system for humans                 |
 | [`design/system.md`](design/system.md)           | design tokens for design tooling         |
@@ -192,7 +193,9 @@ Summary (full rules and required checks: [`CONTRIBUTING.md`](CONTRIBUTING.md)):
 4. Open a PR to `development` with `Closes #<issue>`; the checks `pr-policy` and `ci` must pass.
 5. Squash merge. Releases go `development` → `main` with a merge commit and a `vX.Y.Z` tag;
    pushing the tag builds and publishes the images to GHCR and deploys them to production
-   (`release.yml`, when the repository variable `AUTO_DEPLOY` is `true`).
+   (`release.yml`, when the repository variable `AUTO_DEPLOY` is `true`). Releases and production
+   deploys follow the [`release-deploy`](.agents/skills/release-deploy/SKILL.md) skill
+   ([`docs/releasing.md`](docs/releasing.md)).
 
 **Chained PRs are native stacks** (full steps: [`CONTRIBUTING.md`](CONTRIBUTING.md#stacked-prs)):
 

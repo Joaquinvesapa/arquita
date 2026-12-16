@@ -79,11 +79,14 @@ when several layers merge together. Background, live test and decisions:
 
 ## Releases
 
+Full procedure, controls and rollback: [`docs/releasing.md`](docs/releasing.md). The agent runs
+it with the [`release-deploy`](.agents/skills/release-deploy/SKILL.md) skill.
+
 1. Create an issue with the **Release** template (`release: vX.Y.Z`).
 2. Open a PR `development` → `main` with `Closes #<release issue>`.
 3. Merge it with a **merge commit** (not squash: this keeps `main` and `development` from diverging).
 4. Create the `vX.Y.Z` tag on that merge commit and push it
-   (`git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z`). The push runs
+   (`git tag -a vX.Y.Z <merge-sha> -m vX.Y.Z && git push origin vX.Y.Z`). The push runs
    `release.yml`: it builds the five images, publishes them to GHCR and, when the
    repository variable `AUTO_DEPLOY` is `true`, deploys the tag to production
    ([`docs/deploy.md`](docs/deploy.md#automatic-deploy)). Only a
