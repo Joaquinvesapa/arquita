@@ -1,0 +1,70 @@
+<!--meta {"title":"03 · Lanzar desde el panel","tradeoff":"Pensado para el trabajo diario: se lanza un servicio en un clic y se ve qué está corriendo y qué revisar. Las cifras quedan en una franja chica arriba; no hay gráficos ni tendencias."}-->
+<style>
+.figs{display:flex;flex-wrap:wrap;margin:0 0 28px;border:1px solid var(--border);border-radius:var(--radius-xl)}
+.figs>a{flex:1 1 0;min-width:170px;display:flex;align-items:center;gap:12px;padding:14px 18px;color:inherit;text-decoration:none}
+.figs>a+a{border-left:1px solid var(--border)}
+.figs>a:hover{background:var(--secondary)}
+.figs .iconsq{width:36px;height:36px}
+.figs b{display:block;font:600 22px/1.1 var(--font-serif);font-variant-numeric:tabular-nums}
+.figs small{color:var(--muted-foreground);font-size:13px}
+.launch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.launch a.card{display:flex;flex-direction:column;gap:12px;padding:16px}
+.launch .name{font-weight:600;line-height:1.3}
+.launch .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;color:var(--muted-foreground);font-size:13px}
+.launch .go{display:inline-flex;align-items:center;gap:4px;color:var(--primary);font-weight:600}
+.launch .go .ic{width:16px;height:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.prog{display:flex;flex-direction:column;gap:8px;padding:14px 16px;color:inherit;text-decoration:none}
+.prog:hover{background:var(--secondary)}
+.prog .line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.prog b{font-weight:600}
+.bar{height:6px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+.prog small{color:var(--muted-foreground);font-size:13px}
+@media (max-width:1100px){.launch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.figs>a{flex-basis:50%}.figs>a:nth-child(3){border-left:0}.figs>a:nth-child(n+3){border-top:1px solid var(--border)}}
+</style>
+<div class="wrap">
+  <header class="page-head">
+    <h1>Hola, Laura</h1>
+  </header>
+
+  <nav class="figs" aria-label="Atajos">
+    <a href="#"><span class="iconsq">{{i:users}}</span><span><b class="st-datos">48</b><b class="st-vacio">0</b><small>Clientes</small></span></a>
+    <a href="#"><span class="iconsq">{{i:grid}}</span><span><b>4</b><small>Servicios</small></span></a>
+    <a href="#"><span class="iconsq">{{i:history}}</span><span><b class="st-datos">312</b><b class="st-vacio">0</b><small>Gestiones realizadas</small></span></a>
+    <a href="#"><span class="iconsq">{{i:download}}</span><span><b class="st-datos">1.284</b><b class="st-vacio">0</b><small>Archivos generados</small></span></a>
+  </nav>
+
+  <section aria-labelledby="h-lanzar">
+    <div class="sec-head"><h2 id="h-lanzar">Lanzar gestión</h2><a class="link" href="#">Todos los servicios{{i:chev}}</a></div>
+    <div class="launch">
+      <a class="card" href="#"><span class="iconsq">{{i:receipt}}</span><span class="name">Mis Comprobantes</span><span class="meta"><span class="st-datos">Última: hoy</span><span class="st-vacio"></span><span class="go">Lanzar{{i:arrow}}</span></span></a>
+      <a class="card" href="#"><span class="iconsq">{{i:idcard}}</span><span class="name">Constancia de inscripción</span><span class="meta"><span class="st-datos">Última: hoy</span><span class="st-vacio"></span><span class="go">Lanzar{{i:arrow}}</span></span></a>
+      <a class="card" href="#"><span class="iconsq">{{i:file}}</span><span class="name">Datos registrales</span><span class="meta"><span class="st-datos">Última: 12 dic</span><span class="st-vacio"></span><span class="go">Lanzar{{i:arrow}}</span></span></a>
+      <a class="card" href="#"><span class="iconsq">{{i:landmark}}</span><span class="name">CCMA</span><span class="meta"><span class="st-datos">Última: ayer</span><span class="st-vacio"></span><span class="go">Lanzar{{i:arrow}}</span></span></a>
+    </div>
+  </section>
+
+  <section class="st-vacio">
+    <div class="empty"><span>Cargá tu primer cliente para lanzar gestiones.</span><a class="btn btn-primary" href="#">{{i:plus}}Agregar cliente</a></div>
+  </section>
+
+  <div class="two st-datos" style="margin-top:32px">
+    <section aria-labelledby="h-curso">
+      <div class="sec-head"><h2 id="h-curso">En curso</h2><a class="link" href="#">Gestiones{{i:chev}}</a></div>
+      <ul class="list card">
+        <li><a class="prog" href="#"><span class="line"><b>Mis Comprobantes · noviembre</b><span class="badge b-running">{{i:spin}}En curso</span></span><span class="bar" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="12" aria-valuenow="7"><i style="width:58%"></i></span><small class="num">7 de 12 clientes</small></a></li>
+        <li><a class="prog" href="#"><span class="line"><b>Constancia de inscripción</b><span class="badge b-queued">{{i:clock}}En cola</span></span><span class="bar" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i style="width:0"></i></span><small class="num">0 de 30 clientes</small></a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-rev">
+      <div class="sec-head"><h2 id="h-rev">Para revisar</h2></div>
+      <ul class="list card">
+        <li><a class="warn" href="#"><span class="dot f">{{i:key}}</span><span class="grow">Claves rechazadas</span><span class="n">3</span></a></li>
+        <li><a class="warn" href="#"><span class="dot f">{{i:x}}</span><span class="grow">Gestiones con fallas</span><span class="n">1</span></a></li>
+        <li><a class="warn" href="#"><span class="dot r">{{i:key}}</span><span class="grow">Claves sin probar</span><span class="n">1</span></a></li>
+      </ul>
+    </section>
+  </div>
+</div>

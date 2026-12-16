@@ -1,14 +1,17 @@
 # Deploy to a DonWeb Cloud Server
 
-Everything runs on **a single server** with Docker Compose (`docker/compose.prod.yml`):
+Everything runs on **a single server** with Docker Compose (`docker/compose.prod.yml`). The
+server builds nothing: GitHub Actions builds the images of each release tag (`release.yml`) and
+publishes them to GHCR as `ghcr.io/joaquinvesapa/arquita-<service>:vX.Y.Z`; the server pulls the
+version set in `ARQUITA_VERSION` (`docker/prod.env`).
 
 | Service    | What it is                                         | Exposed                           |
 | ---------- | -------------------------------------------------- | --------------------------------- |
 | `postgres` | Postgres 18: the production DB                     | No: compose internal network only |
-| `migrate`  | Runs `prisma migrate deploy` once and exits        | No                                |
-| `app`      | Next.js, the system (:3001)                        | Only through Caddy                |
-| `landing`  | Next.js, public site (:3000)                       | Only through Caddy                |
-| `worker`   | pg-boss queue and headless Chromium                | No                                |
+| `migrate`  | GHCR image: runs `prisma migrate deploy` and exits | No                                |
+| `app`      | GHCR image: Next.js, the system (:3001)            | Only through Caddy                |
+| `landing`  | GHCR image: Next.js, public site (:3000)           | Only through Caddy                |
+| `worker`   | GHCR image: pg-boss queue and Chromium             | No                                |
 | `caddy`    | Reverse proxy with automatic HTTPS (Let's Encrypt) | 80 / 443                          |
 
 `app` and `worker` start only after `migrate` finishes successfully, so every
@@ -75,8 +78,9 @@ Caddy gets real certificates for them. **Only for your own tests:** some
 resolvers, including Argentine mobile carriers, block `sslip.io`, so other
 people get `DNS_PROBE_FINISHED_NXDOMAIN`. Buy the domain before giving the URL
 to a client. When you buy the domain, create its A
-records, change both variables (and the `NEXT_PUBLIC_*` / `BETTER_AUTH_URL`
-URLs), and redeploy with `--build`. Sessions from the old domain end, so users
+records, change both variables and `BETTER_AUTH_URL` in `docker/prod.env`, change the
+`NEXT_PUBLIC_*` variables of the GitHub environment `production` ([One-time GitHub
+setup](#one-time-github-setup)), and cut and deploy a new release. Sessions from the old domain end, so users
 log in again.
 
 ## 3. Prepare the server (once)
@@ -156,7 +160,8 @@ file is in `.gitignore`.
 | ------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `DOMAIN_APP` / `DOMAIN_LANDING`                   | The domains from step 2                                                        |
 | `ACME_EMAIL`                                      | Email for Let's Encrypt                                                        |
-| `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain                                                       |
+| `ARQUITA_VERSION`                                 | The release tag to run, for example `v0.5.0` (every deploy updates it)         |
+| `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain (runtime only; images bake in the GitHub variables)   |
 | `BETTER_AUTH_URL`                                 | Same as `NEXT_PUBLIC_APP_URL`                                                  |
 | `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `arquita`                                                         |
 | `POSTGRES_PASSWORD`                               | `openssl rand -hex 32`. Must be URL-safe because it goes inside `DATABASE_URL` |
@@ -169,11 +174,38 @@ file is in `.gitignore`.
 > Without that key, all stored claves fiscales (ARCA tax passwords) become
 > unreadable. Keep it in a password manager, **separate** from the DB backups.
 
+### One-time GitHub setup
+
+The `release` workflow needs this before the first tag push:
+
+1. **Environment `production`:** repo **Settings → Environments → New environment** →
+   `production`.
+   - **Deployment branches and tags** → **Selected branches and tags** → **Add deployment branch
+     or tag rule** → type **Tag**, pattern `v*`.
+   - **Environment variables** (variables, not secrets: they end up in the public bundle):
+
+     | Variable                  | Value                        |
+     | ------------------------- | ---------------------------- |
+     | `NEXT_PUBLIC_APP_URL`     | `https://app.arquita.com.ar` |
+     | `NEXT_PUBLIC_LANDING_URL` | `https://arquita.com.ar`     |
+
+   The image build fails if either is empty. Changing them needs a new release.
+
+2. **Public packages, after the first release push.** GHCR creates the five packages as private.
+   For each `<name>` in `app`, `landing`, `worker`, `migrate`, `user-create`, open
+   `https://github.com/users/joaquinvesapa/packages/container/arquita-<name>/settings` →
+   **Change visibility** → **Public**. Once public, the server pulls without logging in.
+
 ## 5. First deploy
+
+Needs a published release ([One-time GitHub setup](#one-time-github-setup)) and
+`ARQUITA_VERSION` set to its tag in `docker/prod.env`.
 
 ```bash
 cd /opt/arquita
-docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d --build
+git fetch --tags origin && git checkout vX.Y.Z      # same tag as ARQUITA_VERSION
+docker compose -f docker/compose.prod.yml --env-file docker/prod.env pull migrate app landing worker
+docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env ps
 docker compose -f docker/compose.prod.yml --env-file docker/prod.env logs -f migrate app worker caddy
 ```
@@ -191,26 +223,66 @@ To avoid repeating the flags:
 ## 6. Update (every deploy)
 
 The server runs a release tag (`vX.Y.Z`, see
-[`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), checked out as a detached
-HEAD, so update by checking out the new tag (`git pull` does not work there):
+[`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)) whose images the `release` workflow already
+published. The checkout is a detached HEAD (`git pull` does not work there), and the checked-out
+tag must match `ARQUITA_VERSION`: compose, Caddyfile and scripts come from git, images from GHCR.
 
 ```bash
 cd /opt/arquita
-git fetch --tags origin
-git checkout vX.Y.Z       # the release to deploy
-dc up -d --build          # rebuilds, runs migrate, and restarts app, landing and worker
+docker/scripts/backup.sh --predeploy vOLD-to-vX.Y.Z &&       # e.g. v0.4.0-to-v0.5.0
+  git fetch --tags origin && git checkout vX.Y.Z &&
+  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vX.Y.Z/' docker/prod.env &&
+  dc pull migrate app landing worker && dc up -d   # runs migrate, restarts app, landing and worker
 dc restart caddy          # only if docker/Caddyfile changed in this release
 docker image prune -f     # cleans up old images (a docker command, not a compose one)
 ```
 
-`up -d --build` does not restart Caddy when only `docker/Caddyfile` changed:
-the file is bind-mounted, so the running container keeps the old version until
-`dc restart caddy`. Check with `git diff --stat <old-tag> <new-tag> -- docker/Caddyfile`.
+The chain stops at the first failed step. Pull only the four release images: `postgres:18-alpine`
+and `caddy:2` are moving tags, and pulling them would upgrade and restart Postgres and Caddy in the
+middle of a deploy.
 
-`NEXT_PUBLIC_*` values are baked in when the image is built: if they change,
-`--build` is required. **Rollback:** `git checkout <previous-tag> && dc up -d --build`.
-Migrations are not reverted automatically, so a destructive schema change
-needs a backup first.
+`up -d` does not restart Caddy when only `docker/Caddyfile` changed: the file is bind-mounted,
+so the running container keeps the old version until `dc restart caddy`. Check with
+`git diff --stat <old-tag> <new-tag> -- docker/Caddyfile`.
+
+The `NEXT_PUBLIC_*` URLs are baked into the images in GitHub Actions: to change them, change the
+environment variables ([One-time GitHub setup](#one-time-github-setup)) and cut a new release.
+
+### Rollback
+
+The same steps with the previous tag. Nothing is built, so it takes seconds:
+
+```bash
+git checkout vPREVIOUS &&
+  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vPREVIOUS/' docker/prod.env &&
+  dc pull migrate app landing worker && dc up -d
+```
+
+This only reaches releases published to GHCR, from the first release after v0.4.0. Older tags
+have no images: they still need the old flow, building on the server from that tag's compose file
+(`git checkout <old-tag> && dc up -d --build`).
+
+Migrations are not reverted. The older code usually runs fine on a schema with extra columns or
+tables; restore the pre-deploy dump only if the newer release migrated destructively (dropped or
+rewrote data the old code needs). See the [Restore runbook](#restore-runbook).
+
+### One-off: moving from v0.4.0 (images built on the server)
+
+The first deploy with GHCR images, once. `ARQUITA_VERSION` must be in `docker/prod.env` before
+any compose command, `backup.sh` included: without it every compose command fails with
+`set ARQUITA_VERSION in docker/prod.env`.
+
+```bash
+cd /opt/arquita
+printf '\nARQUITA_VERSION=v0.4.0\n' >> docker/prod.env   # current release; the sed below moves it
+docker/scripts/backup.sh --predeploy v0.4.0-to-vX.Y.Z &&
+  git fetch --tags origin && git checkout vX.Y.Z &&
+  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vX.Y.Z/' docker/prod.env &&
+  dc pull migrate app landing worker && dc up -d
+# old local builds; any that never existed are skipped
+docker image rm arquita-app arquita-landing arquita-worker arquita-migrate arquita-user-create 2>/dev/null || true
+docker image prune -f
+```
 
 ## 7. Backups
 
@@ -328,7 +400,7 @@ As `deploy` (`crontab -e`):
 Restoring is **manual on purpose**: it loses every write made since the backup was taken.
 
 **Restore or fix forward?** Prisma 7 has no down migrations. A release with only a code bug: roll
-the app back (`git checkout <previous-tag> && dc up -d --build`) or fix forward. A migration that
+the app back ([Rollback](#rollback)) or fix forward. A migration that
 broke the schema: prefer a new migration that fixes it. Restore a dump only when data was lost or
 corrupted, or the schema cannot be repaired by a new migration; use that release's pre-deploy dump.
 
@@ -404,15 +476,15 @@ the client view, and the accountant can ask for a new one.
 
 ## 8. Operations
 
-| Task               | Command                                                               |
-| ------------------ | --------------------------------------------------------------------- |
-| Check status       | `dc ps`                                                               |
-| Logs               | `dc logs -f --tail=200 <service>`                                     |
-| SQL console        | `dc exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |
-| One-off dump       | `docker/scripts/backup.sh` (also copies off-site), `scp` to download  |
-| Restart the worker | `dc restart worker`                                                   |
-| Create an account  | `dc run --rm user-create --username <username> [--name "<name>"]`     |
-| Scale parallelism  | Raise `WORKER_CONCURRENCY` in `prod.env` and run `dc up -d worker`    |
+| Task               | Command                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Check status       | `dc ps`                                                                                                  |
+| Logs               | `dc logs -f --tail=200 <service>`                                                                        |
+| SQL console        | `dc exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`                                    |
+| One-off dump       | `docker/scripts/backup.sh` (also copies off-site), `scp` to download                                     |
+| Restart the worker | `dc restart worker`                                                                                      |
+| Create an account  | `dc run --rm user-create --username <username> [--name "<name>"]` (pulls the image of `ARQUITA_VERSION`) |
+| Scale parallelism  | Raise `WORKER_CONCURRENCY` in `prod.env` and run `dc up -d worker`                                       |
 
 ### Resource usage
 
@@ -435,5 +507,5 @@ the limit, scale the server in the client area: CPU and RAM can go up or down
 ## From local to production, in short
 
 1. Locally: `pnpm db:up`, then `pnpm db:migrate --name <change>`. This creates the migration in `packages/db/prisma/migrations`, which is committed.
-2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)), and deploy that tag on the server (step 6).
+2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)); the tag push publishes the images to GHCR. Deploy that tag on the server (step 6).
 3. The `migrate` service applies that migration to the production DB before starting `app` and `worker`.

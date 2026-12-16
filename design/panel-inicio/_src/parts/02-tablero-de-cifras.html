@@ -1,0 +1,94 @@
+<!--meta {"title":"02 · Tablero de cifras","tradeoff":"El más completo: cuatro cifras, gestiones por mes y por servicio, más una columna con atajos y lo que hay que revisar. Muestra tendencias y problemas, pero es el más denso y los atajos pasan a segundo plano."}-->
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.kpis .stat{padding:18px 20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:24px;align-items:start}
+.panel{padding:18px 20px}
+.panel h2{font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;white-space:nowrap;font-size:13px;color:var(--muted-foreground)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;vertical-align:-1px}
+.l-ok{background:var(--chart-1)}.l-fail{background:var(--chart-5)}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:end;height:180px;margin:16px 0 0;padding:0 4px;border-bottom:1px solid var(--border)}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.col .v{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.col .stack{display:flex;flex-direction:column;width:min(44px,100%);border-radius:4px 4px 0 0;overflow:hidden}
+.col .ok{background:var(--chart-1)}.col .fail{background:var(--chart-5)}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:8px 4px 0;font-size:12.5px;color:var(--muted-foreground);text-align:center}
+.months .cur{color:var(--foreground);font-weight:600}
+.bars{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.bars li{display:grid;grid-template-columns:190px minmax(0,1fr) 44px;align-items:center;gap:12px;font-size:14px}
+.bars .track{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bars .track i{display:block;height:100%;border-radius:inherit;background:var(--chart-2)}
+.dark .bars .track i{background:var(--chart-1)}
+.bars .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.side-col{display:flex;flex-direction:column;gap:24px}
+.side-col h2{font-size:17px;margin-bottom:10px}
+.nav-list .row{padding:10px 14px}
+.nav-list .iconsq{width:32px;height:32px}.nav-list .iconsq .ic{width:18px;height:18px}
+.nav-list .n{color:var(--muted-foreground);font-size:13.5px;font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.kpis{gap:12px}.kpis .stat{padding:14px}.kpis .stat dd{font-size:26px}.chart,.months{gap:8px}.bars li{grid-template-columns:minmax(0,1fr) 44px}.bars .track{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="wrap">
+  <header class="page-head">
+    <h1>Hola, Laura</h1>
+    <a class="btn btn-primary" href="#">{{i:plus}}Nueva gestión</a>
+  </header>
+
+  <dl class="kpis" aria-label="Cifras de la cuenta">
+    <div class="card stat"><dt>Gestiones realizadas</dt><dd><span class="st-datos">312</span><span class="st-vacio">0</span><small class="st-datos"><span class="delta-up">+27</span> este mes</small></dd></div>
+    <div class="card stat"><dt>Clientes registrados</dt><dd><span class="st-datos">48</span><span class="st-vacio">0</span><small class="st-datos"><b>45</b> activos</small></dd></div>
+    <div class="card stat"><dt>Archivos generados</dt><dd><span class="st-datos">1.284</span><span class="st-vacio">0</span><small class="st-datos"><b>96</b> este mes</small></dd></div>
+    <div class="card stat"><dt>Clientes sin fallas {{info:Clientes procesados sin errores en las gestiones de los últimos 30 días.}}</dt><dd><span class="st-datos">96 %</span><span class="st-vacio">—</span><small class="st-datos">últimos 30 días</small></dd></div>
+  </dl>
+
+  <div class="cols">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <section class="card panel st-datos" aria-labelledby="h-mes">
+        <div class="sec-head" style="margin:0"><h2 id="h-mes">Gestiones por mes</h2><div class="legend" aria-hidden="true"><span><i class="l-ok"></i>Completadas</span><span><i class="l-fail"></i>Con fallas</span></div></div>
+        <figure style="margin:0" role="img" aria-label="Gestiones por mes: julio 38, agosto 52, septiembre 61, octubre 70, noviembre 64, diciembre 27 hasta hoy.">
+          <div class="chart" aria-hidden="true">
+            <div class="col"><span class="v">38</span><span class="stack"><i class="fail" style="height:6px"></i><i class="ok" style="height:84px"></i></span></div>
+            <div class="col"><span class="v">52</span><span class="stack"><i class="fail" style="height:4px"></i><i class="ok" style="height:118px"></i></span></div>
+            <div class="col"><span class="v">61</span><span class="stack"><i class="fail" style="height:8px"></i><i class="ok" style="height:134px"></i></span></div>
+            <div class="col"><span class="v">70</span><span class="stack"><i class="fail" style="height:6px"></i><i class="ok" style="height:157px"></i></span></div>
+            <div class="col"><span class="v">64</span><span class="stack"><i class="fail" style="height:10px"></i><i class="ok" style="height:136px"></i></span></div>
+            <div class="col"><span class="v">27</span><span class="stack"><i class="fail" style="height:4px"></i><i class="ok" style="height:58px"></i></span></div>
+          </div>
+          <div class="months" aria-hidden="true"><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span class="cur">Dic</span></div>
+        </figure>
+      </section>
+
+      <section class="card panel st-datos" aria-labelledby="h-serv">
+        <div class="sec-head" style="margin:0"><h2 id="h-serv">Por servicio</h2><a class="link" href="#">Servicios{{i:chev}}</a></div>
+        <ul class="bars">
+          <li><span>Mis Comprobantes</span><span class="track"><i style="width:100%"></i></span><span class="n">168</span></li>
+          <li><span>Constancia de inscripción</span><span class="track"><i style="width:44%"></i></span><span class="n">74</span></li>
+          <li><span>Datos registrales</span><span class="track"><i style="width:24%"></i></span><span class="n">41</span></li>
+          <li><span>CCMA</span><span class="track"><i style="width:17%"></i></span><span class="n">29</span></li>
+        </ul>
+      </section>
+
+      <div class="empty st-vacio"><span>Cargá tu primer cliente para lanzar gestiones.</span><a class="btn btn-primary" href="#">{{i:plus}}Agregar cliente</a></div>
+    </div>
+
+    <aside class="side-col" aria-label="Atajos y pendientes">
+      <section>
+        <h2>Atajos</h2>
+        <ul class="list card nav-list">
+          <li><a class="row" href="#"><span class="iconsq">{{i:users}}</span><span class="grow"><b>Clientes</b></span><span class="n st-datos">48</span>{{i:chev chev}}</a></li>
+          <li><a class="row" href="#"><span class="iconsq">{{i:grid}}</span><span class="grow"><b>Servicios</b></span><span class="n">4</span>{{i:chev chev}}</a></li>
+          <li><a class="row" href="#"><span class="iconsq">{{i:history}}</span><span class="grow"><b>Gestiones</b></span><span class="badge b-running st-datos">{{i:spin}}2 en curso</span>{{i:chev chev}}</a></li>
+        </ul>
+      </section>
+      <section class="st-datos">
+        <h2>Para revisar</h2>
+        <ul class="list card">
+          <li><a class="warn" href="#"><span class="dot f">{{i:key}}</span><span class="grow">Claves rechazadas</span><span class="n">3</span></a></li>
+          <li><a class="warn" href="#"><span class="dot f">{{i:x}}</span><span class="grow">Gestiones con fallas</span><span class="n">1</span></a></li>
+          <li><a class="warn" href="#"><span class="dot r">{{i:alert}}</span><span class="grow">Constancias por vencer</span><span class="n">5</span></a></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
