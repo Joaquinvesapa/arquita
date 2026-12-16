@@ -9,6 +9,7 @@
     "test": "turbo run test",
     "test:github": "node --test .github/scripts/",
     "test:backups": "bash docker/scripts/test-backups.sh",
+    "test:deploy": "bash docker/scripts/test-deploy.sh",
     "lint": "oxlint --type-aware",
     "lint:fix": "oxlint --type-aware --fix",
     "fmt": "oxfmt",

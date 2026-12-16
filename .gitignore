@@ -27,6 +27,12 @@ playwright-report/
 storage/
 backups/
 
+# docker/scripts/deploy.sh state on the server
+deploy.log
+.deploy-history
+.deploy.lock
+docker/.compose.target.yml
+
 .DS_Store
 *.log
 

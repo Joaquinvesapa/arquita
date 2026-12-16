@@ -191,10 +191,11 @@ The `release` workflow needs this before the first tag push:
 
    The image build fails if either is empty. Changing them needs a new release.
 
-2. **Public packages, after the first release push.** GHCR creates the five packages as private.
-   For each `<name>` in `app`, `landing`, `worker`, `migrate`, `user-create`, open
-   `https://github.com/users/joaquinvesapa/packages/container/arquita-<name>/settings` →
-   **Change visibility** → **Public**. Once public, the server pulls without logging in.
+Packages pushed from this public repo are public: the server pulls without logging in. If a pull
+is denied, check the package at
+`https://github.com/users/joaquinvesapa/packages/container/arquita-<name>/settings`.
+
+Automatic deploy needs more setup: [One-time setup for automatic deploy](#one-time-setup-for-automatic-deploy).
 
 ## 5. First deploy
 
@@ -222,49 +223,246 @@ To avoid repeating the flags:
 
 ## 6. Update (every deploy)
 
-The server runs a release tag (`vX.Y.Z`, see
-[`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)) whose images the `release` workflow already
-published. The checkout is a detached HEAD (`git pull` does not work there), and the checked-out
-tag must match `ARQUITA_VERSION`: compose, Caddyfile and scripts come from git, images from GHCR.
+**Push the release tag** ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)): the `release`
+workflow publishes the images and deploys them ([Automatic deploy](#automatic-deploy)). Watch the
+run with `gh run watch`.
+
+The manual equivalent, on the server (same script, same checks, same backup):
 
 ```bash
 cd /opt/arquita
-docker/scripts/backup.sh --predeploy vOLD-to-vX.Y.Z &&       # e.g. v0.4.0-to-v0.5.0
-  git fetch --tags origin && git checkout vX.Y.Z &&
-  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vX.Y.Z/' docker/prod.env &&
-  dc pull migrate app landing worker && dc up -d   # runs migrate, restarts app, landing and worker
-dc restart caddy          # only if docker/Caddyfile changed in this release
-docker image prune -f     # cleans up old images (a docker command, not a compose one)
+docker/scripts/deploy.sh vX.Y.Z
 ```
 
-The chain stops at the first failed step. Pull only the four release images: `postgres:18-alpine`
-and `caddy:2` are moving tags, and pulling them would upgrade and restart Postgres and Caddy in the
-middle of a deploy.
-
-`up -d` does not restart Caddy when only `docker/Caddyfile` changed: the file is bind-mounted,
-so the running container keeps the old version until `dc restart caddy`. Check with
-`git diff --stat <old-tag> <new-tag> -- docker/Caddyfile`.
+The server runs a release tag as a detached HEAD (`git pull` does not work there), and the
+checked-out tag matches `ARQUITA_VERSION` in `docker/prod.env`: compose, Caddyfile and scripts
+come from git, images from GHCR. `deploy.sh` keeps both in sync; never change one by hand.
 
 The `NEXT_PUBLIC_*` URLs are baked into the images in GitHub Actions: to change them, change the
 environment variables ([One-time GitHub setup](#one-time-github-setup)) and cut a new release.
 
+### Automatic deploy
+
+When `AUTO_DEPLOY` is `true`, a pushed `vX.Y.Z` tag runs, in order:
+
+1. `tag`: the tag is `vX.Y.Z` and its commit is on `main`.
+2. `publish`: the five images are built and pushed to GHCR.
+3. `deploy` (environment `production`, one at a time: concurrency `deploy-production`): the runner connects over SSH as `deploy` with the dedicated key and a pinned host
+   key, and sends `deploy vX.Y.Z`. The key can only run `docker/scripts/deploy-ssh.sh`, which runs
+   `docker/scripts/deploy.sh vX.Y.Z` on the server.
+
+A running deploy is never cancelled. If two tags are pushed while one deploys, only the newest
+waiting one runs after it (GitHub keeps one pending job per concurrency group).
+
+The deploy runs detached on the server: cancelling the Actions run, a timeout or a dropped
+connection does not stop it. The run streams the log; read `/opt/arquita/deploy.log` for the
+outcome.
+
+`deploy.sh` then:
+
+| Step | What it does                                                                                                                    | Changes anything |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 1    | Takes the lock `/opt/arquita/.deploy.lock` (`Another deploy is running (lock ...)` if held)                                     | no               |
+| 2    | Reads the current version from `ARQUITA_VERSION` in `docker/prod.env`                                                           | no               |
+| 3    | `git fetch --tags --force origin`; the tag must exist, be on `origin/main` and contain `docker/scripts/deploy.sh`               | no               |
+| 4    | Preflight: free disk ≥ 3 GB; every key of the tag's `docker/prod.env.example` is in `prod.env`                                  | no               |
+| 5    | Compares migrations; refuses a version that lacks migrations the current one has                                                | no               |
+| 6    | Pulls `migrate app landing worker` for the tag                                                                                  | no               |
+| 7    | Waits for running operation jobs (up to 15 min, then continues: the worker requeues them)                                       | no               |
+| 8    | `docker/scripts/backup.sh --predeploy vOLD-to-vX.Y.Z`                                                                           | no               |
+| 9    | Checks out the tag, sets `ARQUITA_VERSION`, `up -d`; restarts Caddy only if `docker/Caddyfile` changed                          | yes              |
+| 10   | Checks: app and landing healthy, worker stable, migrate exited 0, public URLs answer                                            | no               |
+| 11   | On failure: rolls back to the previous version and checks again, unless `up -d` already ran a release with new migrations       | yes              |
+| 12   | On success: records the version, removes images not among the last 3 deployed versions (the previous version's are always kept) | yes              |
+
+Any failure up to step 8 stops with nothing changed.
+
+| Exit | Meaning                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------ |
+| `0`  | Deployed (`Deployed vX (previous vY)`)                                                     |
+| `1`  | Failed: nothing changed, or failed without a working rollback (read the message)           |
+| `2`  | Usage error, or the SSH command was rejected (`Rejected command.`)                         |
+| `3`  | Checks failed and production was rolled back to the previous version (`Rolled back to vY`) |
+
+Logs: the Actions run streams the output; the server keeps it in `/opt/arquita/deploy.log`.
+Deployed versions, one `<UTC timestamp> <tag>` per line: `/opt/arquita/.deploy-history`.
+
+### One-time setup for automatic deploy
+
+Once, by the maintainer. Steps 1-4 on the laptop unless they say "on the server".
+
+1. **Dedicated key** (never reuse a personal key):
+
+   ```bash
+   ssh-keygen -t ed25519 -N '' -C github-actions-deploy -f ~/.ssh/arquita_deploy
+   echo "restrict,command=\"/opt/arquita/docker/scripts/deploy-ssh.sh\" $(cat ~/.ssh/arquita_deploy.pub)"
+   ```
+
+   On the server, append the printed line (the public key only, never the private key) to
+   `/home/deploy/.ssh/authorized_keys`. It must look like:
+
+   ```text
+   restrict,command="/opt/arquita/docker/scripts/deploy-ssh.sh" ssh-ed25519 <key> github-actions-deploy
+   ```
+
+2. **Pin the host key.** On the server:
+
+   ```bash
+   ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+   ```
+
+   On the laptop:
+
+   ```bash
+   ssh-keyscan -t ed25519 149.50.155.238 > /tmp/arquita_known_hosts && ssh-keygen -lf /tmp/arquita_known_hosts
+   ```
+
+   The two `SHA256:` fingerprints must match. If they do not, stop: do not upload the file.
+
+3. **Environment `production`** secrets and variables:
+
+   ```bash
+   gh secret set DEPLOY_SSH_KEY --env production < ~/.ssh/arquita_deploy
+   gh secret set DEPLOY_KNOWN_HOSTS --env production < /tmp/arquita_known_hosts
+   gh variable set DEPLOY_HOST --env production --body 149.50.155.238
+   gh variable set DEPLOY_USER --env production --body deploy
+   ```
+
+4. **Test the forced command:**
+
+   ```bash
+   ssh -i ~/.ssh/arquita_deploy deploy@149.50.155.238 ls   # → Rejected command.
+   ```
+
+5. **Tag ruleset**, so only the maintainer can create release tags: **Settings → Rules →
+   Rulesets → New ruleset → New tag ruleset**:
+
+   | Field       | Value                                                    |
+   | ----------- | -------------------------------------------------------- |
+   | Name        | `release tags`                                           |
+   | Enforcement | Active                                                   |
+   | Bypass list | Repository admin                                         |
+   | Target      | Include by pattern `v*`                                  |
+   | Rules       | Restrict creations, Restrict updates, Restrict deletions |
+
+6. **Bootstrap.** The first release that contains `deploy.sh` is deployed by hand on the server
+   (the scripts are not there yet):
+
+   ```bash
+   cd /opt/arquita
+   git fetch --tags origin && git checkout vX.Y.Z && docker/scripts/deploy.sh vX.Y.Z
+   ```
+
+   If it stops in preflight, the checkout is on the new tag while the old version keeps running:
+   `git checkout vOLD` to return the files.
+
+   Then turn automatic deploy on (repository variable, not environment: the job's `if` only sees
+   repository variables):
+
+   ```bash
+   gh variable set AUTO_DEPLOY --body true
+   ```
+
+**Kill switch:** `gh variable set AUTO_DEPLOY --body false` (anything but `true`). Tags still
+publish images; nothing deploys until it is `true` again.
+
 ### Rollback
 
-The same steps with the previous tag. Nothing is built, so it takes seconds:
+Deploy the previous release again. Nothing is built, so it takes about a minute.
+
+From GitHub Actions (needs `AUTO_DEPLOY=true`):
 
 ```bash
-git checkout vPREVIOUS &&
-  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vPREVIOUS/' docker/prod.env &&
+gh workflow run release.yml --ref vPREVIOUS
+```
+
+On the server:
+
+```bash
+cd /opt/arquita
+docker/scripts/deploy.sh vPREVIOUS
+```
+
+Both only work for releases from the first one with automatic deploy on: they need
+`workflow_dispatch` and the deploy scripts inside the tag. `deploy.sh` refuses an older tag with
+`vX predates automatic deploy: deploy it by hand (docs/deploy.md#rollback)`.
+
+If the current release added migrations, `deploy.sh` refuses (`vPREVIOUS lacks migrations that
+vX has: <names>`). Force it only when expand/contract makes it safe (the older code works on the
+newer schema, usually with extra columns or tables):
+
+```bash
+gh workflow run release.yml --ref vPREVIOUS -f across_migrations=true
+docker/scripts/deploy.sh vPREVIOUS --across-migrations       # or, on the server
+```
+
+> ⚠️ `--across-migrations` does not revert the database. If the newer release migrated
+> destructively (dropped or rewrote data the old code needs), restore the pre-deploy dump
+> instead: [Restore runbook](#restore-runbook).
+
+A failed automatic deploy without new migrations already rolled back by itself (exit `3`). With
+new migrations it stops (`Checks failed and vX applied new migrations: not rolling back
+automatically (docs/deploy.md#rollback)`): decide between fixing forward with a new release, the
+forced rollback above, or the restore runbook.
+
+**Tags older than automatic deploy (v0.5.0 and before)** are rolled back by hand on the server:
+
+```bash
+cd /opt/arquita
+docker/scripts/backup.sh --predeploy vCURRENT-to-vOLD &&
+  git checkout vOLD &&
+  sed -i 's/^ARQUITA_VERSION=.*/ARQUITA_VERSION=vOLD/' docker/prod.env &&
   dc pull migrate app landing worker && dc up -d
 ```
 
-This only reaches releases published to GHCR, from the first release after v0.4.0. Older tags
-have no images: they still need the old flow, building on the server from that tag's compose file
-(`git checkout <old-tag> && dc up -d --build`).
+v0.4.0 and older have no images in GHCR: build on the server from that tag
+(`git checkout <old-tag> && dc up -d --build`). Such a tag has no deploy scripts, so the forced
+command stops working: deploy the next release by hand, as in
+[Bootstrap](#one-time-setup-for-automatic-deploy) (step 6). An automatic rollback to one of these
+versions prints `Note: vY predates automatic deploy; deploy the next release by hand.`
 
-Migrations are not reverted. The older code usually runs fine on a schema with extra columns or
-tables; restore the pre-deploy dump only if the newer release migrated destructively (dropped or
-rewrote data the old code needs). See the [Restore runbook](#restore-runbook).
+### Troubleshooting
+
+`deploy.sh` messages are exact; `vX` is the target, `vY` the previous version.
+
+| Message                                                                                                                               | Exit | Cause and fix                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| Job `deploy` skipped                                                                                                                  | -    | `AUTO_DEPLOY` is not `true`, or `tag`/`publish` failed                                                        |
+| `DEPLOY_... is empty: set it in the production environment.`                                                                          | 1    | Set it ([setup](#one-time-setup-for-automatic-deploy))                                                        |
+| `Host key verification failed`                                                                                                        | 255  | Host key changed or `DEPLOY_KNOWN_HOSTS` is wrong: repeat setup step 2                                        |
+| `Permission denied (publickey)`                                                                                                       | 255  | `authorized_keys` line missing or `DEPLOY_SSH_KEY` is not its private key                                     |
+| `Rejected command.`                                                                                                                   | 2    | The SSH command was not `deploy vX.Y.Z [--across-migrations]`                                                 |
+| `Usage: deploy.sh vX.Y.Z [--across-migrations]`                                                                                       | 2    | Wrong arguments to `deploy.sh`                                                                                |
+| `Another deploy is running (lock ...)`                                                                                                | 1    | Wait for it; follow `/opt/arquita/deploy.log`                                                                 |
+| `docker/prod.env not found`                                                                                                           | 1    | Run from `/opt/arquita` with `docker/prod.env` in place                                                       |
+| `ARQUITA_VERSION is not set in ...`                                                                                                   | 1    | Add `ARQUITA_VERSION=<running tag>` to `docker/prod.env`                                                      |
+| `git fetch from origin failed`                                                                                                        | 1    | Network or GitHub down on the server; retry                                                                   |
+| `Tag vX not found on origin`                                                                                                          | 1    | Push the tag                                                                                                  |
+| `Tag vX is not on origin/main`                                                                                                        | 1    | Tag only merge commits of `main`                                                                              |
+| `Previous version vY (ARQUITA_VERSION in docker/prod.env) is not a tag on origin`                                                     | 1    | `ARQUITA_VERSION` in `docker/prod.env` is wrong: set the tag that is running                                  |
+| `vX predates automatic deploy: deploy it by hand (docs/deploy.md#rollback)`                                                           | 1    | See [Rollback](#rollback), older tags                                                                         |
+| `Not enough disk space: ...`                                                                                                          | 1    | Free disk (`docker system df`, old backups, old images)                                                       |
+| `Missing keys in docker/prod.env (from vX docker/prod.env.example): A B`                                                              | 1    | Add those keys to `docker/prod.env`, then deploy again                                                        |
+| `vX lacks migrations that vY has: <names>`                                                                                            | 1    | Use `--across-migrations` only if expand/contract makes it safe; else [restore](#restore-runbook)             |
+| `Images for vX are not published`                                                                                                     | 1    | Wait for `publish` or rerun it                                                                                |
+| `Warning: vX lacks migrations that vY has: <names>; continuing (--across-migrations)`                                                 | -    | Info: you forced a downgrade across migrations                                                                |
+| `Warning: could not count running operation jobs; continuing`                                                                         | -    | Info: the database did not answer the count; the backup that follows checks it                                |
+| `Waiting for N running operation job(s)...`                                                                                           | -    | Info: waits up to 15 min                                                                                      |
+| `Warning: N operation job(s) still running after S s; continuing`                                                                     | -    | Info: the worker's shutdown requeues them                                                                     |
+| `Pre-deploy backup failed: nothing was changed`                                                                                       | 1    | Fix the backup ([Backups](#7-backups)) and deploy again                                                       |
+| `Switching to vX failed: <step>` (`git checkout`, `setting ARQUITA_VERSION in docker/prod.env`, `docker compose up`, `caddy restart`) | -    | The rollback rule applies (next rows)                                                                         |
+| `Check failed: app is <status> after 240 s` (also `landing`)                                                                          | -    | The container did not become healthy: `dc logs app`; the rollback rule applies                                |
+| `Check failed: worker not stable over 20 s (...)` / `Check failed: worker container not found`                                        | -    | The worker crashed or restarts: `dc logs worker`; the rollback rule applies                                   |
+| `Check failed: migrate is '<state>', expected 'exited 0'`                                                                             | -    | A migration failed: `dc logs migrate`; see [Rollback](#rollback)                                              |
+| `Check failed: <url> answered '<code>'`                                                                                               | -    | A public URL failed; the rollback rule applies                                                                |
+| `Deploy of vX failed: rolling back to vY`                                                                                             | -    | Automatic rollback started                                                                                    |
+| `Rolled back to vY`                                                                                                                   | 3    | vX failed its checks; production runs vY. Read `/opt/arquita/deploy.log`                                      |
+| `Rollback to vY also failed`                                                                                                          | 1    | Production is down: `dc ps`, `dc logs`, then [Rollback](#rollback) or the [Restore runbook](#restore-runbook) |
+| `Checks failed and vX applied new migrations: not rolling back automatically (docs/deploy.md#rollback)`                               | 1    | See [Rollback](#rollback)                                                                                     |
+| `Checks failed for vX, which was already the running version: nothing to roll back to`                                                | 1    | Redeploy of the same version failed: `dc ps`, `dc logs`                                                       |
+| `Note: vY predates automatic deploy; deploy the next release by hand.`                                                                | -    | After rolling back to an old tag: bootstrap the next release                                                  |
+| `Warning: could not remove image <ref>`                                                                                               | -    | Info: remove it by hand with `docker image rm`                                                                |
+| `Deployed vX (previous vY)`                                                                                                           | 0    | Done                                                                                                          |
 
 ### One-off: moving from v0.4.0 (images built on the server)
 
@@ -299,8 +497,7 @@ when a run fails or does not happen.
 | `docker/scripts/restore-drill.sh`                       | Weekly: restores the latest off-site daily dump into a scratch DB, then drops it |
 | `docker/scripts/restore.sh backups/<file>`              | Manual restore (see [Restore runbook](#restore-runbook))                         |
 
-Run `backup.sh --predeploy <label>` before every deploy (the automatic deploy workflow, still to
-be built, will call it). The label must match
+`docker/scripts/deploy.sh` runs `backup.sh --predeploy <label>` before every deploy. The label must match
 `^[A-Za-z0-9._-]+$`; any other argument exits 2 with a `Usage:` line. A dump that is not valid
 gzip or has no `_prisma_migrations` data fails the run and leaves no file and no snapshot.
 Without `docker/backup.env` the run stays local only, warns `Off-site copy disabled: ...` and
@@ -507,5 +704,5 @@ the limit, scale the server in the client area: CPU and RAM can go up or down
 ## From local to production, in short
 
 1. Locally: `pnpm db:up`, then `pnpm db:migrate --name <change>`. This creates the migration in `packages/db/prisma/migrations`, which is committed.
-2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)); the tag push publishes the images to GHCR. Deploy that tag on the server (step 6).
+2. Merge to `development`, release it to `main` with a `vX.Y.Z` tag ([`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)); the tag push publishes the images to GHCR and deploys them (step 6).
 3. The `migrate` service applies that migration to the production DB before starting `app` and `worker`.
