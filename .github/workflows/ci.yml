@@ -106,6 +106,10 @@ jobs:
       - name: Test GitHub scripts
         run: pnpm test:github
 
+      # backup.sh, restore-drill.sh and the restic runbook against throwaway containers.
+      - name: Test backup scripts
+        run: pnpm test:backups
+
       - name: Build
         run: pnpm build
 
