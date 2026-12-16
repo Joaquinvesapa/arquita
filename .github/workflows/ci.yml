@@ -110,6 +110,10 @@ jobs:
       - name: Test backup scripts
         run: pnpm test:backups
 
+      # deploy.sh and deploy-ssh.sh against a local registry, fake images and a temp git origin.
+      - name: Test deploy script
+        run: pnpm test:deploy
+
       - name: Build
         run: pnpm build
 

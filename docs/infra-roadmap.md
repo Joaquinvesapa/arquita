@@ -86,11 +86,14 @@ A workflow connects to the server over SSH, checks out the version, runs
 `backup.sh`, and then `docker compose pull && docker compose up -d`.
 
 - [ ] Push to `main` → deploy to **staging**.
-- [ ] Tag `v*` (for example `v1.2.0`) → deploy to **production**.
-- [ ] SSH key dedicated to deploys, stored in GitHub Secrets along with the host
-      and user.
-- [ ] `concurrency:` in the workflow, so two deploys never run at once.
-- [ ] Run `pnpm check` before deploying.
+- [x] Tag `v*` (for example `v1.2.0`) → deploy to **production** (`deploy` job
+      in `release.yml`, `docker/scripts/deploy.sh`; see `docs/deploy.md`).
+- [x] SSH key dedicated to deploys, restricted to the deploy command, stored in
+      the `production` environment secrets; host and user are environment
+      variables; the host key is pinned.
+- [x] `concurrency:` in the workflow, so two deploys never run at once.
+- [x] `pnpm check` before deploying: covered by the tag check. The tag must be
+      on `main`, which only receives code through PRs with a green `ci`.
 - [x] Images are built in GitHub Actions and published to GHCR (`release.yml`);
       the server only pulls them. Rollback is changing `ARQUITA_VERSION`.
 

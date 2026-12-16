@@ -191,7 +191,8 @@ Summary (full rules and required checks: [`CONTRIBUTING.md`](CONTRIBUTING.md)):
 3. Commit following [Commits](#commits).
 4. Open a PR to `development` with `Closes #<issue>`; the checks `pr-policy` and `ci` must pass.
 5. Squash merge. Releases go `development` → `main` with a merge commit and a `vX.Y.Z` tag;
-   pushing the tag builds and publishes the images to GHCR (`release.yml`).
+   pushing the tag builds and publishes the images to GHCR and deploys them to production
+   (`release.yml`, when the repository variable `AUTO_DEPLOY` is `true`).
 
 **Chained PRs are native stacks** (full steps: [`CONTRIBUTING.md`](CONTRIBUTING.md#stacked-prs)):
 

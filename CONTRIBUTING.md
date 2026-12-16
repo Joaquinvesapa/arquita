@@ -84,11 +84,12 @@ when several layers merge together. Background, live test and decisions:
 3. Merge it with a **merge commit** (not squash: this keeps `main` and `development` from diverging).
 4. Create the `vX.Y.Z` tag on that merge commit and push it
    (`git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z`). The push runs
-   `release.yml`: it builds the five images and publishes them to GHCR. Only a
+   `release.yml`: it builds the five images, publishes them to GHCR and, when the
+   repository variable `AUTO_DEPLOY` is `true`, deploys the tag to production
+   ([`docs/deploy.md`](docs/deploy.md#automatic-deploy)). Only a
    `vX.Y.Z` tag on a commit of `main` publishes: tags that do not match `v*`
    do not start the workflow, and `v*` tags that are not `vX.Y.Z` (no leading
-   zeros) on `main` fail it before any build. Deploy it on the server as in
-   [`docs/deploy.md`](docs/deploy.md#6-update-every-deploy).
+   zeros) on `main` fail it before any build.
 5. Close the release issue by hand: PRs to `main` do not close issues
    automatically, because GitHub only does that on the default branch.
 
@@ -116,7 +117,7 @@ when several layers merge together. Background, live test and decisions:
 Not required: **`release`** (`.github/workflows/release.yml`) runs on PRs that
 change `docker/*.Dockerfile`, `docker/compose.prod.yml`, `.dockerignore` or the
 workflow itself, and builds the five images without pushing. On a release tag it
-publishes them (see [Releases](#releases)). Tag check tests: `pnpm test:github`.
+publishes them and deploys them (see [Releases](#releases)). Tag check tests: `pnpm test:github`.
 
 ### CI receipts
 
@@ -156,3 +157,10 @@ Lives in GitHub, not in the code. If it has to be redone:
   app). `development`: squash only, linear history and branch up to date.
   `main`: merge commit only; does not require an up-to-date branch because it
   only receives `development`.
+- Tag ruleset `release tags` (pattern `v*`, bypass: Repository admin): restrict
+  creations, updates and deletions, so only the maintainer creates release tags
+  (each one deploys to production).
+- Environment `production`: tags `v*` only; variables `NEXT_PUBLIC_APP_URL`,
+  `NEXT_PUBLIC_LANDING_URL`, `DEPLOY_HOST`, `DEPLOY_USER`; secrets
+  `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`. Repository variable `AUTO_DEPLOY`
+  (`true` enables deploys). Setup: [`docs/deploy.md`](docs/deploy.md#one-time-setup-for-automatic-deploy).

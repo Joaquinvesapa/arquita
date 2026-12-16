@@ -1,18 +1,29 @@
 # Release images in GHCR (see CONTRIBUTING.md#releases and docs/deploy.md).
 #
-#   tag     (tag push only) checks the tag is vX.Y.Z and its commit is on main
+#   tag     (tag push or dispatch) checks the tag is vX.Y.Z and its commit is on main
 #           (.github/scripts/release-tag.mjs); anything else fails here.
 #   publish (tag push only) builds the five production images and publishes
 #           them to ghcr.io/joaquinvesapa/arquita-<name> as vX.Y.Z and
 #           sha-<short>, with the public URLs of the `production` environment.
 #   build   (PRs that touch the Docker files) builds them with placeholder URLs,
 #           without publish rights and without pushing.
+#   deploy  (after publish, or on a dispatch from a release tag) deploys the
+#           tag to production over SSH with docker/scripts/deploy.sh, when the
+#           repository variable AUTO_DEPLOY is `true` (docs/deploy.md).
 # No build cache: tag runs and PR runs can never read each other's caches.
 name: release
 
 on:
   push:
     tags: ["v*"]
+  # Deploys an already published release: run it from a release tag
+  # (gh workflow run release.yml --ref vX.Y.Z). From a branch, the tag check fails.
+  workflow_dispatch:
+    inputs:
+      across_migrations:
+        description: "Allow a version that lacks migrations of the current one (DB not restored)"
+        type: boolean
+        default: false
   pull_request:
     branches: [development, main]
     paths:
@@ -31,7 +42,7 @@ concurrency:
 jobs:
   tag:
     name: tag
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -132,6 +143,68 @@ jobs:
           build-args: |
             NEXT_PUBLIC_APP_URL=${{ env.APP_URL }}
             NEXT_PUBLIC_LANDING_URL=${{ env.LANDING_URL }}
+
+  deploy:
+    name: deploy
+    needs: [tag, publish]
+    # AUTO_DEPLOY is a repository variable: environment variables are not
+    # available in a job-level if. Anything but `true` is the kill switch.
+    if: always() && needs.tag.result == 'success' && vars.AUTO_DEPLOY == 'true' && (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.publish.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      TAG: ${{ github.ref_name }}
+      ACROSS_MIGRATIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.across_migrations }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+    steps:
+      - name: Write SSH key and known hosts
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty: set it in the production environment."
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          chmod 600 "$RUNNER_TEMP/deploy_key"
+
+      - name: Deploy
+        run: |
+          command="deploy $TAG"
+          if [ "$ACROSS_MIGRATIONS" = "true" ]; then
+            command="deploy $TAG --across-migrations"
+          fi
+          status=0
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o ServerAliveInterval=30 \
+            "$DEPLOY_USER@$DEPLOY_HOST" "$command" || status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Deploy of $TAG failed; production was rolled back to the previous version."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::Deploy of $TAG failed (exit $status): see the log above and /opt/arquita/deploy.log."
+            exit 1
+          fi
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/deploy_key" "$RUNNER_TEMP/known_hosts"
 
   build:
     name: build (${{ matrix.name }})
