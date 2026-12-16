@@ -1,7 +1,9 @@
 # Production stack (DonWeb Cloud Server / any VPS with Docker Compose).
-# Run from the repo root:
+# Images are built by .github/workflows/release.yml and pulled from GHCR at the
+# release tag in ARQUITA_VERSION. Run from the repo root:
 #   cp docker/prod.env.example docker/prod.env   # then edit it
-#   docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d --build
+#   docker compose -f docker/compose.prod.yml --env-file docker/prod.env pull migrate app landing worker
+#   docker compose -f docker/compose.prod.yml --env-file docker/prod.env up -d
 # Variables come from --env-file (compose interpolation); see docs/deploy.md.
 name: arquita
 
@@ -28,10 +30,7 @@ services:
 
   # One-shot: applies pending Prisma migrations, then exits 0.
   migrate:
-    build:
-      context: ..
-      dockerfile: docker/worker.Dockerfile
-      target: migrate
+    image: ghcr.io/joaquinvesapa/arquita-migrate:${ARQUITA_VERSION:?set ARQUITA_VERSION in docker/prod.env}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     depends_on:
@@ -41,12 +40,7 @@ services:
     networks: [internal]
 
   app:
-    build:
-      context: ..
-      dockerfile: docker/app.Dockerfile
-      args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
-        NEXT_PUBLIC_LANDING_URL: ${NEXT_PUBLIC_LANDING_URL}
+    image: ghcr.io/joaquinvesapa/arquita-app:${ARQUITA_VERSION:?set ARQUITA_VERSION in docker/prod.env}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -67,12 +61,7 @@ services:
     networks: [internal]
 
   landing:
-    build:
-      context: ..
-      dockerfile: docker/landing.Dockerfile
-      args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
-        NEXT_PUBLIC_LANDING_URL: ${NEXT_PUBLIC_LANDING_URL}
+    image: ghcr.io/joaquinvesapa/arquita-landing:${ARQUITA_VERSION:?set ARQUITA_VERSION in docker/prod.env}
     restart: unless-stopped
     expose:
       - "3000"
@@ -81,9 +70,7 @@ services:
   worker:
     # Graceful shutdown: pg-boss waits up to 20s for in-flight jobs, then requeues the rest.
     stop_grace_period: 40s
-    build:
-      context: ..
-      dockerfile: docker/worker.Dockerfile
+    image: ghcr.io/joaquinvesapa/arquita-worker:${ARQUITA_VERSION:?set ARQUITA_VERSION in docker/prod.env}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -107,13 +94,7 @@ services:
   # It asks for the password twice without echo.
   user-create:
     profiles: [tools]
-    build:
-      context: ..
-      dockerfile: docker/app.Dockerfile
-      target: cli
-      args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
-        NEXT_PUBLIC_LANDING_URL: ${NEXT_PUBLIC_LANDING_URL}
+    image: ghcr.io/joaquinvesapa/arquita-user-create:${ARQUITA_VERSION:?set ARQUITA_VERSION in docker/prod.env}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}

@@ -83,7 +83,7 @@ protect you.
 ## Stage 4: Automatic deploy with GitHub Actions
 
 A workflow connects to the server over SSH, checks out the version, runs
-`backup.sh`, and then `docker compose up -d --build`.
+`backup.sh`, and then `docker compose pull && docker compose up -d`.
 
 - [ ] Push to `main` → deploy to **staging**.
 - [ ] Tag `v*` (for example `v1.2.0`) → deploy to **production**.
@@ -91,9 +91,8 @@ A workflow connects to the server over SSH, checks out the version, runs
       and user.
 - [ ] `concurrency:` in the workflow, so two deploys never run at once.
 - [ ] Run `pnpm check` before deploying.
-- [ ] Later, if the build on the server gets slow: build the images in GitHub
-      Actions, publish them to GHCR, and have the server only `pull`. Rollback
-      becomes changing the tag.
+- [x] Images are built in GitHub Actions and published to GHCR (`release.yml`);
+      the server only pulls them. Rollback is changing `ARQUITA_VERSION`.
 
 ## Stage 5: Staging
 

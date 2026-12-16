@@ -190,7 +190,8 @@ Summary (full rules and required checks: [`CONTRIBUTING.md`](CONTRIBUTING.md)):
 2. Branch from an up-to-date `development` with a prefix from [Naming](#branches-and-code).
 3. Commit following [Commits](#commits).
 4. Open a PR to `development` with `Closes #<issue>`; the checks `pr-policy` and `ci` must pass.
-5. Squash merge. Releases go `development` → `main` with a merge commit and a `vX.Y.Z` tag.
+5. Squash merge. Releases go `development` → `main` with a merge commit and a `vX.Y.Z` tag;
+   pushing the tag builds and publishes the images to GHCR (`release.yml`).
 
 **Chained PRs are native stacks** (full steps: [`CONTRIBUTING.md`](CONTRIBUTING.md#stacked-prs)):
 
