@@ -23,6 +23,12 @@ ENV_FILE="${COMPOSE_ENV_FILE:-docker/prod.env}"
 COMPOSE=(docker compose -f docker/compose.prod.yml --env-file "$ENV_FILE")
 
 gzip -t "$file"
+# A dump without migrations data (e.g. a failed restic dump) would wipe the live DB.
+# grep without -q: an early exit would SIGPIPE gunzip and trip pipefail.
+if ! gunzip -c "$file" | grep -E '^COPY public\._prisma_migrations ' > /dev/null; then
+  echo "Refusing to restore: $file has no _prisma_migrations data." >&2
+  exit 1
+fi
 
 if [[ "${2:-}" != "--yes" ]]; then
   read -r -p "This REPLACES the production database with $file. Type 'restore' to continue: " answer

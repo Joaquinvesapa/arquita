@@ -124,6 +124,22 @@ services:
     restart: "no"
     networks: [internal]
 
+  # Off-site backups (restic), never started by `up` (profile `backup`). Used by
+  # docker/scripts/backup.sh and restore-drill.sh; config in docker/backup.env.
+  restic:
+    profiles: [backup]
+    image: restic/restic:0.20.0
+    env_file:
+      - path: ${BACKUP_ENV_FILE:-backup.env}
+        required: false
+    environment:
+      RESTIC_CACHE_DIR: /cache
+    volumes:
+      - worker_storage:/data/worker_storage:ro
+      - caddy_data:/data/caddy_data:ro
+      - restic_cache:/cache
+    restart: "no"
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -152,3 +168,4 @@ volumes:
   worker_storage:
   caddy_data:
   caddy_config:
+  restic_cache:

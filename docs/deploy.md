@@ -214,20 +214,157 @@ needs a backup first.
 
 ## 7. Backups
 
-```bash
-docker/scripts/backup.sh                      # gzip dump in ./backups, 14-day retention
-docker/scripts/restore.sh backups/<file>      # asks for confirmation; restores into a temporary DB and only then replaces the current one
-```
+The database is dumped locally every night and before every deploy. With `docker/backup.env`
+present, each dump is also copied off-site, encrypted by [restic](https://restic.net) into a
+Cloudflare R2 bucket; the daily run also backs up the `worker_storage` and `caddy_data` volumes.
+A weekly restore drill proves the off-site copy can be restored, and healthchecks.io emails you
+when a run fails or does not happen.
 
-Daily cron as `deploy` (`crontab -e`):
+| Command                                                 | What it does                                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `docker/scripts/backup.sh`                              | Daily: `backups/arquita-<YYYYmmdd-HHMMSS>.sql.gz`, then off-site copy and prune  |
+| `docker/scripts/backup.sh --predeploy v0.3.0-to-v0.4.0` | Pre-deploy: `backups/arquita-predeploy-<stamp>-<label>.sql.gz`, then off-site    |
+| `docker/scripts/restore-drill.sh`                       | Weekly: restores the latest off-site daily dump into a scratch DB, then drops it |
+| `docker/scripts/restore.sh backups/<file>`              | Manual restore (see [Restore runbook](#restore-runbook))                         |
+
+Run `backup.sh --predeploy <label>` before every deploy (the automatic deploy workflow, still to
+be built, will call it). The label must match
+`^[A-Za-z0-9._-]+$`; any other argument exits 2 with a `Usage:` line. A dump that is not valid
+gzip or has no `_prisma_migrations` data fails the run and leaves no file and no snapshot.
+Without `docker/backup.env` the run stays local only, warns `Off-site copy disabled: ...` and
+exits 0. If the off-site copy fails, the run exits 1 and keeps the local dump. Runs are
+serialized with a lock (cron vs deploy); a run that waits more than 600 s exits 1 with
+`Another backup is running`.
+
+**Retention:**
+
+| Copy                                            | Kept                                            |
+| ----------------------------------------------- | ----------------------------------------------- |
+| Local daily dumps                               | 14 days                                         |
+| Local pre-deploy dumps                          | Last 10, regardless of age                      |
+| Off-site daily DB snapshots                     | 7 daily, 4 weekly, 6 monthly                    |
+| Off-site pre-deploy DB snapshots                | Last 10                                         |
+| Off-site files (`worker_storage`, `caddy_data`) | 7 daily, 4 weekly, 6 monthly (same as DB daily) |
+
+Knobs (environment variables, rarely needed): `BACKUP_DIR` (default `backups/`),
+`RETENTION_DAYS` (14), `PREDEPLOY_KEEP` (10, local and off-site), `COMPOSE_ENV_FILE`
+(`docker/prod.env`), `BACKUP_ENV_FILE` (`docker/backup.env`), `BACKUP_LOCK_TIMEOUT` (600).
+
+### Off-site setup: Cloudflare R2 (once)
+
+restic runs as the compose `restic` service (profile `backup`), so nothing is installed on the
+host. Commands use the `dc` alias from [First deploy](#5-first-deploy).
+
+1. **Cloudflare account and R2.**
+   - Create an account at [dash.cloudflare.com](https://dash.cloudflare.com).
+   - Add a payment method: R2 cannot be enabled without one, even on the free tier (10 GB-month
+     of storage, no egress fees).
+   - Enable R2: **Storage & databases → R2 → Overview**.
+2. **Bucket.** R2 → **Create bucket**:
+   - Name `arquita-backups`, location **Automatic**.
+   - Storage class **Standard** (the free tier only covers Standard).
+   - Public access stays **off**.
+3. **API token.** R2 → Overview → **Manage API tokens** → **Create Account API token**:
+   - Permission **Object Read & Write**.
+   - Apply to **specific bucket** `arquita-backups` only.
+   - TTL **Forever**.
+   - Copy the **Access Key ID**, the **Secret Access Key** and the S3 endpoint
+     `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. They are shown once; the secret cannot be
+     viewed again.
+4. **restic password.** Generate it with `openssl rand -base64 32` and store it in the password
+   manager next to `CREDENTIALS_ENCRYPTION_KEY`, as a **separate** entry. Losing it makes every
+   off-site backup unreadable.
+5. **`docker/backup.env` on the server.** Create it, then fill it with an editor (`nano`); never
+   paste secrets on the command line or in chat:
+
+   ```bash
+   cd /opt/arquita
+   cp docker/backup.env.example docker/backup.env && chmod 600 docker/backup.env
+   nano docker/backup.env
+   ```
+
+   | Key                     | Value                                                                     |
+   | ----------------------- | ------------------------------------------------------------------------- |
+   | `RESTIC_REPOSITORY`     | `s3:https://<ACCOUNT_ID>.r2.cloudflarestorage.com/arquita-backups`        |
+   | `RESTIC_PASSWORD`       | The password from step 4                                                  |
+   | `AWS_ACCESS_KEY_ID`     | Access Key ID from step 3                                                 |
+   | `AWS_SECRET_ACCESS_KEY` | Secret Access Key from step 3                                             |
+   | `AWS_DEFAULT_REGION`    | `auto`                                                                    |
+   | `HC_BACKUP_URL`         | Ping URL of the `arquita backup` check ([alerts](#alerts-healthchecksio)) |
+   | `HC_DRILL_URL`          | Ping URL of the `arquita restore drill` check                             |
+
+6. **Initialize the repository and take the first backup:**
+
+   ```bash
+   dc run --rm restic init          # once
+   docker/scripts/backup.sh         # first backup: local dump + off-site
+   dc run --rm restic snapshots     # lists the db and files snapshots
+   ```
+
+### Alerts: healthchecks.io
+
+Create a free account at [healthchecks.io](https://healthchecks.io) with two checks and email
+alerts, then paste each ping URL into `docker/backup.env`:
+
+| Check                   | Period | Grace   | Goes in         |
+| ----------------------- | ------ | ------- | --------------- |
+| `arquita backup`        | 1 day  | 2 hours | `HC_BACKUP_URL` |
+| `arquita restore drill` | 7 days | 1 day   | `HC_DRILL_URL`  |
+
+The scripts ping start, success and `/fail`. Both URLs are optional: an empty one sends no ping,
+and a failed ping only warns. Pre-deploy runs never ping.
+
+### Cron
+
+As `deploy` (`crontab -e`):
 
 ```
 15 3 * * * /opt/arquita/docker/scripts/backup.sh >> /opt/arquita/backup.log 2>&1
+30 4 * * 0 /opt/arquita/docker/scripts/restore-drill.sh >> /opt/arquita/backup.log 2>&1
 ```
 
-Copy `./backups` **off the server** (for example, with `rsync` to another
-machine or to S3-compatible storage). A backup that lives on the same VPS does
-not help if the VPS is lost.
+### Restore runbook
+
+Restoring is **manual on purpose**: it loses every write made since the backup was taken.
+
+**Restore or fix forward?** Prisma 7 has no down migrations. A release with only a code bug: roll
+the app back (`git checkout <previous-tag> && dc up -d --build`) or fix forward. A migration that
+broke the schema: prefer a new migration that fixes it. Restore a dump only when data was lost or
+corrupted, or the schema cannot be repaired by a new migration; use that release's pre-deploy dump.
+
+**From a local dump:**
+
+```bash
+ls -lt backups/                                # pick the file (arquita-predeploy-* before a deploy)
+docker/scripts/restore.sh backups/<file>       # asks for confirmation; restores into a temporary DB and only then replaces the current one
+```
+
+**From off-site** (the local dumps are gone):
+
+```bash
+dc run --rm restic snapshots --tag db           # find the snapshot id (tags db + daily|predeploy)
+dc run --rm -T restic dump --host arquita --tag db <snapshot-id|latest> /arquita.sql | gzip > backups/<name>.sql.gz
+docker/scripts/restore.sh backups/<name>.sql.gz
+```
+
+Keep `--tag db`: without it, `latest` is the newest snapshot of any kind, usually the `files` one,
+and the dump comes out empty. `restore.sh` refuses a dump with no `_prisma_migrations` data, so an
+empty file never replaces the live database.
+
+**Files volume** (`worker_storage`; same pattern for `caddy_data`), with app and worker stopped:
+
+```bash
+dc stop app worker
+dc run --rm -T -v arquita_worker_storage:/restore restic restore latest:/data/worker_storage --host arquita --tag files --target /restore
+dc start app worker
+```
+
+### Known limits
+
+- The server holds R2 credentials that can delete: a compromised server can erase the off-site
+  copies. Later mitigation: R2 bucket lock or an append-only setup.
+- Off-site data leaves Argentina (Ley 25.326), but restic encrypts it on the server before upload.
+- DonWeb daily backups and snapshots remain the extra layer.
 
 Files downloaded by bulk operations live in the `worker_storage` volume. The worker
 writes them; the app mounts the same volume read-only (`STORAGE_DIR=/data/storage`) to
@@ -235,8 +372,8 @@ serve downloads (use an absolute path; a relative one is read relative to the wo
 
 ### Stored files: retention and cleanup
 
-**The `worker_storage` volume is not part of the database backups** (`backup.sh` dumps only
-Postgres). If the files must survive losing the VPS, back the volume up separately. Everything
+**The `worker_storage` volume is not part of the database dumps**, but the daily off-site run
+backs it up (with `caddy_data`) to R2, so the files survive losing the VPS. Everything
 stored can be downloaded again from ARCA, which is why files are not kept forever.
 
 Each operation declares how long it keeps every kind of file it saves
@@ -272,7 +409,7 @@ the client view, and the accountant can ask for a new one.
 | Check status       | `dc ps`                                                               |
 | Logs               | `dc logs -f --tail=200 <service>`                                     |
 | SQL console        | `dc exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |
-| One-off dump       | `docker/scripts/backup.sh`, then download it with `scp`               |
+| One-off dump       | `docker/scripts/backup.sh` (also copies off-site), `scp` to download  |
 | Restart the worker | `dc restart worker`                                                   |
 | Create an account  | `dc run --rm user-create --username <username> [--name "<name>"]`     |
 | Scale parallelism  | Raise `WORKER_CONCURRENCY` in `prod.env` and run `dc up -d worker`    |
