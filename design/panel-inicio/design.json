@@ -1,0 +1,27 @@
+{
+  "title": "Panel de inicio: atajos y cifras",
+  "brief": "Panel que se ve al iniciar sesión: atajos a Servicios, Clientes y Gestiones, y cifras generales de la cuenta (gestiones realizadas, clientes registrados y otras). Mínimo texto explicativo.",
+  "artboards": [
+    {
+      "file": "01-atajos-con-cifras.html",
+      "title": "01 · Atajos con sus cifras",
+      "tradeoff": "Lo más simple: cada atajo lleva su número, así atajos y cifras son lo mismo y el panel se lee en un vistazo. Pocas cifras extra y ninguna tendencia: no muestra cómo viene el mes ni qué revisar.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-tablero-de-cifras.html",
+      "title": "02 · Tablero de cifras",
+      "tradeoff": "El más completo: cuatro cifras, gestiones por mes y por servicio, más una columna con atajos y lo que hay que revisar. Muestra tendencias y problemas, pero es el más denso y los atajos pasan a segundo plano.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-lanzar-desde-el-panel.html",
+      "title": "03 · Lanzar desde el panel",
+      "tradeoff": "Pensado para el trabajo diario: se lanza un servicio en un clic y se ve qué está corriendo y qué revisar. Las cifras quedan en una franja chica arriba; no hay gráficos ni tendencias.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
