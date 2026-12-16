@@ -1,0 +1,33 @@
+# Release images in GHCR
+
+Second of three PRs toward automatic deploy by tag: GitHub Actions builds the release images once and
+publishes them to GHCR; the production server only pulls them. Issue #155, branch `feat/ghcr-images`
+(worktree `../arquita-ghcr-images`). Previous: #151 (off-site backups). Next: deploy workflow + rollback.
+
+## Specs
+
+- S1 (trigger): "lo que hay que hacer es un merge de development a main y al agregar un nuevo tag tiene que hacer todo este proceso del deploy" → pushing a tag `vX.Y.Z` (exactly `^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`: SemVer core, no leading zeros) whose commit is on `main` builds and pushes the images. Any other tag, or a commit not reachable from `origin/main`, fails the workflow before any build, with an error message naming the reason.
+- S2 (build in CI): approved "En GitHub Actions y se suben a GHCR (recomendado)" → five images `ghcr.io/joaquinvesapa/arquita-{app,landing,worker,migrate,user-create}`, linux/amd64, tagged `vX.Y.Z` and `sha-<7-char short sha>`; never `latest`. OCI labels (source, revision, version). `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` come from variables of the GitHub environment `production`; the build fails if either is empty.
+- S3 (server only pulls): `docker/compose.prod.yml` uses `image: ghcr.io/joaquinvesapa/arquita-<name>:${ARQUITA_VERSION}` for app, landing, worker, migrate and user-create, with no `build:` sections. `ARQUITA_VERSION` lives in `docker/prod.env` (template value `vX.Y.Z` in `docker/prod.env.example`); missing → compose fails with a message saying to set it in `docker/prod.env`.
+- S4 (PR check): pull requests that change `docker/*.Dockerfile`, `docker/compose.prod.yml`, `.dockerignore` or the release workflow build all five images without pushing (placeholder public URLs).
+- S5 (rollback): "Volver solo la app ... volver atrás es correr de nuevo la versión anterior: tarda segundos" → docs: manual deploy and rollback are `ARQUITA_VERSION` + `git checkout` of the tag + `dc pull && dc up -d`, no `--build`.
+- S6 (docs and process): `docs/deploy.md` (first deploy, update, rollback, one-time GitHub setup: environment `production` restricted to tags `v*` with the two variables, packages made public once after the first push, migration steps from v0.4.0), `CONTRIBUTING.md` Releases + workflow list, `AGENTS.md` workflow summary, `docs/infra-roadmap.md` Stage 4.
+
+## Tasks
+
+- T1 (S1-S6) release workflow, tag check script + tests, compose by image, prod.env.example, docs — gentle-ai-worker (context backstop) — done
+- T2 (S1-S6) independent verification (Risk: item 5 CI/release/deploy) — gentle-ai-verify — done (L5, L7)
+
+## Log
+
+- L1 (user, original request): "Bueno papu llego un gran momento. Tenemos que configurar esto que te dije que quiero hacer un autodeploy cuando subamos un tag para la app que tenemos deployada en el cloud server de donweb. [...] 2. Otra de las cosas que quiero entender como es que las tenemos que hacer o si la spodemos dejar mas automatizadas es el tema de hacer un restore de una version de la app 3. Luego quiero que intentemos configurar mejor esto de que podamos hacer este deploy determinando una nueva version, lo que hay que hacer es un merge de development a main y al agregar un nuevo tag tiene que hacer todo este proceso del deploy [...] quiero que ANTE CUALQUIER DUDA me preguntes"
+- L2 (user decisions): build in GitHub Actions + GHCR; user pushes the tag and it deploys; app rollback automatic only without migrations, DB restore manual.
+- L3 (user, after the GHCR explanation: public images, no `latest`, `image:` with the version, user-create included): "Si vamos con eso dale"
+- L4 (design by the agent, binding for T1):
+  - Workflow `.github/workflows/release.yml`, name `release`. Triggers: `push: tags: ['v*']` and `pull_request` (branches development, main) with the S4 paths. `permissions: contents: read` at top. `concurrency: group: release-${{ github.ref }}, cancel-in-progress: false`.
+  - Job `tag` (push only): checkout with `fetch-depth: 0`, `persist-credentials: false`; run `node .github/scripts/release-tag.mjs` with `TAG=${{ github.ref_name }}`; it resolves `git rev-parse "refs/tags/$TAG^{commit}"`, checks `git merge-base --is-ancestor <commit> origin/main`, prints `version` and `short-sha` to `$GITHUB_OUTPUT`. Errors: `Tag <tag> is not a release tag (vX.Y.Z).` / `Tag <tag> points to <sha>, which is not on main.`. Pure functions exported for tests (`parseReleaseTag`), tests in `.github/scripts/release-tag.test.mjs` (run by `pnpm test:github`), including the git check against a temp repository.
+  - Job `images`: matrix of the five images (name, dockerfile, target): app `docker/app.Dockerfile` runtime; landing `docker/landing.Dockerfile` runtime; worker `docker/worker.Dockerfile` runtime; migrate `docker/worker.Dockerfile` migrate; user-create `docker/app.Dockerfile` cli. `fail-fast: false` only on PRs. On tag push: `needs: tag`, `environment: production`, `permissions: contents: read, packages: write`, login to ghcr.io with `GITHUB_TOKEN`, push true. On PR: no login, no environment, push false, placeholder URLs `https://app.example.com` / `https://example.com`. docker/setup-buildx-action, docker/metadata-action (tags `type=ref,event=tag` and `type=sha,prefix=sha-`, `flavor: latest=false`), docker/build-push-action with `platforms: linux/amd64`, `cache-from/cache-to: type=gha,scope=<name>` (`mode=max`). Every action pinned to a full commit SHA with a `# vX.Y.Z` comment, like ci.yml.
+  - Not in this PR: the deploy job, SSH, `deploy.sh`, automatic rollback (PR 3).
+- L5 (verification, first pass): blocker: `vars.X || placeholder` makes an empty production variable silently publish placeholder URLs (S2). Majors: `packages: write` on PR runs; `dc pull` also pulls the moving `postgres:18-alpine` / `caddy:2` tags. Minors: user-create image missing from the one-off cleanup, unchained update commands, rollback only reaches GHCR releases, CONTRIBUTING wording, unused tag-job outputs, GHA cache never readable by release builds, leading zeros accepted. Action SHA pins checked against their tags: all match.
+- L6 (agent decisions on L5): split into a tag-only `publish` job and a PR-only `build` job; pull only `migrate app landing worker`; reject leading zeros (S1 updated); drop the GHA cache (no run could ever read it); drop the unused outputs.
+- L7 (verification, second pass): S1-S6 met; `pnpm test:github` 91/91, actionlint 0, compose config 0 (1 without ARQUITA_VERSION), fmt 0. Advisory applied by the parent: the one-off step appends ARQUITA_VERSION with `printf` so a prod.env without a trailing newline is not corrupted. Not verified locally: a real tag push and a real PR run on GitHub.

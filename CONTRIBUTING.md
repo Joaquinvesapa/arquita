@@ -82,8 +82,13 @@ when several layers merge together. Background, live test and decisions:
 1. Create an issue with the **Release** template (`release: vX.Y.Z`).
 2. Open a PR `development` → `main` with `Closes #<release issue>`.
 3. Merge it with a **merge commit** (not squash: this keeps `main` and `development` from diverging).
-4. Create the `vX.Y.Z` tag on that merge commit. Deploy by tag is set up with
-   the first deploy.
+4. Create the `vX.Y.Z` tag on that merge commit and push it
+   (`git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z`). The push runs
+   `release.yml`: it builds the five images and publishes them to GHCR. Only a
+   `vX.Y.Z` tag on a commit of `main` publishes: tags that do not match `v*`
+   do not start the workflow, and `v*` tags that are not `vX.Y.Z` (no leading
+   zeros) on `main` fail it before any build. Deploy it on the server as in
+   [`docs/deploy.md`](docs/deploy.md#6-update-every-deploy).
 5. Close the release issue by hand: PRs to `main` do not close issues
    automatically, because GitHub only does that on the default branch.
 
@@ -107,6 +112,11 @@ when several layers merge together. Background, live test and decisions:
   full, on the code as it would look once merged. On push runs (after a merge)
   the job is named `ci (push)`: this way a push to `development` cannot satisfy
   the `ci` check of the release PR, which points to the same commit.
+
+Not required: **`release`** (`.github/workflows/release.yml`) runs on PRs that
+change `docker/*.Dockerfile`, `docker/compose.prod.yml`, `.dockerignore` or the
+workflow itself, and builds the five images without pushing. On a release tag it
+publishes them (see [Releases](#releases)). Tag check tests: `pnpm test:github`.
 
 ### CI receipts
 
