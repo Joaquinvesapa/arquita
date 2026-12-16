@@ -2,14 +2,14 @@
 
 import { Badge } from "@arquita/ui/components/badge";
 import { Button, buttonVariants } from "@arquita/ui/components/button";
-import { ArrowRight, LayoutGrid, LoaderCircle, Pin, Search, X } from "@arquita/ui/components/icons";
+import { ArrowRight, LoaderCircle, Pin, Search, X } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
 import * as React from "react";
 
-import { FileIcon, SheetIcon } from "@/components/gestion-icons";
 import { ProgressBar } from "@/components/gestion-status";
+import { ServiceIcon } from "@/components/service-icon";
 import {
   filterAndPartitionServices,
   isPinnedStorageKey,
@@ -65,12 +65,6 @@ function writePinnedIds(userId: string, ids: readonly string[]): void {
     // Ignore storage access errors (e.g., private browsing).
   }
   for (const listener of pinListeners) listener();
-}
-
-function ServiceIcon({ icon, className }: { icon: ServiceIconName; className?: string }) {
-  if (icon === "sheet") return <SheetIcon className={className} aria-hidden="true" />;
-  if (icon === "file") return <FileIcon className={className} aria-hidden="true" />;
-  return <LayoutGrid className={className} aria-hidden="true" />;
 }
 
 function readyClientsText(count: number): string {
