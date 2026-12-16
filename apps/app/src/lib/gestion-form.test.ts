@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   BLOCK_MESSAGES,
+  LAUNCHER_BLOCK_MESSAGES,
   blockReason,
   buildPersons,
   estimateSeconds,
@@ -51,6 +52,15 @@ describe("blockReason", () => {
     expect(blockReason(client({ credentialStatus: "rejected" }))).toBe("rejected");
     expect(BLOCK_MESSAGES.rejected).toBe(
       "ARCA rechazó su clave fiscal. Cargá la clave nueva en su ficha.",
+    );
+  });
+
+  it("shortens the missing-clave line in the launcher only", () => {
+    expect(LAUNCHER_BLOCK_MESSAGES["no-key"]).toBe("Cargá su clave en la ficha.");
+    expect(LAUNCHER_BLOCK_MESSAGES.rejected).toBe(BLOCK_MESSAGES.rejected);
+    expect(LAUNCHER_BLOCK_MESSAGES.inactive).toBe(BLOCK_MESSAGES.inactive);
+    expect(BLOCK_MESSAGES["no-key"]).toBe(
+      "Todavía no tiene clave fiscal. Cargala en su ficha para poder entrar a ARCA.",
     );
   });
 });

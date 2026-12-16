@@ -1,0 +1,74 @@
+<!--meta {"title":"03 · Servicio: Mis Comprobantes","nav":"Servicios","crumbs":["Servicios","Mis Comprobantes"],"tradeoff":"Se van las pistas bajo Emitidos y Recibidos y la descripción larga; el límite del período (365 días, hasta ayer) queda porque evita un error. La aclaración de que «Ambos» usa una sola entrada a ARCA se pierde."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div class="row" style="align-items:flex-start;gap:14px">
+    <span class="iconcirc" style="width:44px;height:44px;border-radius:var(--radius-xl)">{{i:file}}</span>
+    <div>
+      <h1>Mis Comprobantes</h1>
+      <p class="short sub">Descarga los comprobantes emitidos o recibidos de una persona en Mis Comprobantes para un período, en el CSV de ARCA y en Excel.</p>
+      <p class="new sub">Comprobantes de un período, en CSV y Excel.</p>
+    </div>
+  </div>
+  <a class="btn btn-outline btn-sm" href="#">{{i:history}}<span class="short">Historial de este servicio</span><span class="new">Historial</span></a>
+</div>
+
+<div style="display:grid;grid-template-columns:5fr 6fr;gap:24px;margin-top:24px">
+  <section class="box" style="background:var(--background)">
+    <h3 style="margin-bottom:8px">Tipo de comprobantes</h3>
+    <div class="stack">
+      <label class="check box" style="padding:10px 14px"><input type="radio" name="t"><span><b>Emitidos</b><br><span class="cut help">Los que emitió el cliente</span></span></label>
+      <label class="check box" style="padding:10px 14px"><input type="radio" name="t"><span><b>Recibidos</b><br><span class="cut help">Los que le emitieron a él</span></span></label>
+      <label class="check box" style="padding:10px 14px;border-color:var(--primary);background:var(--accent)"><input type="radio" name="t" checked><span><b>Ambos</b><br><span class="short help">Un archivo de cada tipo, en la misma entrada a ARCA</span><span class="new help">Un archivo de cada uno</span></span></label>
+    </div>
+  </section>
+  <section class="box" style="background:var(--background)">
+    <h3 style="margin-bottom:8px">Período</h3>
+    <div class="row" style="gap:8px;margin-bottom:12px">
+      <button class="chip" type="button" aria-pressed="true">Mes anterior</button>
+      <button class="chip" type="button" aria-pressed="false">Últimos 3 meses</button>
+      <button class="chip" type="button" aria-pressed="false">Año calendario 2025</button>
+      <button class="chip" type="button" aria-pressed="false">Últimos 12 meses</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="field"><label>Desde</label><input class="input" value="01/11/2026"></div>
+      <div class="field"><label>Hasta</label><input class="input" value="30/11/2026"></div>
+    </div>
+    <p class="help" style="margin-top:10px">30 días · 01/11/2026 al 30/11/2026. Máximo 365 días, hasta ayer (14/12/2026).</p>
+  </section>
+</div>
+
+<div class="tablebox" style="margin-top:20px">
+  <div class="tablehead"><h2>Clientes</h2><span class="help"><span class="short">3 clientes elegidos de 3 disponibles</span><span class="new">3 de 3 elegidos</span></span></div>
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar por nombre o CUIT" aria-label="Buscar cliente">
+    <button class="chip" type="button" aria-pressed="true">Todos <span class="n">4</span></button>
+    <button class="chip" type="button" aria-pressed="false">Con relaciones <span class="n">1</span></button>
+    <button class="chip" type="button" aria-pressed="false">No disponibles <span class="n">1</span></button>
+    <button class="btn btn-outline btn-sm" type="button" style="margin-left:auto">Elegir los 3 activos con clave</button>
+  </div>
+  <table>
+    <thead><tr><th scope="col" style="width:40px"><input type="checkbox" aria-label="Elegir todos"></th><th scope="col">Cliente</th><th scope="col">Clave fiscal</th><th scope="col">Personas</th><th scope="col" style="width:52px"></th></tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"></td><td class="who"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>2 de 3 personas<br><span class="help">Leídas el 02/12/2026 {{info:<p>Si cambiaron sus relaciones en ARCA, actualizalas desde su ficha.</p>}}</span></td><td>▾</td></tr>
+      <tr><td colspan="5" style="padding:0"><div style="margin-left:58px;border-left:2px solid var(--primary)">
+        <div class="row" style="padding:10px 14px;gap:10px"><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span><span class="badge b-outline">Propia</span></div>
+        <div class="row" style="padding:10px 14px;gap:10px;border-top:1px solid var(--border)"><input type="checkbox" checked aria-label="Elegir Marta Ferreyra"><b>Marta Ferreyra</b><span class="cuit">27-23456789-4</span><span class="badge b-outline">Representada</span></div>
+        <div style="padding:10px 14px;border-top:1px solid var(--border);color:var(--muted-foreground)"><div class="row" style="gap:10px"><input type="checkbox" disabled aria-label="Elegir Hugo Ferreyra"><span>Hugo Ferreyra</span><span class="cuit">20-18765432-7</span><span class="badge b-outline">Representada</span></div>
+          <p class="help" style="margin:4px 0 0 28px;display:flex;gap:6px;align-items:center">{{i:lock}}<span class="short">No tiene el servicio “Mis Comprobantes” delegado en ARCA, por eso no se puede elegir.</span><span class="new">Sin Mis Comprobantes delegado.</span></p></div>
+        <p class="pop help" style="margin:4px 14px 12px">Relaciones leídas de ARCA el 02/12/2026. Si cambiaron, actualizalas desde su <a href="#">ficha</a>.</p>
+      </div></td></tr>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Lucía Benítez"></td><td class="who"><b>Lucía Benítez</b><span class="cuit">27-30987654-2</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr><td><input type="checkbox" aria-label="Elegir Martín Gómez"></td><td class="who"><b>Martín Gómez</b><span class="cuit">20-12345678-9</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr style="background:var(--secondary)"><td><input type="checkbox" disabled aria-label="Elegir Carlos Sosa"></td><td class="who"><b style="font-weight:500;color:var(--muted-foreground)">Carlos Sosa</b><span class="cuit">20-27654321-5</span><div class="err" style="margin-top:4px;display:flex;gap:6px;align-items:center">{{i:x}}<span class="short">Todavía no tiene clave fiscal. Cargala en su ficha para poder entrar a ARCA.</span><span class="new">Cargá su clave en la ficha.</span></div></td><td><span class="badge b-queued">{{i:clock}}Sin clave</span></td><td>—</td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footerbar">
+  <span><b>3</b> clientes</span><span><b>4</b> personas = <b>4</b> trabajos</span>
+  <span>Emitidos y recibidos</span><span>01/11/2026 al 30/11/2026</span><span>Tarda 2 min a 6 min</span>
+  <span style="flex:1"></span>
+  <a class="cut btn btn-ghost btn-sm" href="#">Volver a Servicios</a>
+  <button class="btn btn-primary" type="button">{{i:play}}<span class="short">Lanzar Mis Comprobantes</span><span class="new">Lanzar</span></button>
+</div>
+</div>

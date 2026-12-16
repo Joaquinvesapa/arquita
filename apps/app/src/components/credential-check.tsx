@@ -148,15 +148,17 @@ export function CredentialCheck({
         </span>
         <div className="min-w-0 flex-1">
           <b className="block text-sm">{title}</b>
-          <span
-            className={cn(
-              "block text-[13px] text-muted-foreground",
-              view === "rejected" && "text-destructive",
-              warn && "text-foreground",
-            )}
-          >
-            {description}
-          </span>
+          {description ? (
+            <span
+              className={cn(
+                "block text-[13px] text-muted-foreground",
+                view === "rejected" && "text-destructive",
+                warn && "text-foreground",
+              )}
+            >
+              {description}
+            </span>
+          ) : null}
         </div>
         <div className="flex flex-none items-center gap-2">
           <AlertDialog open={open} onOpenChange={setOpen}>
@@ -173,20 +175,10 @@ export function CredentialCheck({
               </AlertDialogIcon>
               <AlertDialogTitle>¿Probar la clave en ARCA?</AlertDialogTitle>
               <AlertDialogDescription asChild>
-                <div className="flex flex-col gap-3">
-                  <p>
-                    Vamos a entrar a ARCA una vez con el CUIT y la clave de{" "}
-                    <b className="font-semibold text-foreground">{clientName}</b>.
-                  </p>
-                  <ul className="list-disc space-y-1 pl-5 text-sm">
-                    <li>
-                      Puede tardar hasta 2 minutos: esperamos entre ingresos para que ARCA no nos
-                      tome como un robot.
-                    </li>
-                    <li>Muchos intentos seguidos pueden hacer que ARCA bloquee la clave.</li>
-                    <li>Podés seguir usando la app mientras tanto.</li>
-                  </ul>
-                </div>
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  <li>Puede tardar hasta 2 minutos.</li>
+                  <li>Muchos intentos seguidos pueden hacer que ARCA bloquee la clave.</li>
+                </ul>
               </AlertDialogDescription>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>

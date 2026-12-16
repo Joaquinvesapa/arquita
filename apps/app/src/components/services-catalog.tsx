@@ -127,10 +127,6 @@ export function ServicesCatalog({
 
       <header>
         <h1 className="text-[30px] leading-tight font-semibold">Servicios</h1>
-        <p className="mt-1 max-w-[64ch] text-muted-foreground">
-          Elegí un servicio de ARCA para configurar los clientes y lanzar la gestión en lote. Fijá
-          arriba los que usás todos los meses.
-        </p>
       </header>
 
       <div className="mt-5 flex flex-col gap-3">
@@ -218,9 +214,6 @@ export function ServicesCatalog({
                 Fijados del estudio (<span className="tabular-nums">{pinned.length}</span>)
               </span>
             </h2>
-            <span className="text-[13px] text-muted-foreground">
-              Tocá el pin para mover un servicio entre Fijados y el catálogo
-            </span>
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {pinned.map((service) => (
@@ -252,11 +245,6 @@ export function ServicesCatalog({
                 </>
               )}
             </h2>
-            <span className="text-[13px] text-muted-foreground">
-              {pinned.length > 0
-                ? "Orden alfabético · sin repetir los fijados"
-                : "Orden alfabético"}
-            </span>
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((service) => (
@@ -279,11 +267,7 @@ export function ServicesCatalog({
 
       {total === 0 ? (
         <div className="mt-5 flex flex-col items-center gap-2.5 rounded-[10px] border border-dashed border-border-strong bg-background px-6 py-10 text-center">
-          <h2 className="text-xl font-semibold">Sin resultados para los filtros actuales</h2>
-          <p className="max-w-[48ch] text-muted-foreground">
-            Probá con otro nombre de servicio de ARCA o limpiá los filtros para volver a ver el
-            catálogo.
-          </p>
+          <h2 className="text-xl font-semibold">Sin resultados</h2>
           <Button type="button" variant="outline" onClick={resetFilters}>
             Limpiar filtros
           </Button>
@@ -396,9 +380,11 @@ function ServiceCard({
           >
             <ServiceIcon icon={service.icon} className="size-[18px]" />
           </span>
-          <span className="truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            {service.eyebrow}
-          </span>
+          {service.eyebrow === service.title ? null : (
+            <span className="truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              {service.eyebrow}
+            </span>
+          )}
         </div>
 
         <button

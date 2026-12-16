@@ -1,4 +1,5 @@
 import { Badge } from "@arquita/ui/components/badge";
+import { BrandMark } from "@arquita/ui/components/brand-mark";
 import { SidebarTrigger } from "@arquita/ui/components/sidebar";
 
 import { GuardedLink } from "@/components/guarded-link";
@@ -28,8 +29,8 @@ export function TopBar({ displayName, initials, imageUrl, incomplete = false }: 
         tabIndex={-1}
         className="flex flex-none items-center gap-2.5 font-serif text-[17px] font-semibold whitespace-nowrap text-foreground no-underline lg:hidden"
       >
-        <span className="grid size-8 flex-none place-items-center rounded-xl bg-sidebar-primary text-base text-sidebar-primary-foreground italic">
-          A
+        <span className="grid size-8 flex-none place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+          <BrandMark />
         </span>
         {/* Phones keep only the stamp so the user chip fits. */}
         <span className="max-sm:hidden">Arquita</span>

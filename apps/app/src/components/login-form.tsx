@@ -1,13 +1,8 @@
 "use client";
 
+import { BrandMark } from "@arquita/ui/components/brand-mark";
 import { Button } from "@arquita/ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@arquita/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@arquita/ui/components/card";
 import { Eye, EyeOff } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
 import { Label } from "@arquita/ui/components/label";
@@ -56,16 +51,15 @@ export function LoginForm() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary font-serif text-lg text-sidebar-primary-foreground italic"
+          className="grid size-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"
         >
-          A
+          <BrandMark />
         </span>
         <span className="font-serif text-xl font-semibold">Arquita</span>
       </div>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Ingresar</CardTitle>
-          <CardDescription>Accedé con tu usuario del estudio.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">

@@ -22,9 +22,9 @@ import {
   Lock,
   Search,
   ShieldCheck,
-  Users,
 } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
+import { InfoPopover } from "@arquita/ui/components/popover";
 import { Play } from "@arquita/ui/components/sidebar";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
@@ -36,6 +36,7 @@ import {
   checkGestionPeriodAction,
   launchGestionAction,
 } from "@/app/(app)/gestiones/actions";
+import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { CcmaSetup, type CcmaLauncherConfig, type CcmaSetupValue } from "@/components/ccma-setup";
 import { ConstanciaStatus, MonotributistaPill } from "@/components/constancia-status";
@@ -44,11 +45,11 @@ import { formatDate } from "@/lib/client-labels";
 import { CREDENTIAL_STATUS_LABELS } from "@/lib/credential-status";
 import { formatCuit } from "@/lib/cuit";
 import {
-  BLOCK_MESSAGES,
   blockReason,
   estimateSeconds,
   formatEstimate,
   kindsFor,
+  LAUNCHER_BLOCK_MESSAGES,
   MIS_COMPROBANTES_SERVICE,
   selectAllRunnable,
   setClientSelected,
@@ -75,6 +76,7 @@ import {
   type LauncherClient,
   type LauncherPerson,
 } from "@/lib/gestion-states";
+import { operationSubtitle } from "@/lib/operation-subtitles";
 import { serviceDisplayTitle, serviceMetaFor } from "@/lib/services-catalog";
 
 export interface GestionOperation {
@@ -87,10 +89,10 @@ type ListFilter = "all" | "need" | "relations" | "off";
 
 const REGISTRAL_SERVICE = "Sistema registral";
 
-const KIND_OPTIONS: { value: KindChoice; title: string; hint: string }[] = [
-  { value: "emitidos", title: "Emitidos", hint: "Los que emitió el cliente" },
-  { value: "recibidos", title: "Recibidos", hint: "Los que le emitieron a él" },
-  { value: "ambos", title: "Ambos", hint: "Un archivo de cada tipo, en la misma entrada a ARCA" },
+const KIND_OPTIONS: { value: KindChoice; title: string; hint?: string }[] = [
+  { value: "emitidos", title: "Emitidos" },
+  { value: "recibidos", title: "Recibidos" },
+  { value: "ambos", title: "Ambos", hint: "Un archivo de cada uno" },
 ];
 
 const PILL =
@@ -356,6 +358,7 @@ export function GestionLauncher({
       <Breadcrumb items={[{ label: "Servicios", href: "/servicios" }, { label: displayTitle }]} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-start gap-3.5">
+          <BackLink href="/servicios" label="Volver a Servicios" className="mt-0.5 -mr-1.5" />
           <span className="mt-0.5 grid size-11 flex-none place-items-center rounded-lg bg-accent text-primary">
             {serviceMeta.icon === "sheet" ? (
               <SheetIcon className="size-5" aria-hidden="true" />
@@ -366,10 +369,19 @@ export function GestionLauncher({
             )}
           </span>
           <div>
-            <h1 className="text-[30px] leading-tight font-semibold">{displayTitle}</h1>
+            <h1 className="text-[30px] leading-tight font-semibold">
+              {displayTitle}
+              {isRegistral ? (
+                <>
+                  {" "}
+                  <InfoPopover>
+                    Solo se ofrecen las personas con «Sistema registral» delegado en ARCA.
+                  </InfoPopover>
+                </>
+              ) : null}
+            </h1>
             <p className="mt-1 max-w-[64ch] text-muted-foreground">
-              {isCcma ? "Cuenta corriente de monotributistas y autónomos. " : null}
-              {operation.description}
+              {operationSubtitle(operation.id, operation.description)}
             </p>
           </div>
         </div>
@@ -378,19 +390,11 @@ export function GestionLauncher({
           className={buttonVariants({ variant: "outline" })}
         >
           <History aria-hidden="true" />
-          Historial de este servicio
+          Historial
         </Link>
       </header>
 
-      {isConstancia ? (
-        <div className="mt-6">
-          <ConstanciaExplanation />
-        </div>
-      ) : isDatosRegistrales ? (
-        <div className="mt-6">
-          <DatosRegistralesExplanation />
-        </div>
-      ) : isCcma && ccmaConfig ? (
+      {isRegistral ? null : isCcma && ccmaConfig ? (
         <CcmaSetup
           config={ccmaConfig}
           today={today}
@@ -414,7 +418,7 @@ export function GestionLauncher({
                   <label
                     key={option.value}
                     htmlFor={`kind-${option.value}`}
-                    aria-label={`${option.title}: ${option.hint}`}
+                    aria-label={option.hint ? `${option.title}: ${option.hint}` : option.title}
                     className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-border-strong bg-card px-3.5 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
                   >
                     <input
@@ -428,7 +432,9 @@ export function GestionLauncher({
                     />
                     <span className="flex flex-col">
                       <span className="font-semibold">{option.title}</span>
-                      <span className="text-[13px] text-muted-foreground">{option.hint}</span>
+                      {option.hint ? (
+                        <span className="text-[13px] text-muted-foreground">{option.hint}</span>
+                      ) : null}
                     </span>
                   </label>
                 ))}
@@ -518,8 +524,7 @@ export function GestionLauncher({
             Clientes
           </h2>
           <span className="text-[13px] text-muted-foreground">
-            {plural(counts.clients, "cliente elegido", "clientes elegidos")} de {runnable.length}{" "}
-            disponibles
+            {counts.clients} de {runnable.length} elegidos
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-3">
@@ -670,14 +675,8 @@ export function GestionLauncher({
             <span className="tabular-nums">{ccmaPeriodSummary}</span>
             <span>{ccmaOutputsLabel(ccmaSetup.outputs)}</span>
           </>
-        ) : (
-          <span>
-            {isConstancia
-              ? "Constancia de inscripción"
-              : isDatosRegistrales
-                ? "Datos registrales"
-                : kindsLabel(kinds)}
-          </span>
+        ) : isRegistral ? null : (
+          <span>{kindsLabel(kinds)}</span>
         )}
         {!ownPeriod && issues !== null && issues.length === 0 ? (
           <span className="tabular-nums">
@@ -692,12 +691,9 @@ export function GestionLauncher({
           </span>
         ) : null}
         <span className="flex-1" />
-        <Link href="/servicios" className={buttonVariants({ variant: "ghost" })}>
-          Volver a Servicios
-        </Link>
         <Button type="button" size="lg" disabled={!canLaunch} onClick={() => setConfirmOpen(true)}>
           <Play aria-hidden="true" />
-          Lanzar {displayTitle}
+          Lanzar
         </Button>
       </section>
 
@@ -709,26 +705,11 @@ export function GestionLauncher({
           <AlertDialogTitle>¿Lanzar {displayTitle}?</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-3.5">
-              <p>
-                Vamos a <b>entrar a ARCA con la clave fiscal de cada cliente</b> elegido para{" "}
-                {isConstancia
-                  ? "imprimir sus constancias de inscripción."
-                  : isDatosRegistrales
-                    ? "exportar sus Datos registrales."
-                    : isCcma
-                      ? "calcular su deuda en el CCMA."
-                      : "descargar sus comprobantes."}
-              </p>
               <ul className="rounded-lg border border-border bg-secondary px-3.5 py-1">
                 {[
                   ["Servicio", displayTitle],
                   ...(isConstancia
-                    ? [
-                        [
-                          "Qué obtenés",
-                          "1 PDF por persona; 2 si ARCA también ofrece la de Opción - Monotributo",
-                        ],
-                      ]
+                    ? [["Qué obtenés", "1 PDF por persona (2 si es monotributista)"]]
                     : isDatosRegistrales
                       ? [
                           ["Qué obtenés", "1 PDF por persona, tal cual lo exporta ARCA"],
@@ -752,7 +733,6 @@ export function GestionLauncher({
                           ]),
                   ["Clientes", String(counts.clients)],
                   ["Personas", String(counts.persons)],
-                  ["Trabajos", `${counts.persons} (uno por persona)`],
                   ["Duración estimada", estimateText ?? "—"],
                 ].map(([label, value]) => (
                   <li
@@ -764,25 +744,9 @@ export function GestionLauncher({
                   </li>
                 ))}
               </ul>
-              <ul className="list-disc space-y-1 pl-5 text-sm">
-                <li>
-                  <b>Entramos de a un cliente por vez,</b> con una pausa de 45 a 120 segundos entre
-                  ingresos para no saturar a ARCA.
-                </li>
-                {isConstancia ? (
-                  <li>
-                    <b>ARCA valida si alguien es monotributista:</b> si lo confirma, bajamos la de
-                    Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no,
-                    solo la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos en la
-                    gestión.
-                  </li>
-                ) : null}
-                <li>Las claves se usan solo para entrar y nunca se muestran.</li>
-                <li>
-                  Podés cerrar esta pantalla: la gestión sigue en segundo plano y la ves en
-                  Gestiones.
-                </li>
-              </ul>
+              <p className="text-sm">
+                Podés cerrar esta pantalla: la gestión sigue en segundo plano y la ves en Gestiones.
+              </p>
             </div>
           </AlertDialogDescription>
           <AlertDialogFooter>
@@ -811,8 +775,7 @@ export function GestionLauncher({
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-3.5">
               <p>
-                Esto no es instantáneo: va a tardar <b>{launched?.estimate}</b>. Podés cerrar esta
-                pantalla y volver cuando quieras.
+                Tarda <b>{launched?.estimate}</b>. Podés cerrar esta pantalla.
               </p>
               <ul className="rounded-[10px] border border-border bg-card">
                 {launched?.preview.map((job) => (
@@ -975,7 +938,7 @@ function ClientRows({
               ) : (
                 <CircleX className="mt-0.5 size-[15px] flex-none" aria-hidden="true" />
               )}
-              <span>{BLOCK_MESSAGES[reason]}</span>
+              <span>{LAUNCHER_BLOCK_MESSAGES[reason]}</span>
             </p>
           ) : null}
         </td>
@@ -991,7 +954,16 @@ function ClientRows({
               </small>
             ) : null}
             {!off && readOn ? (
-              <small className="text-[13px] text-muted-foreground">Leídas el {readOn}</small>
+              <small className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+                Leídas el {readOn}
+                <InfoPopover>
+                  Si cambiaron sus relaciones en ARCA, actualizalas desde su{" "}
+                  <Link href={`/clientes/${client.id}`} className={INLINE_LINK}>
+                    ficha
+                  </Link>
+                  .
+                </InfoPopover>
+              </small>
             ) : null}
           </div>
         </td>
@@ -1063,14 +1035,6 @@ function ClientRows({
                     .
                   </span>
                 </p>
-              ) : readOn ? (
-                <p className="mx-3.5 mt-2 mb-3 text-[13px] text-muted-foreground">
-                  Relaciones leídas de ARCA el {readOn}. Si cambiaron, actualizalas desde su{" "}
-                  <Link href={`/clientes/${client.id}`} className={INLINE_LINK}>
-                    ficha
-                  </Link>
-                  .
-                </p>
               ) : null}
             </div>
           </td>
@@ -1135,146 +1099,9 @@ function PersonRow({
           className="col-span-2 col-start-2 flex items-start gap-1.5 text-[13px] text-muted-foreground"
         >
           <Lock className="mt-0.5 size-[15px] flex-none" aria-hidden="true" />
-          No tiene el servicio “{serviceName}” delegado en ARCA, por eso no se puede elegir.
+          Sin {serviceName} delegado.
         </p>
       ) : null}
     </li>
-  );
-}
-
-const CONSTANCIA_NOTES: { Icon: typeof Info; text: string }[] = [
-  {
-    Icon: Clock,
-    text: "Sin período ni tipo: ARCA la emite con los datos de hoy. Te avisamos antes de que venza.",
-  },
-  {
-    Icon: Info,
-    text: "Solo se ofrecen las personas que tienen el servicio “Sistema registral” delegado en ARCA.",
-  },
-  {
-    Icon: Users,
-    text: "«Monotributista» sale de la marca en la ficha del cliente o de una constancia anterior; en las personas representadas, solo de una constancia anterior.",
-  },
-];
-
-/** What Datos registrales gets, instead of the tipo and period (design/datos-registrales/01). */
-function DatosRegistralesExplanation() {
-  return (
-    <section
-      aria-labelledby="t-op"
-      className="flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4"
-    >
-      <h2 id="t-op" className="text-sm font-semibold">
-        Qué vas a obtener
-      </h2>
-      <ul className="flex flex-col gap-3.5">
-        <li className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-primary">
-            <FileIcon className="size-[18px]" aria-hidden="true" />
-          </span>
-          <div>
-            <b className="block font-semibold">
-              Un PDF por persona: el reporte de Datos registrales
-            </b>
-            <span className="block text-sm text-muted-foreground">
-              Tal cual lo exporta ARCA desde Sistema registral → Consulta → Datos registrales →
-              Exportar. No lo editamos ni lo armamos de nuevo.
-            </span>
-          </div>
-        </li>
-        <li className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-primary">
-            <Clock className="size-[18px]" aria-hidden="true" />
-          </span>
-          <div>
-            <b className="block font-semibold">Lo guardamos 183 días</b>
-            <span className="block text-sm text-muted-foreground">
-              Contados desde la descarga. Después el archivo se borra; la gestión y su resultado
-              quedan en el historial.
-            </span>
-          </div>
-        </li>
-      </ul>
-      <p className="flex items-start gap-1.5 rounded-md bg-accent px-2.5 py-2 text-[13px]">
-        <Info className="mt-0.5 size-4 flex-none" aria-hidden="true" />
-        <span>
-          Sin período ni tipo: ARCA arma el reporte con los datos de hoy. Solo se ofrecen las
-          personas que tienen el servicio “Sistema registral” delegado en ARCA.
-        </span>
-      </p>
-      <p className="sr-only">
-        Al elegir un cliente se eligen su persona y las representadas que tienen Sistema registral.
-        Podés destildar personas desde la fila de cada cliente.
-      </p>
-    </section>
-  );
-}
-
-/** What the constancia gets, instead of the tipo and period (design/constancia-inscripcion/01). */
-function ConstanciaExplanation() {
-  return (
-    <section
-      aria-labelledby="t-cons"
-      className="flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4"
-    >
-      <h2 id="t-cons" className="sr-only">
-        Qué se descarga
-      </h2>
-      <ul className="flex flex-col gap-3.5">
-        <li className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-primary">
-            <FileIcon className="size-[18px]" aria-hidden="true" />
-          </span>
-          <div>
-            <b className="block font-semibold">Un PDF por persona: la Constancia de inscripción</b>
-            <span className="block text-sm text-muted-foreground">
-              El que ARCA imprime desde Sistema registral, sin cambios. Guardamos su vigencia y su
-              verificador.
-            </span>
-          </div>
-        </li>
-        <li className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-primary">
-            <Users className="size-[18px]" aria-hidden="true" />
-          </span>
-          <div>
-            <b className="block font-semibold">
-              Monotributistas: también la de Opción, si ARCA lo confirma
-            </b>
-            <span className="block text-sm text-muted-foreground">
-              ARCA tiene la última palabra. Si confirma al entrar que es monotributista, bajamos la
-              de Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no, solo
-              la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos.
-            </span>
-            <span className="mt-1.5 flex flex-wrap gap-2">
-              {[
-                ["Inscripción", false],
-                ["Opción - Monotributo", true],
-              ].map(([label, dashed]) => (
-                <span
-                  key={String(label)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-card py-0.5 pr-2.5 pl-2 text-[13px] font-semibold",
-                    dashed && "border-dashed",
-                  )}
-                >
-                  <FileIcon className="size-3.5 text-primary" aria-hidden="true" />
-                  {label}
-                </span>
-              ))}
-            </span>
-          </div>
-        </li>
-      </ul>
-      {CONSTANCIA_NOTES.map(({ Icon, text }) => (
-        <p
-          key={text}
-          className="flex items-start gap-1.5 rounded-md bg-accent px-2.5 py-2 text-[13px]"
-        >
-          <Icon className="mt-0.5 size-4 flex-none" aria-hidden="true" />
-          <span>{text}</span>
-        </p>
-      ))}
-    </section>
   );
 }

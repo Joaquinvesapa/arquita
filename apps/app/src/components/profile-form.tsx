@@ -240,26 +240,14 @@ export function ProfileForm({ initial, imageUrl: initialImage, incomplete }: Pro
           className="flex gap-3 rounded-[10px] border border-border bg-accent px-4 py-3.5"
         >
           <Info className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />
-          <div className="flex flex-col text-sm">
-            <b className="font-semibold">Completá tu perfil para empezar</b>
-            <span className="text-muted-foreground">
-              Cargá tu nombre, tu apellido y un email. Después vas a poder cargar clientes y lanzar
-              gestiones.
-            </span>
-          </div>
+          <b className="text-sm font-semibold">Completá tu perfil para empezar</b>
         </div>
       ) : null}
       <div className="grid items-start gap-10 lg:grid-cols-[300px_minmax(0,640px)]">
         <aside
-          aria-labelledby="h-prev"
+          aria-label="Vista previa del perfil"
           className="flex flex-col items-start gap-1.5 rounded-[10px] border border-border bg-card p-6 lg:sticky lg:top-0"
         >
-          <p
-            id="h-prev"
-            className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-          >
-            Así te ven en Arquita
-          </p>
           <Avatar
             imageUrl={imageUrl}
             initials={profileInitials(values.firstName, values.lastName, values.username)}
@@ -358,11 +346,8 @@ export function ProfileForm({ initial, imageUrl: initialImage, incomplete }: Pro
                   {...inputProps("email")}
                   type="email"
                   autoComplete="email"
-                  aria-describedby="email-help email-err"
+                  aria-describedby="email-err"
                 />
-                <p id="email-help" className="text-[13px] text-muted-foreground">
-                  Para avisarte cuando terminan tus gestiones. No se usa para iniciar sesión.
-                </p>
                 <FieldError id="email-err" message={errors.email} />
               </div>
               <div className="flex flex-col gap-2">
@@ -375,8 +360,7 @@ export function ProfileForm({ initial, imageUrl: initialImage, incomplete }: Pro
                   aria-describedby="un-help un-err un-note"
                 />
                 <p id="un-help" className="text-[13px] text-muted-foreground">
-                  Con este usuario iniciás sesión. Letras, números, puntos, guiones y guiones bajos
-                  (de 3 a 30).
+                  Letras, números, puntos, guiones y guiones bajos (de 3 a 30).
                 </p>
                 <FieldError id="un-err" message={errors.username} />
                 {showUsernameNote ? (

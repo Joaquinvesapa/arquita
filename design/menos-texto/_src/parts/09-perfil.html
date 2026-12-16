@@ -1,0 +1,36 @@
+<!--meta {"title":"09 · Mi perfil","nav":"Mi perfil","crumbs":["Mi perfil"],"tradeoff":"Se van el subtítulo, la etiqueta de la tarjeta y la ayuda del email. El aviso de perfil incompleto queda en su título. Del usuario queda solo el formato válido; que con él se inicia sesión ya lo dice el aviso al cambiarlo."} -->
+<div class="wrap wide">
+<div class="page-head"><div><h1>Tu perfil</h1><p class="cut sub">Tu nombre aparece arriba a la izquierda en todas las pantallas. Con tu usuario iniciás sesión.</p></div></div>
+
+<div class="callout" style="margin-bottom:24px">{{i:info}}<span><b>Completá tu perfil para empezar</b><br><span class="cut help">Cargá tu nombre, tu apellido y un email. Después vas a poder cargar clientes y lanzar gestiones.</span></span></div>
+
+<div style="display:grid;grid-template-columns:300px minmax(0,640px);gap:40px;align-items:start">
+  <aside class="box stack" style="align-items:flex-start">
+    <p class="cut help" style="text-transform:uppercase;font-weight:600;font-size:12px">Así te ven en Arquita</p>
+    <span class="iconcirc" style="width:120px;height:120px;font-size:36px;border-radius:999px">LB</span>
+    <b style="font:600 22px var(--font-serif)">Laura Benítez</b>
+    <span class="help">@lbenitez.estudio<br>Sin email</span>
+    <button class="btn btn-outline btn-sm" type="button">Subir foto</button>
+    <p class="help">JPG, PNG o WebP de hasta 5 MB. Se guarda al instante.</p>
+  </aside>
+  <div class="stack">
+    <section class="box">
+      <h2>Datos personales</h2>
+      <div class="grid2">
+        <div class="field"><label for="fn">Nombre</label><input class="input" id="fn" value="Laura"></div>
+        <div class="field"><label for="ln">Apellido</label><input class="input" id="ln" value="Benítez"></div>
+      </div>
+    </section>
+    <section class="box">
+      <h2>Cuenta</h2>
+      <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" value="">
+        <p class="cut help">Para avisarte cuando terminan tus gestiones. No se usa para iniciar sesión.</p>
+        <p class="err">{{i:alert}}Ingresá tu email.</p></div>
+      <div class="field"><label for="un">Usuario</label><input class="input" id="un" value="lbenitez.estudio">
+        <p class="short help">Con este usuario iniciás sesión. Letras, números, puntos, guiones y guiones bajos (de 3 a 30).</p><p class="new help">Letras, números, puntos, guiones y guiones bajos (de 3 a 30).</p>
+        <p class="callout">{{i:info}}Al guardar, vas a iniciar sesión como «lbenitez.estudio».</p></div>
+    </section>
+    <div class="row"><span class="help"><b>3 cambios sin guardar</b></span><span class="grow"></span><button class="btn btn-ghost" type="button">Descartar</button><button class="btn btn-primary" type="button">Guardar cambios</button></div>
+  </div>
+</div>
+</div>

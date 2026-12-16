@@ -1,0 +1,116 @@
+<!--meta {"title":"11 · Gestión: detalle","nav":"Gestiones","crumbs":["Gestiones","Constancia de inscripción · 14/12/2026"],"tradeoff":"El resumen, el ZIP y los avisos quedan en datos y acciones; se van la nota al pie, las explicaciones de cómo entra a ARCA y las líneas que repiten el badge de cada trabajo. Qué es el verificador pasa a un (i); el motivo de cada falla y por qué uno no se reintenta se quedan."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div>
+    <h1>Constancia de inscripción</h1>
+    <div class="headline"><span>Lanzada el 14/12/2026 a las 09:12 por Laura Benítez</span><span class="badge b-failed">{{i:alert}}Terminó con fallas</span></div>
+  </div>
+  <div class="actions-row">
+    <a class="btn btn-outline btn-sm" href="#">{{i:refresh}}<span class="short">Volver a lanzar Constancia de inscripción</span><span class="new">Volver a lanzar</span></a>
+    <a class="cut btn btn-outline btn-sm" href="#">{{i:back}}Volver a Gestiones</a>
+  </div>
+</div>
+
+<section class="block" aria-label="Resumen de la gestión">
+  <div class="box">
+    <dl class="data" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="cut"><dt>Qué se descarga</dt><dd>Constancia de inscripción</dd><dd class="help">PDF oficial de ARCA, sin período</dd></div>
+      <div><dt>Monotributistas detectados</dt><dd>2</dd><dd class="cut help">Cada uno con su constancia de Opción - Monotributo</dd></div>
+      <div><dt>Clientes</dt><dd>4</dd></div>
+      <div><dt>Personas (trabajos)</dt><dd>5</dd></div>
+    </dl>
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+      <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:20px">3 de 5 trabajos listos</b><span class="help">2 trabajos fallaron</span></div>
+      <div style="height:10px;border-radius:999px;background:var(--secondary);overflow:hidden"><div style="width:60%;height:100%;background:var(--status-failed)"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+  <div>
+    <a class="btn btn-primary" href="#">{{i:download}}Descargar todo (ZIP)</a>
+    <p class="short help" style="margin-top:6px;max-width:52ch">Incluye <b>4 PDF</b> de los 3 trabajos listos. Cada constancia vale hasta la fecha que dice su vigencia; te avisamos en la ficha del cliente antes de que venza.</p>
+    <p class="new help" style="margin-top:6px">4 PDF</p>
+  </div>
+  <div>
+    <button class="btn btn-outline" type="button">{{i:refresh}}Reintentar fallidos (1)</button>
+    <p class="short help" style="margin-top:6px;max-width:46ch">1 falló por algo que tenés que corregir primero (clave o relaciones): no se reintentan hasta entonces.</p>
+    <p class="new help" style="margin-top:6px">1 no se reintenta: corregí su clave.</p>
+  </div>
+</div>
+
+<div class="row" style="gap:8px;margin-bottom:12px">
+  <button class="chip" type="button" aria-pressed="true">Todos <span class="n">5</span></button>
+  <button class="chip" type="button" aria-pressed="false">Listos <span class="n">3</span></button>
+  <button class="chip" type="button" aria-pressed="false">Fallaron <span class="n">2</span></button>
+  <button class="chip" type="button" aria-pressed="false">Con aviso <span class="n">1</span></button>
+</div>
+
+<div class="tablebox">
+<table>
+  <thead><tr><th style="width:28%">Cliente → persona</th><th style="width:32%">Estado</th><th>Constancias en PDF {{info:<p>El verificador es el número que ARCA imprime en la constancia: sirve para comprobar que es auténtica.</p>}}</th></tr></thead>
+  <tbody>
+    <tr style="vertical-align:top">
+      <td><b>María Laura Gómez</b><br><span class="mono">27-30458211-4</span><div style="margin-top:4px"><span class="badge b-outline">Monotributista</span></div></td>
+      <td><span class="badge b-success">{{i:ok}}Listo</span></td>
+      <td><div class="stack" style="gap:8px">
+        <div class="box" style="padding:8px 10px"><div class="row" style="gap:10px"><div class="grow"><b>Opción - Monotributo</b><div class="help">Vigente hasta <b style="color:var(--foreground)">14/12/2027</b> · Verificador <span class="mono">8812004517</span></div></div><a class="btn btn-outline btn-sm" href="#">{{i:download}}PDF</a></div></div>
+        <div class="box" style="padding:8px 10px"><div class="row" style="gap:10px"><div class="grow"><b>Inscripción</b><div class="help">Vigente hasta <b style="color:var(--foreground)">14/12/2027</b> · Verificador <span class="mono">8812004518</span></div></div><a class="btn btn-outline btn-sm" href="#">{{i:download}}PDF</a></div></div>
+      </div></td>
+    </tr>
+    <tr style="vertical-align:top">
+      <td><b>Estudio Ferreyra SRL</b><br><span class="mono">30-71234567-1</span></td>
+      <td><span class="badge b-success">{{i:ok}}Listo</span>
+        <div class="callout" style="margin-top:8px;max-width:44ch">{{i:alert}}<div><b>No está marcado como monotributista</b><br><span class="short">ARCA sí lo muestra como monotributista: bajamos su constancia de Opción - Monotributo. Actualizá su condición IVA en la ficha.</span><span class="new">Actualizá su condición IVA.</span> <a class="link" href="#">Editar cliente</a></div></div>
+      </td>
+      <td><div class="box" style="padding:8px 10px"><div class="row" style="gap:10px"><div class="grow"><b>Opción - Monotributo</b><div class="help">Vigente hasta <b style="color:var(--foreground)">14/12/2027</b> · Verificador <span class="mono">8812004520</span></div></div><a class="btn btn-outline btn-sm" href="#">{{i:download}}PDF</a></div></div></td>
+    </tr>
+    <tr style="vertical-align:top">
+      <td><b>Jorge Ferreyra</b><div class="help">→ Sucesión de Ana Ferreyra <span class="badge b-outline">Representada</span></div><span class="mono">20-12345678-9</span></td>
+      <td><span class="badge b-success">{{i:ok}}Listo</span></td>
+      <td><div class="box" style="padding:8px 10px"><div class="row" style="gap:10px"><div class="grow"><b>Inscripción</b><div class="help">Vigente hasta <b style="color:var(--foreground)">14/12/2027</b> · Verificador <span class="mono">8812004522</span></div></div><a class="btn btn-outline btn-sm" href="#">{{i:download}}PDF</a></div></div></td>
+    </tr>
+    <tr style="vertical-align:top">
+      <td><b>Ricardo Sosa</b><br><span class="mono">20-28765432-3</span></td>
+      <td><span class="badge b-failed">{{i:x}}Falló</span><p class="help" style="margin-top:6px;color:var(--foreground)">ARCA rechazó el CUIT o la clave fiscal <a class="link" href="#">Ir a la ficha</a></p></td>
+      <td><span class="short help">Sin archivos</span><span class="new help">—</span></td>
+    </tr>
+    <tr style="vertical-align:top">
+      <td><b>Carolina Méndez</b><br><span class="mono">27-33987654-0</span></td>
+      <td><span class="badge b-failed">{{i:x}}Falló</span><p class="help" style="margin-top:6px;color:var(--foreground)">ARCA no mostró la lista de servicios</p><div style="margin-top:8px"><button class="btn btn-outline btn-sm" type="button">{{i:refresh}}Reintentar</button></div></td>
+      <td><span class="short help">Sin archivos</span><span class="new help">—</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="cut note">Cada trabajo es un cliente y una persona. El PDF es la constancia que imprime ARCA, sin cambios. <span class="pop">El verificador es el número que ARCA imprime en la constancia: sirve para comprobar que es auténtica.</span> Los avisos son informativos: el trabajo se completó igual. ARCA decide quién es monotributista; si lo marcado no coincide, te lo avisamos.</p>
+
+<section class="block" aria-labelledby="h-otros" style="margin-top:24px">
+  <h2 id="h-otros">Otros estados de la misma pantalla</h2>
+  <div class="dialogs">
+    <div>
+      <p class="dlg-label">Gestión en curso</p>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;align-items:baseline"><b>1 de 5 trabajos listos</b><span class="help">Quedan 12 minutos aproximados</span></div>
+        <div class="short callout" style="margin-top:12px">{{i:clock}}<div><b>Esto lleva su tiempo, y es a propósito</b><br>Entramos a ARCA de a un cliente por vez, con 45 a 120 segundos entre ingresos, para que no nos tome como un robot. Podés cerrar esta pantalla: la gestión sigue y los archivos quedan guardados.</div></div>
+        <p class="new help" style="margin-top:10px">Podés cerrar esta pantalla.</p>
+      </div>
+    </div>
+    <div>
+      <p class="dlg-label">Archivos eliminados</p>
+      <div class="callout">{{i:info}}<div><b>Los PDF de esta gestión ya se eliminaron</b><br><span class="short">Guardamos cada constancia hasta 90 días después de su vencimiento y después la borramos. Los trabajos y sus estados quedan acá. Si necesitás una constancia, pedila de nuevo desde la ficha del cliente.</span><span class="new">Pedí una nueva desde la ficha del cliente.</span> <a class="link" href="#">Ir a Clientes</a></div></div>
+      <p class="help" style="margin-top:8px">Columna de archivos: <b>Archivos eliminados</b></p>
+    </div>
+    <div style="grid-column:1/-1">
+      <p class="dlg-label">Trabajos en curso: línea bajo el estado</p>
+      <div class="tablebox"><table><tbody>
+        <tr><td style="width:200px"><span class="badge b-queued">{{i:clock}}En cola</span></td><td><span class="cut help">En cola. Entra a ARCA cuando le toque su turno.</span></td></tr>
+        <tr><td><span class="badge b-queued">{{i:clock}}Esperando turno</span></td><td><span class="cut help">Esperando su turno: hacemos una pausa antes de entrar a ARCA.</span></td></tr>
+        <tr><td><span class="badge b-running">{{i:refresh}}Esperando turno</span></td><td><span class="help">ARCA no respondió: se reintenta solo en unos minutos.</span></td></tr>
+        <tr><td><span class="badge b-running">{{i:key}}Ingresando a ARCA</span></td><td><span class="cut help">Entrando a ARCA con la clave guardada.</span></td></tr>
+        <tr><td><span class="badge b-running">{{i:spin}}Generando PDF</span></td><td><span class="cut help">Imprimiendo la constancia de ARCA. Si es monotributista, sigue con la de Opción.</span></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+</div>

@@ -100,11 +100,7 @@ describe("credentialCheckCopy (artboard 04)", () => {
       "Probando la clave… ingresando a ARCA",
       "Estamos entrando a ARCA con el CUIT y la clave guardados.",
     ],
-    [
-      "confirmed",
-      "Confirmada · ARCA la aceptó el 03/12/2026 11:08",
-      "Se usa solo para entrar a ARCA en tus gestiones.",
-    ],
+    ["confirmed", "Confirmada · 03/12/2026 11:08", ""],
     [
       "rejected",
       "Rechazada por ARCA el 03/12/2026 11:08",

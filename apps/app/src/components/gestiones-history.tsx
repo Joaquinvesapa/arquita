@@ -2,7 +2,7 @@
 
 import { Badge } from "@arquita/ui/components/badge";
 import { Button, buttonVariants } from "@arquita/ui/components/button";
-import { Clock, History, LayoutGrid, Search } from "@arquita/ui/components/icons";
+import { Clock, LayoutGrid, Search } from "@arquita/ui/components/icons";
 import { Input } from "@arquita/ui/components/input";
 import { cn } from "@arquita/ui/lib/utils";
 import Link from "next/link";
@@ -91,13 +91,7 @@ export function GestionesHistory({
   return (
     <div className="flex flex-col">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[30px] leading-tight font-semibold">Gestiones</h1>
-          <p className="mt-1 max-w-[64ch] text-muted-foreground">
-            Historial de corridas ejecutadas desde Servicios. Entramos a ARCA de a un cliente por
-            vez.
-          </p>
-        </div>
+        <h1 className="text-[30px] leading-tight font-semibold">Gestiones</h1>
         <Link href="/servicios" className={buttonVariants({ variant: "outline" })}>
           <LayoutGrid aria-hidden="true" />
           Ir a Servicios
@@ -105,17 +99,9 @@ export function GestionesHistory({
       </header>
 
       {items.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center gap-2 rounded-[10px] border border-dashed border-border-strong bg-background px-6 py-12 text-center">
-          <span className="mb-1 grid size-12 place-items-center rounded-full bg-accent text-primary">
-            <History className="size-6" aria-hidden="true" />
-          </span>
-          <h2 className="text-[21px] font-semibold">Todavía no lanzaste ninguna gestión</h2>
-          <p className="max-w-[50ch] text-muted-foreground">
-            Elegí un servicio en el catálogo de <b className="text-foreground">Servicios</b>,
-            configurá los clientes y lanzá tu primera corrida. Acá vas a poder seguir el avance y
-            descargar los archivos listos.
-          </p>
-          <Link href="/servicios" className={buttonVariants({ size: "lg", className: "mt-2" })}>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border p-5.5 text-muted-foreground">
+          <h2 className="text-base font-normal">Sin gestiones todavía</h2>
+          <Link href="/servicios" className={buttonVariants({ size: "sm" })}>
             <LayoutGrid aria-hidden="true" />
             Explorar servicios
           </Link>
@@ -181,8 +167,7 @@ export function GestionesHistory({
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted-foreground">
             <output>
-              Mostrando {visible.length} de {items.length}{" "}
-              {items.length === 1 ? "corrida" : "corridas"} · Más recientes primero
+              {visible.length} de {items.length} {items.length === 1 ? "corrida" : "corridas"}
             </output>
             {hasFilters ? (
               <button
@@ -198,10 +183,6 @@ export function GestionesHistory({
           {visible.length === 0 ? (
             <div className="mt-4 flex flex-col items-center gap-2.5 rounded-[10px] border border-dashed border-border-strong bg-background px-6 py-10 text-center">
               <h2 className="text-xl font-semibold">Sin corridas que coincidan</h2>
-              <p className="max-w-[48ch] text-muted-foreground">
-                Probá ajustando el filtro de servicio o estado, o limpiá la búsqueda para ver todo
-                el historial.
-              </p>
               <Button type="button" variant="outline" onClick={resetFilters}>
                 Limpiar filtros
               </Button>

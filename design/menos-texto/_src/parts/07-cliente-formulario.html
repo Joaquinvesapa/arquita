@@ -1,0 +1,109 @@
+<!--meta {"title":"07 · Cliente: formulario","nav":"Clientes","crumbs":["Clientes","María Laura Gómez","Editar"],"tradeoff":"Se van los dos paneles laterales (qué son las relaciones, cómo cuidamos la clave) y los pasos de qué pasa al guardar: el formulario queda solo con campos, sus límites y las consecuencias que no se ven (dejar de ofrecer personas, cliente inactivo). Se pierde la explicación de AES-256-GCM y «Cargado el»."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div class="row" style="align-items:center;gap:14px">
+    <a class="btn btn-outline btn-sm" href="#" aria-label="Volver">{{i:back}}</a>
+    <div>
+      <h1>María Laura Gómez</h1>
+      <p class="cut sub">Editá los datos del cliente.</p>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,640px) 320px;gap:48px;align-items:start">
+<div>
+  <section class="block" aria-labelledby="h-datos">
+    <h2 id="h-datos">Datos del cliente</h2>
+    <div class="field"><label for="f-name">Nombre o razón social</label><input class="input" id="f-name" value="María Laura Gómez"></div>
+    <div class="field"><label for="f-cuit">CUIT</label><input class="input mono" id="f-cuit" value="27-28456123-4"><p class="help">11 dígitos. Los guiones se agregan solos.</p></div>
+    <div class="field">
+      <span class="lab">Condición frente al IVA {{info:<p>Elegí «No aplica» si el cliente no es monotributista ni responsable inscripto.</p>}}</span>
+      <div class="row" style="gap:6px"><button class="chip" type="button" aria-pressed="false">No aplica</button><button class="chip" type="button" aria-pressed="true">Monotributista</button><button class="chip" type="button" aria-pressed="false">Responsable inscripto</button></div>
+      <p class="pop help">Elegí «No aplica» si el cliente no es monotributista ni responsable inscripto.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-clave">
+    <h2 id="h-clave"><span class="short">Clave fiscal de ARCA</span><span class="new">Clave fiscal</span></h2>
+    <p class="help row" style="gap:6px;margin-bottom:12px">{{i:lock}}<span class="short">Confirmada · ARCA la aceptó el 12/12/2026 09:47</span><span class="new">Confirmada · 12/12/2026 09:47</span></p>
+    <div class="field">
+      <span class="lab">Clave fiscal</span>
+      <div><button class="btn btn-outline btn-sm" type="button">{{i:key}}Cambiar clave</button></div>
+      <p class="cut help">Se guarda cifrada y no se vuelve a mostrar: solo se usa para entrar a ARCA en tus gestiones.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-rel">
+    <h2 id="h-rel">Relaciones {{info:<p>Solo leemos. No modificamos, aceptamos ni revocamos nada en ARCA.</p>}}</h2>
+    <label class="check">
+      <input type="checkbox" checked>
+      <span><b>Tiene relaciones además de la suya</b><br>
+        <span class="short help">Marcalo si este cliente también representa a otras personas en ARCA, por ejemplo un fideicomiso o una sucesión. Las leemos del «Administrador de Relaciones de Clave Fiscal» para que puedas elegirlas al lanzar una gestión. No cambiamos nada en ARCA.</span><span class="new help">Fideicomiso, sucesión u otra persona que represente.</span>
+      </span>
+    </label>
+    <div class="cut callout" style="display:block;margin-top:14px">
+      <h3 style="margin-bottom:6px">Personas ya leídas</h3>
+      <ol style="margin:0;padding-left:20px;font-size:14px">
+        <li>Hoy hay 2 personas guardadas, leídas de ARCA el 10/12/2026.</li>
+        <li>Para actualizarlas, usá «Actualizar relaciones» en la ficha del cliente. Guardar este formulario no entra a ARCA.</li>
+      </ol>
+      <p class="pop help" style="margin-top:8px">{{i:shield}} Solo leemos. No modificamos, aceptamos ni revocamos nada en ARCA.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-estado">
+    <h2 id="h-estado">Estado</h2>
+    <label class="check"><input type="checkbox" checked><b>Cliente activo</b></label>
+    <p class="short help">Los clientes inactivos no aparecen al elegir clientes para una gestión. Podés reactivarlos cuando quieras.</p><p class="new help">Inactivo: no aparece al lanzar gestiones.</p>
+  </section>
+</div>
+
+<aside class="stack">
+  <div class="cut sidepanel">
+    <h3>{{i:info}} Qué son las relaciones</h3>
+    <ul>
+      <li>Son las personas que el cliente representa con su clave fiscal: una sociedad, un fideicomiso, una sucesión.</li>
+      <li>Cada una tiene sus propios servicios en ARCA. Una gestión solo ofrece las que tienen el servicio que necesita.</li>
+      <li>Si no las marcás, las gestiones usan solo la persona del cliente.</li>
+    </ul>
+  </div>
+  <div class="cut sidepanel">
+    <h3>{{i:shield}} Cómo cuidamos la clave fiscal</h3>
+    <ul>
+      <li>Se guarda cifrada (AES-256-GCM) con una llave que no está en la base de datos.</li>
+      <li>Nadie puede volver a verla, ni siquiera vos: solo la usa el proceso que entra a ARCA.</li>
+      <li>Si la cambiás, la próxima gestión usa la clave nueva.</li>
+    </ul>
+  </div>
+  <p class="cut help">Cargado el 03/11/2026</p>
+</aside>
+</div>
+
+<div class="footerbar">
+  <span class="help">Sin cambios</span>
+  <a class="btn btn-ghost" href="#" style="margin-left:auto">Volver</a><button class="btn btn-primary" type="button" disabled>Guardar cambios</button>
+</div>
+
+<section class="block" style="margin-top:40px;max-width:640px">
+  <p class="dlg-label">Al desmarcar «Tiene relaciones además de la suya»</p>
+  <label class="check"><input type="checkbox"><b>Tiene relaciones además de la suya</b></label>
+  <p class="callout" style="margin-top:10px">{{i:info}}<span class="short">Las 2 personas ya guardadas se conservan, pero dejan de ofrecerse en las gestiones hasta que vuelvas a marcar esta opción.</span><span class="new">Sus 2 personas dejan de ofrecerse en las gestiones.</span></p>
+</section>
+
+<section class="block" style="max-width:640px">
+  <p class="dlg-label">Nuevo cliente, con relaciones marcadas</p>
+  <h1 style="font-size:24px">Nuevo cliente</h1>
+  <p class="cut sub" style="margin-bottom:14px">Lo vas a poder incluir en tus gestiones.</p>
+  <div class="field"><label for="f-clave">Clave fiscal</label><input class="input" id="f-clave" type="password" value="secreto123"><p class="cut help">Se guarda cifrada y no se vuelve a mostrar: solo se usa para entrar a ARCA en tus gestiones.</p></div>
+  <div class="callout" style="display:block">
+    <h3 class="cut" style="margin-bottom:6px">Qué pasa cuando guardás</h3>
+    <ol class="cut" style="margin:0;padding-left:20px;font-size:14px">
+      <li>Guardamos el cliente y su clave.</li>
+      <li>Entramos a ARCA con esa clave y leemos a quién representa. Puede tardar hasta 2 minutos.</li>
+      <li>Guardamos cada persona (CUIT, nombre y servicios) y la ofrecemos en las gestiones que la necesiten.</li>
+    </ol>
+    <p class="new help">{{i:clock}} Al guardar leemos sus relaciones en ARCA: hasta 2 minutos.</p>
+  </div>
+  <div class="footerbar"><a class="btn btn-ghost" href="#" style="margin-left:auto">Volver</a><button class="btn btn-primary" type="button">Guardar y leer relaciones</button></div>
+</section>
+</div>

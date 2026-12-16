@@ -1,0 +1,56 @@
+<!--meta {"title":"04 · Servicio: Datos registrales","nav":"Servicios","crumbs":["Servicios","Datos registrales"],"tradeoff":"El panel «Qué vas a obtener» (2 bloques y un aviso) queda en una línea bajo el título; la regla de Sistema registral pasa a un (i). Se pierde la ruta exacta en ARCA de donde sale el PDF y que la gestión sigue en el historial después de borrar el archivo."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div class="row" style="align-items:flex-start;gap:14px">
+    <span class="iconcirc" style="width:44px;height:44px;border-radius:var(--radius-xl)">{{i:file}}</span>
+    <div>
+      <h1>Datos registrales {{info:<p>Solo se ofrecen las personas con «Sistema registral» delegado en ARCA.</p>}}</h1>
+      <p class="short sub">El reporte de datos registrales que exporta ARCA, en PDF.</p>
+      <p class="new sub">Un PDF por persona · se guarda 183 días.</p>
+    </div>
+  </div>
+  <a class="btn btn-outline btn-sm" href="#">{{i:history}}<span class="short">Historial de este servicio</span><span class="new">Historial</span></a>
+</div>
+
+<section class="cut box stack" style="margin-top:24px">
+  <h3>Qué vas a obtener</h3>
+  <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:file}}</span><div class="grow"><b>Un PDF por persona: el reporte de Datos registrales</b><p class="help">Tal cual lo exporta ARCA desde Sistema registral → Consulta → Datos registrales → Exportar. No lo editamos ni lo armamos de nuevo.</p></div></div>
+  <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:clock}}</span><div class="grow"><b>Lo guardamos 183 días</b><p class="help">Contados desde la descarga. Después el archivo se borra; la gestión y su resultado quedan en el historial.</p></div></div>
+  <div class="callout">{{i:info}}Sin período ni tipo: ARCA arma el reporte con los datos de hoy. Solo se ofrecen las personas que tienen el servicio “Sistema registral” delegado en ARCA.</div>
+</section>
+
+<div class="tablebox" style="margin-top:20px">
+  <div class="tablehead"><h2>Clientes</h2><span class="help"><span class="short">3 clientes elegidos de 3 disponibles</span><span class="new">3 de 3 elegidos</span></span></div>
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar por nombre o CUIT" aria-label="Buscar cliente">
+    <button class="chip" type="button" aria-pressed="true">Todos <span class="n">4</span></button>
+    <button class="chip" type="button" aria-pressed="false">Con relaciones <span class="n">1</span></button>
+    <button class="chip" type="button" aria-pressed="false">No disponibles <span class="n">1</span></button>
+    <button class="btn btn-outline btn-sm" type="button" style="margin-left:auto">Elegir los 3 activos con clave</button>
+  </div>
+  <table>
+    <thead><tr><th scope="col" style="width:40px"><input type="checkbox" aria-label="Elegir todos"></th><th scope="col">Cliente</th><th scope="col">Clave fiscal</th><th scope="col">Personas</th><th scope="col" style="width:52px"></th></tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"></td><td class="who"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>2 de 3 personas<br><span class="help">Leídas el 02/12/2026 {{info:<p>Si cambiaron sus relaciones en ARCA, actualizalas desde su ficha.</p>}}</span></td><td>▾</td></tr>
+      <tr><td colspan="5" style="padding:0"><div style="margin-left:58px;border-left:2px solid var(--primary)">
+        <div class="row" style="padding:10px 14px;gap:10px"><input type="checkbox" checked aria-label="Elegir Estudio Ferreyra SRL"><b>Estudio Ferreyra SRL</b><span class="cuit">30-71234567-1</span><span class="badge b-outline">Propia</span></div>
+        <div class="row" style="padding:10px 14px;gap:10px;border-top:1px solid var(--border)"><input type="checkbox" checked aria-label="Elegir Marta Ferreyra"><b>Marta Ferreyra</b><span class="cuit">27-23456789-4</span><span class="badge b-outline">Representada</span></div>
+        <div style="padding:10px 14px;border-top:1px solid var(--border);color:var(--muted-foreground)"><div class="row" style="gap:10px"><input type="checkbox" disabled aria-label="Elegir Hugo Ferreyra"><span>Hugo Ferreyra</span><span class="cuit">20-18765432-7</span><span class="badge b-outline">Representada</span></div>
+          <p class="help" style="margin:4px 0 0 28px;display:flex;gap:6px;align-items:center">{{i:lock}}<span class="short">No tiene el servicio “Sistema registral” delegado en ARCA, por eso no se puede elegir.</span><span class="new">Sin Sistema registral delegado.</span></p></div>
+        <p class="pop help" style="margin:4px 14px 12px">Relaciones leídas de ARCA el 02/12/2026. Si cambiaron, actualizalas desde su <a href="#">ficha</a>.</p>
+      </div></td></tr>
+      <tr><td><input type="checkbox" checked aria-label="Elegir Lucía Benítez"></td><td class="who"><b>Lucía Benítez</b><span class="cuit">27-30987654-2</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr><td><input type="checkbox" aria-label="Elegir Martín Gómez"></td><td class="who"><b>Martín Gómez</b><span class="cuit">20-12345678-9</span></td><td><span class="badge b-success">{{i:ok}}Clave aceptada</span></td><td>Solo su persona</td><td></td></tr>
+      <tr style="background:var(--secondary)"><td><input type="checkbox" disabled aria-label="Elegir Carlos Sosa"></td><td class="who"><b style="font-weight:500;color:var(--muted-foreground)">Carlos Sosa</b><span class="cuit">20-27654321-5</span><div class="err" style="margin-top:4px;display:flex;gap:6px;align-items:center">{{i:x}}<span class="short">Todavía no tiene clave fiscal. Cargala en su ficha para poder entrar a ARCA.</span><span class="new">Cargá su clave en la ficha.</span></div></td><td><span class="badge b-queued">{{i:clock}}Sin clave</span></td><td>—</td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footerbar">
+  <span><b>3</b> clientes</span><span><b>4</b> personas = <b>4</b> trabajos</span>
+  <span class="cut">Datos registrales</span><span>Tarda 2 min a 6 min</span>
+  <span style="flex:1"></span>
+  <a class="cut btn btn-ghost btn-sm" href="#">Volver a Servicios</a>
+  <button class="btn btn-primary" type="button">{{i:play}}<span class="short">Lanzar Datos registrales</span><span class="new">Lanzar</span></button>
+</div>
+</div>

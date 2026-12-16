@@ -70,10 +70,13 @@ Three layers. A backup that lives on the same server as the database does not
 protect you.
 
 - [ ] **DonWeb snapshots.** Always take one before any risky change.
-- [ ] **`docker/scripts/backup.sh` via cron** every night.
-- [ ] **Off-server copy** in S3-compatible storage (Cloudflare R2 or Backblaze
-      B2, which have a free tier).
-- [ ] **Monthly restore drill** with `docker/scripts/restore.sh`.
+- [ ] **`docker/scripts/backup.sh` via cron** every night, and
+      `backup.sh --predeploy <label>` before every deploy.
+- [ ] **Off-server copy** with restic, encrypted, in Cloudflare R2 (`docker/backup.env`, setup in
+      [`deploy.md`](deploy.md#off-site-setup-cloudflare-r2-once)).
+- [ ] **Weekly restore drill** with `docker/scripts/restore-drill.sh` via cron.
+- [ ] **Alerts** for failed or missing runs with healthchecks.io (`HC_BACKUP_URL`,
+      `HC_DRILL_URL`).
 - [ ] `CREDENTIALS_ENCRYPTION_KEY` stored in a password manager, **separate**
       from the backups.
 

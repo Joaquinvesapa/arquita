@@ -1,0 +1,73 @@
+<!--meta {"title":"01 · Cliente: ficha","nav":"Clientes","crumbs":["Clientes","Joaquín Vesco Aparicio"],"tradeoff":"El encabezado ya dice CUIT, condición y estado, así que la sección Datos desaparece (se pierde «Cargado el»). Cada sección queda en título + estado + acción; las dos reglas de la constancia que a veces importan pasan a un (i)."} -->
+<div class="wrap">
+<div class="page-head">
+  <div>
+    <h1>Joaquín Vesco Aparicio</h1>
+    <div class="headline"><span class="mono">20-44496243-8</span><span class="dot" aria-hidden="true">·</span><span>No aplica</span><span class="badge b-success">{{i:ok}}Activo</span></div>
+  </div>
+  <div class="actions-row"><a class="btn btn-primary btn-sm" href="#">{{i:pencil}}Editar</a><button class="btn btn-outline btn-sm" type="button">Desactivar cliente</button></div>
+</div>
+
+<section class="cut block" aria-labelledby="h-datos">
+  <h2 id="h-datos">Datos</h2>
+  <dl class="data">
+    <div><dt>Nombre o razón social</dt><dd>Joaquín Vesco Aparicio</dd></div>
+    <div><dt>CUIT</dt><dd class="mono">20-44496243-8</dd></div>
+    <div><dt>Condición frente al IVA</dt><dd>No aplica</dd></div>
+    <div><dt>Estado</dt><dd>Activo</dd></div>
+    <div><dt>Cargado el</dt><dd>15/12/2026</dd></div>
+  </dl>
+</section>
+
+<section class="block" aria-labelledby="h-clave">
+  <h2 id="h-clave"><span class="short">Clave fiscal de ARCA</span><span class="new">Clave fiscal</span></h2>
+  <div class="box">
+    <div class="row">
+      <span class="iconcirc ok">{{i:shield}}</span>
+      <div class="grow">
+        <b>Confirmada</b> <span class="short">· ARCA la aceptó el 15/12/2026 11:39</span><span class="new" style="color:var(--muted-foreground)">· 15/12/2026 11:39</span>
+        <p class="cut help">Se usa solo para entrar a ARCA en tus gestiones.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" type="button">{{i:shield}}Probar de nuevo</button>
+      <button class="btn btn-ghost btn-sm" type="button">{{i:key}}Cambiar clave</button>
+    </div>
+  </div>
+  <p class="cut note">La clave se guarda cifrada y no se puede ver. También se confirma sola en la primera gestión de este cliente.</p>
+</section>
+
+<section class="block" aria-labelledby="h-personas">
+  <h2 id="h-personas">Personas que representa</h2>
+  <div class="cut box dashed">
+    <div class="row" style="align-items:flex-start">
+      <span class="iconcirc">{{i:key}}</span>
+      <div class="grow">
+        <h3>Este cliente usa solo su propia persona</h3>
+        <p class="help" style="margin:4px 0 10px;max-width:480px">Las gestiones entran directo con su CUIT. Si también representa a un fideicomiso, una sucesión u otra persona, activá «Tiene relaciones además de la suya» al editar el cliente.</p>
+        <a class="btn btn-outline btn-sm" href="#">{{i:pencil}}Editar cliente</a>
+      </div>
+    </div>
+  </div>
+  <div class="new empty"><span>Solo su persona</span><a class="btn btn-outline btn-sm" href="#">{{i:pencil}}Editar</a></div>
+</section>
+
+<section class="block" aria-labelledby="h-constancia">
+  <h2 id="h-constancia">Constancia de inscripción {{info:<p>Te avisamos 7 días antes de que venza.</p><p>Solo se puede pedir para personas con «Sistema registral» delegado en ARCA.</p>}}</h2>
+  <p class="cut note" style="margin:-6px 0 12px">Es el PDF que ARCA imprime desde Sistema registral, con su vigencia. Te avisamos cuando falten 7 días para que venza.</p>
+  <div class="box">
+    <div class="row">
+      <div class="grow">
+        <div class="row" style="gap:8px"><b>Joaquín Vesco Aparicio</b><span class="mono">20-44496243-8</span><span class="badge b-outline">Propia</span></div>
+        <div class="row" style="gap:10px;margin-top:6px"><span class="badge b-queued">{{i:clock}}Nunca descargada</span><span class="cut help">Todavía no pedimos su constancia.</span></div>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button">Pedir constancia</button>
+    </div>
+  </div>
+  <p class="pop note">Mostramos «Monotributista» cuando marcaste así al cliente o cuando ARCA nos entregó la constancia de Opción - Monotributo. Solo se pueden pedir las personas que tienen el servicio “Sistema registral” delegado en ARCA.</p>
+  <p class="cut note">Guardamos los PDF hasta 90 días después de su vencimiento; después se eliminan, pero la vigencia queda registrada y podés pedir una nueva. Acá ves la última constancia de cada persona. Las anteriores siguen en el detalle de la gestión donde se descargaron. <a href="#">Ver gestiones</a></p>
+</section>
+
+<section class="block" aria-labelledby="h-ultimas">
+  <h2 id="h-ultimas"><span class="short">Últimas gestiones de este cliente</span><span class="new">Últimas gestiones</span></h2>
+  <div class="empty"><span class="short">Todavía no participó en ninguna gestión</span><span class="new">Sin gestiones todavía</span></div>
+</section>
+</div>

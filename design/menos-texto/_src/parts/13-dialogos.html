@@ -1,0 +1,159 @@
+<!--meta {"title":"13 · Diálogos y estados de relaciones","nav":"Clientes","crumbs":["Clientes","Diálogos de confirmación"],"tradeoff":"Cada diálogo queda en título + datos + la única consecuencia que no se adivina (bloqueo de clave, personas que dejan de ofrecerse, inactivo fuera de las gestiones). Se pierden las explicaciones de cómo entramos a ARCA, las pausas entre ingresos y quién decide si es monotributista."} -->
+<div class="wrap wide">
+<div class="page-head"><div><h1>Diálogos de confirmación</h1></div></div>
+
+<div class="dialogs">
+
+<section aria-label="Lanzar gestión">
+  <p class="dlg-label">Lanzar gestión (servicio)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px">{{i:shield}}</span>
+    <h3>¿Lanzar Constancia de inscripción?</h3>
+    <p class="cut">Vamos a <b>entrar a ARCA con la clave fiscal de cada cliente</b> elegido para imprimir sus constancias de inscripción.</p>
+    <dl>
+      <dt>Servicio</dt><dd>Constancia de inscripción</dd>
+      <dt>Qué obtenés</dt><dd><span class="short">1 PDF por persona; 2 si ARCA también ofrece la de Opción - Monotributo</span><span class="new">1 PDF por persona (2 si es monotributista)</span></dd>
+      <dt>Clientes</dt><dd>4</dd>
+      <dt>Personas</dt><dd>5</dd>
+      <dt class="cut">Trabajos</dt><dd class="cut">5 (uno por persona)</dd>
+      <dt>Duración estimada</dt><dd>8 a 15 minutos</dd>
+    </dl>
+    <ul class="help" style="margin:0;padding-left:18px">
+      <li class="cut"><b>Entramos de a un cliente por vez,</b> con una pausa de 45 a 120 segundos entre ingresos para no saturar a ARCA.</li>
+      <li class="cut"><b>ARCA valida si alguien es monotributista:</b> si lo confirma, bajamos la de Opción - Monotributo y también la de Inscripción cuando ARCA la ofrece; si no, solo la de Inscripción. Si lo marcado no coincide con ARCA, te avisamos en la gestión.</li>
+      <li class="cut">Las claves se usan solo para entrar y nunca se muestran.</li>
+      <li>Podés cerrar esta pantalla: la gestión sigue en segundo plano y la ves en Gestiones.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" type="button">{{i:play}}Lanzar gestión</button></div>
+  </div>
+</section>
+
+<section aria-label="Gestión lanzada">
+  <p class="dlg-label">Gestión lanzada</p>
+  <div class="dialog">
+    <span class="iconcirc ok" style="margin-bottom:10px">{{i:ok}}</span>
+    <h3>Gestión lanzada</h3>
+    <p class="short">Esto no es instantáneo: va a tardar <b>8 a 15 minutos</b>. Podés cerrar esta pantalla y volver cuando quieras.</p>
+    <p class="new">Tarda <b>8 a 15 minutos</b>. Podés cerrar esta pantalla.</p>
+    <div class="tablebox"><table><tbody>
+      <tr><td><b>María Laura Gómez</b><br><span class="mono">27-30458211-4</span></td><td style="text-align:right"><span class="badge b-queued" style="white-space:nowrap">{{i:clock}}En cola</span></td></tr>
+      <tr><td><b>Sucesión de Ana Ferreyra</b><br><span class="help"><span class="mono">20-12345678-9</span> · representado por Jorge Ferreyra</span></td><td style="text-align:right"><span class="badge b-queued" style="white-space:nowrap">{{i:clock}}En cola</span></td></tr>
+      <tr><td colspan="2" class="help">y 3 más en cola</td></tr>
+    </tbody></table></div>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cerrar</button><a class="btn btn-primary btn-sm" href="#">Ver la gestión</a></div>
+  </div>
+</section>
+
+<section aria-label="Probar clave">
+  <p class="dlg-label">Probar clave (ficha)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px">{{i:shield}}</span>
+    <h3>¿Probar la clave en ARCA?</h3>
+    <p class="cut">Vamos a entrar a ARCA una vez con el CUIT y la clave de <b>Ricardo Sosa</b>.</p>
+    <ul class="help" style="margin:0;padding-left:18px">
+      <li class="short">Puede tardar hasta 2 minutos: esperamos entre ingresos para que ARCA no nos tome como un robot.</li>
+      <li class="new">Puede tardar hasta 2 minutos.</li>
+      <li>Muchos intentos seguidos pueden hacer que ARCA bloquee la clave.</li>
+      <li class="cut">Podés seguir usando la app mientras tanto.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" type="button">Probar clave</button></div>
+  </div>
+</section>
+
+<section aria-label="Actualizar relaciones">
+  <p class="dlg-label">Actualizar relaciones (ficha)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px">{{i:users}}</span>
+    <h3>¿Actualizar las relaciones? {{info:<p>Solo lee: no cambia ni revoca nada en ARCA.</p>}}</h3>
+    <p class="cut">Vamos a entrar a ARCA una vez con la clave de <b>Jorge Ferreyra</b> y leer a quién representa.</p>
+    <ul class="help" style="margin:0;padding-left:18px">
+      <li class="short">Puede tardar hasta 2 minutos: esperamos entre ingresos para que ARCA no nos tome como un robot.</li>
+      <li class="new">Puede tardar hasta 2 minutos.</li>
+      <li class="pop">Solo lee: no cambia ni revoca nada en ARCA.</li>
+      <li>Las personas que ARCA ya no lista dejan de ofrecerse en las gestiones.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" type="button">Actualizar relaciones</button></div>
+  </div>
+</section>
+
+<section aria-label="Pedir constancia">
+  <p class="dlg-label">Pedir constancia (ficha)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px">{{i:shield}}</span>
+    <h3>¿Pedir una constancia nueva?</h3>
+    <p class="cut">Vamos a <b>entrar a ARCA con la clave fiscal de María Laura Gómez</b> para imprimir la constancia de inscripción de María Laura Gómez.</p>
+    <ul class="help" style="margin:0;padding-left:18px">
+      <li class="cut">Si es monotributista, bajamos la de Opción - Monotributo (y la de Inscripción si ARCA la ofrece).</li>
+      <li class="short">Se lanza como una gestión: la ves en Gestiones y, cuando termina, la constancia nueva aparece acá.</li>
+      <li class="new">Se lanza como una gestión.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" type="button">Pedir constancia</button></div>
+  </div>
+</section>
+
+<section aria-label="Reintentar">
+  <p class="dlg-label">Reintentar (gestión)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px">{{i:refresh}}</span>
+    <h3>¿Reintentar los trabajos fallidos?</h3>
+    <p class="short">Vamos a volver a correr solo estos trabajos. Los que ya están listos no se tocan.</p>
+    <p class="new">Los listos no se tocan.</p>
+    <ul class="help" style="margin:0;padding-left:18px">
+      <li class="short">Vuelve a esperar su turno: puede tardar unos minutos.</li>
+      <li class="new">Puede tardar unos minutos.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" type="button">Reintentar</button></div>
+  </div>
+</section>
+
+<section aria-label="Desactivar cliente">
+  <p class="dlg-label">Desactivar cliente (ficha)</p>
+  <div class="dialog">
+    <span class="iconcirc" style="margin-bottom:10px;background:var(--status-failed-bg);color:var(--status-failed)">{{i:alert}}</span>
+    <h3>¿Desactivar a Ricardo Sosa?</h3>
+    <p class="short">Los clientes inactivos no aparecen al elegir clientes para una gestión. Podés reactivarlo cuando quieras.</p>
+    <p class="new">No va a aparecer al lanzar gestiones.</p>
+    <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button">Cancelar</button><button class="btn btn-primary btn-sm" style="background:var(--status-failed);border-color:var(--status-failed);color:var(--card)" type="button">Desactivar cliente</button></div>
+  </div>
+</section>
+
+</div>
+
+<section class="block" aria-labelledby="h-rel" style="margin-top:28px;border-top:1px solid var(--border)">
+  <h2 id="h-rel">Personas que representa: estados</h2>
+  <div class="dialogs">
+    <div>
+      <p class="dlg-label">Nunca leídas</p>
+      <div class="box dashed">
+        <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:users}}</span><div class="grow">
+          <h3><span class="short">Todavía no leímos las relaciones de este cliente</span><span class="new">Sin leer todavía</span></h3>
+          <p class="cut help" style="margin-top:4px">Marcaste que tiene relaciones además de la suya. Entramos a ARCA con su clave, leemos a quién representa y las guardamos acá. Mientras tanto, las gestiones usan solo su propia persona.</p>
+        </div><button class="btn btn-outline btn-sm" type="button">{{i:refresh}}Leer relaciones de ARCA</button></div>
+      </div>
+    </div>
+    <div>
+      <p class="dlg-label">ARCA no devolvió a nadie</p>
+      <div class="box dashed">
+        <div class="row" style="align-items:flex-start"><span class="iconcirc">{{i:info}}</span><div class="grow">
+          <h3><span class="short">ARCA no devolvió otras personas para esta clave</span><span class="new">ARCA no devolvió otras personas</span> {{info:<p>Revisá que la relación esté aceptada en ARCA.</p>}}</h3>
+          <p class="help" style="margin-top:4px"><span class="cut">Las gestiones van a usar solo la persona del cliente.</span> <span class="pop">Si esperabas ver alguna, revisá en ARCA que la relación esté aceptada y volvé a actualizar.</span> <span class="cut">Si no representa a nadie, podés desmarcar «Tiene relaciones» en Editar.</span></p>
+        </div></div>
+      </div>
+    </div>
+    <div>
+      <p class="dlg-label">Lista leída: titular y representada sin Mis Comprobantes</p>
+      <div class="tablebox"><table><tbody>
+        <tr><td><div class="row" style="gap:8px"><b>Jorge Ferreyra</b><span class="mono">20-12345678-9</span><span class="badge b-outline">Titular</span></div><p class="cut help" style="margin-top:4px">Entra con su propia clave. Siempre está disponible en las gestiones.</p></td></tr>
+        <tr><td><div class="row" style="gap:8px"><b>Sucesión de Ana Ferreyra</b><span class="mono">27-05123456-2</span><span class="badge b-outline">Representada</span><span class="new badge b-queued">{{i:lock}}Sin Mis Comprobantes</span></div>
+          <div class="row" style="gap:6px;margin-top:8px"><span class="badge b-outline">Sistema registral</span><span class="badge b-outline">CCMA</span></div>
+          <p class="short help" style="margin-top:6px">No tiene el servicio Mis Comprobantes: no se ofrece en esa gestión.</p></td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <p class="dlg-label">Leyendo / clave rechazada</p>
+      <div class="box" style="margin-bottom:10px"><div class="row"><span class="iconcirc">{{i:spin}}</span><div class="grow"><b>Leyendo relaciones en ARCA</b><p class="cut help">Puede tardar hasta 2 minutos. Podés seguir usando la app: te avisamos cuando termine.</p></div></div></div>
+      <p class="help">Actualizar relaciones necesita una clave aceptada por ARCA. Cambiá la clave primero.</p>
+    </div>
+  </div>
+</section>
+</div>

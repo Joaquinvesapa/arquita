@@ -31,7 +31,6 @@ export default async function EditClientPage({
         cuit: formatCuit(client.cuit),
         ivaCondition: client.ivaCondition,
         active: client.active,
-        loadedOn: formatDate(client.createdAt),
         hasRelations: client.hasRelations,
         relationsSyncedAt: client.relationsSyncedAt ? formatDate(client.relationsSyncedAt) : null,
         relationsCount: otherPeople(client.cuit, relations?.representees ?? []).length,

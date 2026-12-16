@@ -196,6 +196,17 @@ Numbers in tables and counters use tabular figures (`tabular-nums`). Scale: disp
 | `AlertDialog` overlay & content | `tw-animate-css` (`fade-in-0`/`fade-out-0`, `zoom-in-95`)                     | Modal entrance and exit                            | `packages/ui/src/components/alert-dialog.tsx` |
 | `prefers-reduced-motion: reduce`| `transition: none !important`; `.animate-spin { animation: none !important }` | Disables drawer/scrim transitions and spin motion  | `packages/ui/src/styles/globals.css`          |
 
+## Copy rules
+
+Owner: `docs/design-system.md#ui-copy-less-text`. Every artboard follows it:
+
+- Show labels, values, states and actions. If the accountant can still act without a mistake after a text is deleted, delete it.
+- Delete text that repeats the title, a badge or a value, or explains internals (encryption, retention, sync, ARCA rules).
+- Occasionally useful info goes in an `(i)` info popover next to what it explains.
+- Keep helper text only when it prevents a mistake or a consequence the user cannot infer: one line, next to its element.
+- No page subtitles that restate the title, no callout panels describing a service, no footnote paragraphs.
+- Status = badge (icon + text), never badge + a sentence saying the same. Empty state = one line + action.
+
 ## Component rules
 
 - **Button** (`packages/ui/src/components/button.tsx`): variants `default|destructive|outline|secondary|ghost|link`; sizes `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg`; `default` hovers with `--primary-hover`; `outline` uses `--input` border on `--card`; `destructive` uses `--destructive` + `--destructive-foreground`.
@@ -204,6 +215,8 @@ Numbers in tables and counters use tabular figures (`tabular-nums`). Scale: disp
 - **Input** (`packages/ui/src/components/input.tsx`): `h-9`, `rounded-md`, `--input` border, `--card` background, `focus-visible` with `--ring` (`ring-[3px] ring-ring/50`), `aria-invalid` with `--destructive` border and visible error text.
 - **Separator** (`packages/ui/src/components/separator.tsx`): 1px `--border` line (`horizontal` or `vertical`).
 - **AlertDialog** (`packages/ui/src/components/alert-dialog.tsx`): `--scrim` overlay, `440px` `--card` dialog, `rounded-xl`, optional circular `AlertDialogIcon` (`bg-status-failed-bg text-status-failed`), `h2` serif title.
+- **InfoPopover** (`packages/ui/src/components/popover.tsx`): 24px round `(i)` trigger in `--muted-foreground`, hover/open `--accent`; content `w-72`, `rounded-xl`, `--border-strong` border, `--popover` background, 14px text, fade in/out.
+- **BackLink** (`apps/app/src/components/back-link.tsx`): nested pages only; icon-only `ArrowLeft`, 36px, `rounded-md`, `--muted-foreground`, hover `--accent`, `--ring` focus; left of the page title, links to the parent route; `aria-label`/`title` "Volver a <parent>". Top-level pages have none.
 - **Toaster** (`packages/ui/src/components/sonner.tsx`): Sonner styled with the same tokens.
 - **Icons** (`packages/ui/src/components/icons.tsx`): Lucide with `stroke-width: 1.5` (`.lucide` base rule). Status badges use `stroke-width: 2` on `14px` icons.
 - **Sidebar** (`packages/ui/src/components/sidebar.tsx`): 248px column always open on desktop inside a single centered frame (`max-width: calc(50vw + 640px)`: side space is half of viewport − 1280px). Brand and navigation sit on `--background` with no box; top bar and main form one `--card` sheet with a `--border` and rounded corners, 8px from the frame edges. Hover `--accent`; active item `--card` with an inset 1px `--border` and the `--sidebar-primary` mark. Below 1024px it is a left drawer on `--background` opened from a "Menú" button. Reference: `design/sidebar-transparente/03-navegacion-sobre-el-fondo.html`.

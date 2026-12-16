@@ -292,8 +292,6 @@
     border-radius: calc(var(--radius) + 4px);
     background: var(--sidebar-primary);
     color: var(--sidebar-primary-foreground);
-    font-size: 18px;
-    font-style: italic;
   }
 
   .sb-nav {

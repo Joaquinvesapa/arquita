@@ -1,0 +1,59 @@
+<!--meta {"title":"12 · Gestiones: historial","nav":"Gestiones","crumbs":["Gestiones"],"tradeoff":"Sin subtítulo ni párrafos en los estados vacíos: el historial arranca con los filtros. Se pierde la aclaración de que ARCA se consulta de a un cliente por vez y el orden «Más recientes primero», que se ve en la columna Lanzada."} -->
+<div class="wrap wide">
+<div class="page-head">
+  <div>
+    <h1>Gestiones</h1>
+    <p class="cut sub">Historial de corridas ejecutadas desde Servicios. Entramos a ARCA de a un cliente por vez.</p>
+  </div>
+  <a class="btn btn-outline btn-sm" href="#">{{i:file}}Ir a Servicios</a>
+</div>
+
+<div class="row" style="gap:10px;margin-top:8px">
+  <input class="input" style="flex:1;min-width:220px" type="search" placeholder="Buscar por servicio, cliente, CUIT o período…" aria-label="Buscar corridas por servicio, cliente, CUIT o período">
+  <select class="input" style="width:auto" aria-label="Filtrar por servicio"><option>Todos los servicios</option></select>
+</div>
+<div class="row" style="gap:6px;margin-top:12px">
+  <button class="chip" type="button" aria-pressed="true">Todas <span class="n">5</span></button>
+  <button class="chip" type="button" aria-pressed="false">En curso <span class="n">1</span></button>
+  <button class="chip" type="button" aria-pressed="false">En cola <span class="n">0</span></button>
+  <button class="chip" type="button" aria-pressed="false">Completadas <span class="n">3</span></button>
+  <button class="chip" type="button" aria-pressed="false">Con errores <span class="n">1</span></button>
+</div>
+<p class="help" style="margin:12px 0 10px"><span class="short">Mostrando 5 de 5 corridas · Más recientes primero</span><span class="new">5 de 5 corridas</span></p>
+
+<div class="tablebox">
+<table>
+  <thead><tr><th>Servicio</th><th>Lanzada</th><th>Alcance / Período</th><th>Progreso</th><th>Estado</th><th aria-label="Acción"></th></tr></thead>
+  <tbody>
+    <tr><td><a class="link" href="#">Mis Comprobantes</a><span class="help" style="display:block">Emitidos y recibidos · 12 clientes</span></td><td class="mono">15/12/2026 10:40</td><td class="mono">01/11/2026 – 30/11/2026</td><td><div style="height:6px;border-radius:999px;background:var(--secondary);overflow:hidden;min-width:130px"><div style="width:40%;height:100%;background:var(--primary)"></div></div><small class="help">6 de 15 trabajos</small></td><td><span class="badge b-running">{{i:spin}}En curso</span></td><td><a class="btn btn-outline btn-sm" href="#">Ver corrida</a></td></tr>
+    <tr><td><a class="link" href="#">Constancia de inscripción</a><span class="help" style="display:block"><span class="short">PDF oficial · 4 clientes</span><span class="new">4 clientes</span></span></td><td class="mono">14/12/2026 09:12</td><td class="mono">Sin período</td><td><div style="height:6px;border-radius:999px;background:var(--secondary);overflow:hidden"><div style="width:60%;height:100%;background:var(--status-failed)"></div></div><small class="help">3 de 5 trabajos · 2 con error</small></td><td><span class="badge b-failed" style="white-space:nowrap">{{i:alert}}Terminó con fallas</span></td><td><a class="btn btn-outline btn-sm" href="#">Ver corrida</a></td></tr>
+    <tr><td><a class="link" href="#">Datos registrales</a><span class="help" style="display:block"><span class="short">PDF oficial · 3 clientes</span><span class="new">3 clientes</span></span></td><td class="mono">02/12/2026 16:05</td><td class="mono">Sin período</td><td><div style="height:6px;border-radius:999px;background:var(--secondary);overflow:hidden"><div style="width:100%;height:100%;background:var(--status-success)"></div></div><small class="help">3 de 3 trabajos</small></td><td><span class="badge b-success">{{i:ok}}Completada</span></td><td><a class="btn btn-outline btn-sm" href="#">Ver corrida</a></td></tr>
+    <tr><td><a class="link" href="#">Mis Comprobantes</a><span class="help" style="display:block">Recibidos · 8 clientes</span></td><td class="mono">01/12/2026 08:30</td><td class="mono">01/10/2026 – 31/10/2026</td><td><div style="height:6px;border-radius:999px;background:var(--secondary);overflow:hidden"><div style="width:100%;height:100%;background:var(--status-success)"></div></div><small class="help">9 de 9 trabajos</small></td><td><span class="badge b-success">{{i:ok}}Completada</span></td><td><a class="btn btn-outline btn-sm" href="#">Ver corrida</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<section class="block" aria-labelledby="h-vacio" style="margin-top:28px;border-top:1px solid var(--border)">
+  <h2 id="h-vacio">Estados vacíos</h2>
+  <div class="dialogs">
+    <div>
+      <p class="dlg-label">Sin gestiones</p>
+      <div class="box dashed short" style="text-align:center;padding:36px 24px">
+        <span class="iconcirc" style="margin:0 auto 8px">{{i:history}}</span>
+        <h3 style="font:600 20px/1.3 var(--font-serif)">Todavía no lanzaste ninguna gestión</h3>
+        <p class="help" style="margin:8px auto 14px;max-width:50ch">Elegí un servicio en el catálogo de <b>Servicios</b>, configurá los clientes y lanzá tu primera corrida. Acá vas a poder seguir el avance y descargar los archivos listos.</p>
+        <a class="btn btn-primary" href="#">Explorar servicios</a>
+      </div>
+      <div class="new empty"><span>Sin gestiones todavía</span><a class="btn btn-primary btn-sm" href="#">Explorar servicios</a></div>
+    </div>
+    <div>
+      <p class="dlg-label">Filtro sin resultados</p>
+      <div class="box dashed" style="text-align:center;padding:32px 24px">
+        <h3 style="font:600 19px/1.3 var(--font-serif)">Sin corridas que coincidan</h3>
+        <p class="cut help" style="margin:8px auto 0;max-width:48ch">Probá ajustando el filtro de servicio o estado, o limpiá la búsqueda para ver todo el historial.</p>
+        <button class="btn btn-outline btn-sm" style="margin-top:14px" type="button">Limpiar filtros</button>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
