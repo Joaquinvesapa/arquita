@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "03-lanzar-desde-el-panel.html",
+  "handoffs": {
+    "03-lanzar-desde-el-panel.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-16T04:05:29.751Z",
+      "startedAt": "2026-12-16T04:05:33.939Z",
+      "implementedAt": "2026-12-16T04:10:19.883Z",
+      "note": "Implementado en feat/home-dashboard (worktree ../arquita-dashboard). «Archivos generados» pasó a «Trabajos completados» porque la retención borra archivos."
+    }
+  }
+}
