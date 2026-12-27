@@ -86,4 +86,22 @@ describe.skipIf(!pagesEnabled)("Mis Comprobantes pages (database)", () => {
     expect(await pages.detailPage(run, "fail")).toMatchSnapshot("failures");
     expect(await pages.historyRow(run)).toMatchSnapshot("history");
   });
+
+  it("sends a person without the service to the relations, like the other gestiones", async () => {
+    const run = await pages.seedRun({
+      operation: "mis-comprobantes",
+      params,
+      jobs: [
+        {
+          client: "bruno",
+          status: "FAILED",
+          error: "La persona no tiene habilitado el servicio en ARCA",
+          errorCode: "SERVICE_NOT_ENABLED",
+        },
+      ],
+    });
+    const detail = await pages.detailPage(run);
+    expect(detail).toContain("[Ir a las relaciones](/clientes/bruno)");
+    expect(detail).toContain("1 no se reintenta: corregí su clave o sus relaciones.");
+  });
 });

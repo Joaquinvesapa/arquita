@@ -90,11 +90,6 @@ export interface GestionServer {
   holdsService: (services: readonly string[]) => boolean;
   /** The refusal when someone chosen cannot be used. */
   badPerson: string;
-  /**
-   * Its failures are advised by their message only, not by their code. Only Mis Comprobantes,
-   * which is older than the codes.
-   */
-  adviceByMessage?: true;
   readSent: (sent: Record<string, unknown>) => SentParams;
   /** How the lists describe a run, from its stored params. */
   describeRun: (params: unknown, clientsCount: number) => RunTexts;
