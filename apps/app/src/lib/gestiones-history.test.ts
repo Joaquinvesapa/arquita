@@ -1,29 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { makeRun } from "../test/history-run.ts";
 import {
   countHistoryStatuses,
   filterGestionesHistory,
-  historyDetail,
   historyStatusOf,
   parseServiceFilter,
   resolveNuevaGestionRedirect,
   type HistoryItemInput,
 } from "./gestiones-history.ts";
-
-function makeRun(over: Partial<HistoryItemInput> = {}): HistoryItemInput {
-  return {
-    id: "r1",
-    operationId: "mis-comprobantes",
-    operationLabel: "Descargar Mis Comprobantes",
-    dateFrom: "2026-11-01",
-    dateTo: "2026-11-30",
-    kinds: ["emitidos", "recibidos"],
-    state: "completed",
-    queued: false,
-    searchText: "Alimentos del Sur S.A. 30714829104 30-71482910-4",
-    ...over,
-  };
-}
 
 describe("historyStatusOf", () => {
   it("separates queued runs from active running ones and groups partial with failed", () => {
@@ -116,55 +101,5 @@ describe("parseServiceFilter and resolveNuevaGestionRedirect", () => {
     expect(resolveNuevaGestionRedirect(["constancia-inscripcion"], valid)).toBe(
       "/servicios/constancia-inscripcion",
     );
-  });
-});
-
-describe("history of Datos registrales", () => {
-  const items: HistoryItemInput[] = [
-    makeRun({ id: "m1" }),
-    makeRun({
-      id: "d1",
-      operationId: "datos-registrales",
-      operationLabel: "Descargar datos registrales",
-      dateFrom: "",
-      dateTo: "",
-      kinds: [],
-      searchText: "Constructora Litoral S.A. 30709441238",
-    }),
-  ];
-
-  const ids = (query: string) =>
-    filterGestionesHistory({ items, query, service: "all", status: "all" }).map((x) => x.id);
-
-  it("finds the run by its title and by «PDF oficial», like the constancia", () => {
-    expect(ids("datos registrales")).toEqual(["d1"]);
-    expect(ids("pdf oficial")).toEqual(["d1"]);
-  });
-});
-
-describe("CCMA in the history (design/ccma)", () => {
-  const ccma = makeRun({
-    id: "r9",
-    operationId: "ccma",
-    operationLabel: "CCMA: cuenta corriente de monotributistas y autónomos",
-    dateFrom: "",
-    dateTo: "",
-    kinds: [],
-    ccma: { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx", "pdf"] },
-  });
-
-  it("describes the run by its outputs, like the others by what they get", () => {
-    expect(historyDetail(ccma, 2)).toBe("Excel + PDF de ARCA · 2 clientes");
-    expect(historyDetail(makeRun({ kinds: ["emitidos"] }), 1)).toBe("Emitidos · 1 cliente");
-    expect(historyDetail(makeRun({ operationId: "datos-registrales" }), 3)).toBe("3 clientes");
-  });
-
-  it("is found by its period and its outputs", () => {
-    const items = [makeRun(), ccma];
-    const find = (query: string) =>
-      filterGestionesHistory({ items, query, service: "all", status: "all" }).map((i) => i.id);
-    expect(find("01/2026")).toEqual(["r9"]);
-    expect(find("pdf de arca")).toEqual(["r9"]);
-    expect(find("CCMA")).toEqual(["r9"]);
   });
 });

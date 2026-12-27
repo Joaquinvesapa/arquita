@@ -1,8 +1,4 @@
-import {
-  CCMA_OPERATION_ID,
-  CONSTANCIA_OPERATION_ID,
-  DATOS_REGISTRALES_OPERATION_ID,
-} from "./gestion-states.ts";
+import { gestionMeta } from "../gestiones/metas.ts";
 
 /**
  * Copy for files removed by the retention cleanup, as approved in
@@ -25,30 +21,5 @@ export interface FilesDeletedCallout {
 
 /** Run-level callout of a gestión that has jobs with deleted files. */
 export function filesDeletedCallout(operationId: string): FilesDeletedCallout {
-  if (operationId === CONSTANCIA_OPERATION_ID) {
-    return {
-      title: "Los PDF de esta gestión ya se eliminaron",
-      body: "Pedí una nueva desde la ficha del cliente.",
-      link: { label: "Ir a Clientes", href: "/clientes" },
-    };
-  }
-  if (operationId === DATOS_REGISTRALES_OPERATION_ID) {
-    return {
-      title: "Los archivos de esta gestión ya se eliminaron",
-      body: "Volvé a lanzar la gestión desde Servicios.",
-      link: { label: "Ir a Servicios", href: "/servicios" },
-    };
-  }
-  if (operationId === CCMA_OPERATION_ID) {
-    return {
-      title: "Los archivos de esta gestión ya se eliminaron",
-      body: "Volvé a lanzar la gestión desde Servicios.",
-      link: { label: "Ir a Servicios", href: "/servicios" },
-    };
-  }
-  return {
-    title: "Los archivos de esta gestión ya se eliminaron",
-    body: "Volvé a lanzar la gestión desde Gestiones.",
-    link: { label: "Ir a Gestiones", href: "/gestiones" },
-  };
+  return gestionMeta(operationId).filesDeleted;
 }

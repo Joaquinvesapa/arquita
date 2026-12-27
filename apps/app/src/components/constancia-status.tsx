@@ -6,7 +6,7 @@ import {
   CONSTANCIA_STATUS_LABELS,
   constanciaNote,
   type PersonConstancia,
-} from "@/lib/gestion-states";
+} from "@/gestiones/constancia-inscripcion/vigencia";
 
 /** Vigente / Vence pronto / Vencida / Nunca descargada: always icon + text, never color alone. */
 export function ConstanciaStatusBadge({ constancia }: { constancia: PersonConstancia }) {

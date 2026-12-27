@@ -10,6 +10,7 @@ import * as React from "react";
 
 import { ProgressBar } from "@/components/gestion-status";
 import { ServiceIcon } from "@/components/service-icon";
+import type { ServiceIconName } from "@/gestiones/types";
 import {
   filterAndPartitionServices,
   isPinnedStorageKey,
@@ -19,7 +20,6 @@ import {
   togglePinnedId,
   writePinnedServices,
   type ServiceCatalogItem,
-  type ServiceIconName,
 } from "@/lib/services-catalog";
 
 export interface RunningRunSummary {

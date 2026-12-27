@@ -1,16 +1,10 @@
 // Pure filtering and status grouping helpers for the /gestiones run history and redirects.
 // Keep free of @arquita/arca imports so client components can import it safely.
+import type { CcmaOutputChoice } from "../gestiones/ccma/run.ts";
+import { gestionMeta, operationTitle } from "../gestiones/metas.ts";
+import type { RunSummary, RunTexts } from "../gestiones/types.ts";
 import type { Kind } from "./gestion-form.ts";
-import {
-  ccmaOutputsLabel,
-  ccmaPeriodText,
-  isoToDisplay,
-  type CcmaOutputChoice,
-  isRegistralOperation,
-  kindsLabel,
-  operationTitle,
-  type OverallState,
-} from "./gestion-states.ts";
+import { clientsText, type OverallState } from "./gestion-states.ts";
 
 export type HistoryStatus = "running" | "queued" | "completed" | "failed";
 export type HistoryStatusFilter = "all" | HistoryStatus;
@@ -24,22 +18,26 @@ export interface HistoryItemInput {
   kinds: Kind[];
   state: OverallState;
   queued: boolean;
+  /** Distinct clients included in this run. */
+  clientsCount: number;
   searchText: string;
   /** CCMA runs only: their period (YYYY-MM) and outputs. */
   ccma?: { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null;
 }
 
+/** How the lists describe a run: what it gets, its period and its scope. */
+export function runTexts(run: RunSummary & { operationId: string }): RunTexts {
+  return gestionMeta(run.operationId).describeRun(run);
+}
+
 /** The history row's second line: what the run gets and its clients. */
 export function historyDetail(
-  item: Pick<HistoryItemInput, "operationId" | "kinds" | "ccma">,
+  item: Omit<RunSummary, "clientsCount"> & { operationId: string },
   clientsCount: number,
 ): string {
-  const clients = `${clientsCount} ${clientsCount === 1 ? "cliente" : "clientes"}`;
-  if (item.ccma) {
-    return `${ccmaOutputsLabel(item.ccma.outputs)} · ${clients}`;
-  }
-  if (isRegistralOperation(item.operationId)) return clients;
-  return `${kindsLabel(item.kinds)} · ${clients}`;
+  const { gets } = runTexts({ ...item, clientsCount });
+  const clients = clientsText(clientsCount);
+  return gets === null ? clients : `${gets} · ${clients}`;
 }
 
 /** Maps a run's overall state + queued flag into the history filter buckets. */
@@ -98,16 +96,9 @@ export function filterGestionesHistory<T extends HistoryItemInput>({
     if (!q) return true;
 
     const title = operationTitle(item.operationId, item.operationLabel);
-    const period = item.dateFrom
-      ? `${isoToDisplay(item.dateFrom)} ${isoToDisplay(item.dateTo)}`
-      : "";
-    const detail = item.ccma
-      ? `${ccmaOutputsLabel(item.ccma.outputs)} ${ccmaPeriodText(item.ccma.periodFrom, item.ccma.periodTo)}`
-      : isRegistralOperation(item.operationId)
-        ? "PDF oficial"
-        : kindsLabel(item.kinds);
+    const [period, gets] = runTexts(item).search;
     const haystack = normalize(
-      `${title} ${item.operationLabel} ${period} ${detail} ${item.searchText}`,
+      `${title} ${item.operationLabel} ${period} ${gets} ${item.searchText}`,
     );
     if (haystack.includes(q)) return true;
     return qDigits.length >= 3 && digitsOnly(item.searchText).includes(qDigits);

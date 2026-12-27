@@ -10,16 +10,12 @@ import * as React from "react";
 
 import { OverallBadge, ProgressBar, progressTone } from "@/components/gestion-status";
 import type { Kind } from "@/lib/gestion-form";
-import {
-  ccmaPeriodText,
-  isoToDisplay,
-  type OverallState,
-  type RunProgress,
-} from "@/lib/gestion-states";
+import type { OverallState, RunProgress } from "@/lib/gestion-states";
 import {
   countHistoryStatuses,
   filterGestionesHistory,
   historyDetail,
+  runTexts,
   type HistoryItemInput,
   type HistoryStatusFilter,
 } from "@/lib/gestiones-history";
@@ -237,11 +233,7 @@ export function GestionesHistory({
                           {g.launchedAt}
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
-                          {g.ccma
-                            ? ccmaPeriodText(g.ccma.periodFrom, g.ccma.periodTo)
-                            : g.dateFrom
-                              ? `${isoToDisplay(g.dateFrom)} – ${isoToDisplay(g.dateTo)}`
-                              : "Sin período"}
+                          {runTexts(g).period ?? "Sin período"}
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="flex min-w-[130px] flex-col gap-1.5">
