@@ -38,7 +38,7 @@ export const CCMA_SERVICE_NAME =
 /** The people of the tests, by the name the tests use. */
 export const CUIT = {
   ana: "20284561237",
-  /** Represented by Ana, with every service. */
+  /** Represented by Ana, with every service a gestión needs. */
   aromos: "30715984326",
   /** Represented by Ana, with none of the services a gestión needs. */
   hugo: "30716200154",
@@ -93,7 +93,8 @@ async function catalogPage(): Promise<ReactNode> {
   return Page();
 }
 
-export function gestionPages() {
+/** `services`: the ones a gestión needs that Los Aromos does not hold yet, as ARCA writes them. */
+export function gestionPages({ services = [] }: { services?: string[] } = {}) {
   const suffix = randomUUID().slice(0, 8);
   const userId = `gp-${suffix}`;
   const id = (name: string) => `${name}-${suffix}`;
@@ -132,7 +133,7 @@ export function gestionPages() {
           {
             cuit: CUIT.aromos,
             name: "Fideicomiso Los Aromos",
-            services: ["Mis Comprobantes", "Sistema Registral", CCMA_SERVICE_NAME],
+            services: ["Mis Comprobantes", "Sistema Registral", CCMA_SERVICE_NAME, ...services],
           },
           { cuit: CUIT.hugo, name: "Sucesión de Hugo", services: ["Libro de IVA Digital"] },
         ],

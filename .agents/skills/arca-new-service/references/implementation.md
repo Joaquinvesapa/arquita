@@ -40,6 +40,8 @@ does not need a line.
   run for every gestión: `server.ts` only answers its questions.
 - Two gestiones that share an ARCA service share a piece (`sistema-registral*.ts`), never an `if`
   by id.
+- In its page and launch tests, `gestionPages({ services: ["<service>"] })` gives its service to a
+  represented person.
 - The database tests are skipped without `CLIENTS_DB_TEST=1` and `DATABASE_URL` (a scratch
   database, never the dev one).
 
