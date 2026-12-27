@@ -2,6 +2,7 @@ import { CCMA_MESSAGES, CCMA_MIN_PERIOD, ccmaPeriodPresets } from "@arquita/arca
 
 import type { GestionScreens } from "../types.ts";
 import { ccma } from "./meta.ts";
+import { CcmaResults } from "./results.tsx";
 import { CcmaSetup } from "./setup.tsx";
 
 export const ccmaScreens: GestionScreens = {
@@ -22,4 +23,5 @@ export const ccmaScreens: GestionScreens = {
       }}
     />
   ),
+  results: (props) => <CcmaResults {...props} />,
 };

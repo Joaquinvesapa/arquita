@@ -2,11 +2,8 @@ import { Badge } from "@arquita/ui/components/badge";
 import { CircleX, Clock, TriangleAlert } from "@arquita/ui/components/icons";
 
 import { CircleCheckIcon } from "@/components/gestion-icons";
-import {
-  CONSTANCIA_STATUS_LABELS,
-  constanciaNote,
-  type PersonConstancia,
-} from "@/gestiones/constancia-inscripcion/vigencia";
+
+import { CONSTANCIA_STATUS_LABELS, constanciaNote, type PersonConstancia } from "./vigencia.ts";
 
 /** Vigente / Vence pronto / Vencida / Nunca descargada: always icon + text, never color alone. */
 export function ConstanciaStatusBadge({ constancia }: { constancia: PersonConstancia }) {

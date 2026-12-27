@@ -1,29 +1,14 @@
 import "server-only";
 import { buenosAiresToday, getOperation } from "@arquita/arca";
-import { CCMA_KINDS, ccmaMonthCount } from "@arquita/arca/operations/ccma";
-import { DATOS_REGISTRALES_PDF_KIND } from "@arquita/arca/operations/datos-registrales";
-import { prisma, Prisma } from "@arquita/db";
+import { prisma, Prisma, type IvaCondition } from "@arquita/db";
 import { z } from "zod";
 
-import { CCMA_OPERATION_ID } from "../gestiones/ccma/meta.ts";
-import { ccmaJobState, type CcmaOutputChoice } from "../gestiones/ccma/run.ts";
-import { readParams as readCcmaParams } from "../gestiones/ccma/server.ts";
-import { CONSTANCIA_OPERATION_ID } from "../gestiones/constancia-inscripcion/meta.ts";
-import { constanciaMismatch } from "../gestiones/constancia-inscripcion/vigencia.ts";
-import { DATOS_REGISTRALES_OPERATION_ID } from "../gestiones/datos-registrales/meta.ts";
-import { readParams } from "../gestiones/mis-comprobantes/server.ts";
 import { gestionServer, gestionServers } from "../gestiones/servers.ts";
 import type { GestionServer, RunTexts } from "../gestiones/types.ts";
 import type { EnqueueOperationJob } from "./credential-checks.ts";
 import { credentialStatus } from "./credential-status.ts";
 import { formatCuit } from "./cuit.ts";
-import {
-  BLOCK_MESSAGES,
-  blockReason,
-  buildPersons,
-  type Kind,
-  type FormClient,
-} from "./gestion-form.ts";
+import { BLOCK_MESSAGES, blockReason, buildPersons, type FormClient } from "./gestion-form.ts";
 import { isPublicOperation, publicOperationIds } from "./gestion-operations.ts";
 import {
   ENQUEUE_FAILED_CODE,
@@ -379,26 +364,6 @@ export async function retryFailedJobs(
 // Reading: list and detail
 // ---------------------------------------------------------------------------------------
 
-const ccmaResultSchema = z.object({ calculationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
-
-const resultSchema = z.object({
-  kinds: z
-    .record(
-      z.string(),
-      z.object({
-        count: z.number().int().min(0).nullable(),
-        warning: z.literal("EXPORT_FORMAT_CHANGED").nullish(),
-      }),
-    )
-    .default({}),
-});
-
-function daysBetween(from: string, to: string): number {
-  const a = Date.parse(`${from}T00:00:00Z`);
-  const b = Date.parse(`${to}T00:00:00Z`);
-  return Number.isNaN(a) || Number.isNaN(b) ? 0 : Math.round((b - a) / 86_400_000) + 1;
-}
-
 function operationLabel(id: string): string {
   return getOperation(id).label;
 }
@@ -486,44 +451,11 @@ export async function listGestiones(userId: string): Promise<GestionListItem[]> 
   });
 }
 
-export interface GestionKindView {
-  kind: Kind;
-  state: "done" | "doing" | "wait";
-  /** Null until the download finished. */
-  count: number | null;
-  csvId: string | null;
-  xlsxId: string | null;
-  /** ARCA's CSV is available but our Excel could not be generated (ARCA changed the format). */
-  warning: "EXPORT_FORMAT_CHANGED" | null;
-}
-
-/** One PDF of a constancia job: the card of design/constancia-inscripcion/02. */
-export interface GestionDocumentView {
-  kind: "inscripcion" | "opcion-monotributo";
-  title: string;
-  state: "done" | "doing" | "wait";
-  /** Download id; null until the PDF exists. */
-  artifactId: string | null;
-  /** ISO date; null when ARCA's page did not show it. */
-  validUntil: string | null;
-  verifier: string | null;
-}
-
-/** The one PDF of a Datos registrales job (design/datos-registrales/02). */
-export interface GestionReportView {
-  state: "done" | "doing" | "wait";
-  /** Download id; null until the PDF exists or once retention deleted it. */
-  artifactId: string | null;
-  fileName: string | null;
-  sizeBytes: number | null;
-  /** Buenos Aires ISO date the retention cleanup may delete the PDF. */
-  deleteAfter: string | null;
-}
-
-/** One file of a finished CCMA job (design/ccma/04-gestion-ccma.html): Excel first, then PDF. */
-export interface GestionCcmaFileView {
-  output: CcmaOutputChoice;
-  artifactId: string;
+/** One stored file of a job; its path never leaves this module. */
+export interface GestionJobFile {
+  /** Download id. */
+  id: string;
+  kind: string;
   fileName: string;
   sizeBytes: number;
   /** Buenos Aires ISO date the retention cleanup may delete the file. */
@@ -546,21 +478,15 @@ export interface GestionJobView {
   retrying: boolean;
   retryable: boolean;
   advice: "clave" | "relations" | null;
-  kinds: GestionKindView[];
-  /** Constancia runs only (empty otherwise): Inscripción first, then Opción - Monotributo. */
-  documents: GestionDocumentView[];
-  /** Datos registrales runs only (null otherwise and for failed jobs): the job's PDF. */
-  report: GestionReportView | null;
-  /** CCMA runs only: the person has no cuenta corriente in ARCA (NO_CCMA), shown «Sin CCMA». */
-  noCcma: boolean;
-  /** CCMA runs only (empty otherwise): the finished job's Excel and PDF. */
-  ccmaFiles: GestionCcmaFileView[];
+  /** ArcaErrorCode or app-side code of the last failure. */
+  errorCode: string | null;
+  /** What the operation stored; each gestión reads its own (gestiones/<id>/server.ts). */
+  result: unknown;
+  files: GestionJobFile[];
+  /** The client's marking, not the represented person's. */
+  ivaCondition: IvaCondition | null;
   /** The retention cleanup deleted this job's files; the job and its status stay. */
   filesDeleted: boolean;
-  /** ARCA showed this person as monotributista in a finished constancia job. */
-  monotributista: boolean;
-  /** Informative mismatch between the client's marking and ARCA (S6); the job stays successful. */
-  notice: "unmarked" | "marked" | null;
 }
 
 export interface GestionDetail {
@@ -569,36 +495,16 @@ export interface GestionDetail {
   operationLabel: string;
   createdAt: Date;
   launchedBy: string;
-  dateFrom: string;
-  dateTo: string;
-  days: number;
-  kinds: Kind[];
+  /** As stored; each gestión reads its own. */
+  params: unknown;
   clients: number;
   jobs: GestionJobView[];
   progress: RunProgress;
   state: OverallState;
-  /** Files of the finished jobs: what "Descargar todo (ZIP)" holds. */
-  files: number;
   /** Jobs whose files the retention cleanup deleted. */
   filesDeletedJobs: number;
   retryableJobs: number;
-  /** CCMA runs only (null otherwise). */
-  ccma: {
-    periodFrom: string;
-    periodTo: string;
-    months: number;
-    outputs: CcmaOutputChoice[];
-    /** Distinct fechas de cálculo (ISO) of the finished jobs, sorted. */
-    calculationDates: string[];
-  } | null;
 }
-
-const DOCUMENT_TITLES = {
-  inscripcion: "Inscripción",
-  "opcion-monotributo": "Opción - Monotributo",
-} as const;
-
-const constanciaResultSchema = z.object({ monotributista: z.boolean() });
 
 /** A gestión of the accountant, or null (also for another accountant's and internal runs). */
 export async function getGestion(userId: string, runId: string): Promise<GestionDetail | null> {
@@ -627,15 +533,6 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
           artifacts: {
             select: { id: true, kind: true, fileName: true, sizeBytes: true, deleteAfter: true },
           },
-          registrationCertificates: {
-            select: {
-              artifactId: true,
-              kind: true,
-              validUntil: true,
-              verifier: true,
-              monotributista: true,
-            },
-          },
         },
       },
     },
@@ -648,127 +545,10 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
   });
   const nameOf = new Map(representees.map((r) => [`${r.clientId}:${r.cuit}`, r.name]));
 
-  const isConstancia = run.operationType === CONSTANCIA_OPERATION_ID;
-  const isDatosRegistrales = run.operationType === DATOS_REGISTRALES_OPERATION_ID;
-  const isCcma = run.operationType === CCMA_OPERATION_ID;
-  const usesErrorCode = isConstancia || isDatosRegistrales || isCcma;
-  const ccmaParams = isCcma ? readCcmaParams(run.params) : null;
-  const calculationDates = new Set<string>();
-  const params = readParams(run.params);
-  let files = 0;
+  const byMessage = gestionServer(run.operationType)?.adviceByMessage === true;
   const jobs = run.jobs.map((job): GestionJobView => {
     const phase = jobPhase(job);
     const own = job.targetCuit === job.client.cuit;
-    const counts = resultSchema.safeParse(job.result);
-    let documents: GestionDocumentView[] = [];
-    let monotributista = false;
-    let notice: GestionJobView["notice"] = null;
-    if (isConstancia && phase === "done") {
-      const certs = [...job.registrationCertificates].sort(
-        (a, b) => Number(a.kind !== "INSCRIPCION") - Number(b.kind !== "INSCRIPCION"),
-      );
-      documents = certs.map((cert) => ({
-        kind: cert.kind === "INSCRIPCION" ? "inscripcion" : "opcion-monotributo",
-        title:
-          cert.kind === "INSCRIPCION"
-            ? DOCUMENT_TITLES.inscripcion
-            : DOCUMENT_TITLES["opcion-monotributo"],
-        state: "done",
-        artifactId: cert.artifactId,
-        validUntil: cert.validUntil?.toISOString().slice(0, 10) ?? null,
-        verifier: cert.verifier,
-      }));
-      files += documents.filter((doc) => doc.artifactId !== null).length;
-      const stored = constanciaResultSchema.safeParse(job.result);
-      monotributista = stored.success
-        ? stored.data.monotributista
-        : certs.some((cert) => cert.monotributista);
-      notice = constanciaMismatch({
-        own,
-        marked: job.client.ivaCondition === "MONOTRIBUTISTA",
-        arca: monotributista,
-      });
-    } else if (isConstancia && phase !== "fail") {
-      documents = [
-        {
-          kind: "inscripcion",
-          title: DOCUMENT_TITLES.inscripcion,
-          state: phase === "down" ? "doing" : "wait",
-          artifactId: null,
-          validUntil: null,
-          verifier: null,
-        },
-      ];
-    }
-    let report: GestionReportView | null = null;
-    if (isDatosRegistrales && phase !== "fail") {
-      const pdf = job.artifacts.find((a) => a.kind === DATOS_REGISTRALES_PDF_KIND);
-      if (phase === "done" && pdf) {
-        files += 1;
-        report = {
-          state: "done",
-          artifactId: pdf.id,
-          fileName: pdf.fileName,
-          sizeBytes: pdf.sizeBytes,
-          deleteAfter: pdf.deleteAfter ? buenosAiresToday(pdf.deleteAfter) : null,
-        };
-      } else {
-        report = {
-          state: phase === "done" ? "done" : phase === "down" ? "doing" : "wait",
-          artifactId: null,
-          fileName: null,
-          sizeBytes: null,
-          deleteAfter: null,
-        };
-      }
-    }
-    const ccmaFiles: GestionCcmaFileView[] = [];
-    if (isCcma && phase === "done") {
-      for (const output of ["xlsx", "pdf"] as const) {
-        const file = job.artifacts.find((a) => a.kind === CCMA_KINDS[output]);
-        if (!file) continue;
-        ccmaFiles.push({
-          output,
-          artifactId: file.id,
-          fileName: file.fileName,
-          sizeBytes: file.sizeBytes,
-          deleteAfter: file.deleteAfter ? buenosAiresToday(file.deleteAfter) : null,
-        });
-      }
-      files += ccmaFiles.length;
-      const stored = ccmaResultSchema.safeParse(job.result);
-      if (stored.success) calculationDates.add(stored.data.calculationDate);
-    }
-    const kinds: GestionKindView[] =
-      phase === "fail" || isConstancia || isDatosRegistrales || isCcma
-        ? []
-        : params.kinds.map((kind) => {
-            const artifactOf = (suffix: "csv" | "xlsx") =>
-              job.artifacts.find((a) => a.kind === `mis-comprobantes-${kind}-${suffix}`)?.id ??
-              null;
-            if (phase === "done") {
-              const csvId = artifactOf("csv");
-              const xlsxId = artifactOf("xlsx");
-              files += Number(csvId !== null) + Number(xlsxId !== null);
-              const stored = counts.success ? counts.data.kinds[kind] : undefined;
-              return {
-                kind,
-                state: "done",
-                count: stored?.count ?? null,
-                csvId,
-                xlsxId,
-                warning: stored?.warning ?? null,
-              };
-            }
-            return {
-              kind,
-              state: phase === "down" ? "doing" : "wait",
-              count: null,
-              csvId: null,
-              xlsxId: null,
-              warning: null,
-            };
-          });
     const failed = phase === "fail";
     return {
       id: job.id,
@@ -784,15 +564,15 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
       error: failed ? (job.error ?? "El trabajo no se pudo completar") : null,
       retrying: job.status === "QUEUED" && job.attempts > 0,
       retryable: failed && isRetryableFailure(job.error, job.errorCode),
-      advice: failed ? failureAdvice(job.error, usesErrorCode ? job.errorCode : null) : null,
-      kinds,
-      documents,
-      report,
-      noCcma: isCcma && ccmaJobState({ phase, errorCode: job.errorCode }) === "no-ccma",
-      ccmaFiles,
+      advice: failed ? failureAdvice(job.error, byMessage ? null : job.errorCode) : null,
+      errorCode: job.errorCode,
+      result: job.result,
+      files: job.artifacts.map(({ deleteAfter, ...file }) => ({
+        ...file,
+        deleteAfter: deleteAfter ? buenosAiresToday(deleteAfter) : null,
+      })),
+      ivaCondition: job.client.ivaCondition,
       filesDeleted: job.filesDeletedAt !== null,
-      monotributista,
-      notice,
     };
   });
   const phases = jobs.map((job) => job.phase);
@@ -802,23 +582,12 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
     operationLabel: operationLabel(run.operationType),
     createdAt: run.createdAt,
     launchedBy: run.user.name,
-    dateFrom: params.dateFrom,
-    dateTo: params.dateTo,
-    days: daysBetween(params.dateFrom, params.dateTo),
-    kinds: params.kinds,
+    params: run.params,
     clients: new Set(jobs.map((job) => job.clientId)).size,
     jobs,
     progress: runProgress(phases),
     state: overallState(phases),
-    files,
     filesDeletedJobs: jobs.filter((job) => job.filesDeleted).length,
     retryableJobs: jobs.filter((job) => job.retryable).length,
-    ccma: ccmaParams
-      ? {
-          ...ccmaParams,
-          months: ccmaMonthCount(ccmaParams),
-          calculationDates: [...calculationDates].sort(),
-        }
-      : null,
   };
 }

@@ -28,10 +28,11 @@ import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 
-import { requestConstanciasAction } from "@/app/(app)/clientes/constancia-actions";
-// Types only: constancias.ts reads the database and must never reach the browser bundle.
-import type { ConstanciaPerson, ConstanciaState } from "@/lib/constancias";
 import { EXPIRED_PDF_NOTE } from "@/lib/retention-copy";
+
+import { requestConstanciasAction } from "./constancia-actions.ts";
+// Types only: constancias.ts reads the database and must never reach the browser bundle.
+import type { ConstanciaPerson, ConstanciaState } from "./constancias.ts";
 
 export interface ConstanciaPersonView extends ConstanciaPerson {
   /** Already formatted XX-XXXXXXXX-X. */

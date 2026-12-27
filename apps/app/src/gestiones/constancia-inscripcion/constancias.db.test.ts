@@ -72,7 +72,7 @@ describe.skipIf(!enabled)("client constancias (database)", () => {
   beforeAll(async () => {
     db = await import("@arquita/db");
     constancias = await import("./constancias.ts");
-    const clients = await import("./clients.ts");
+    const clients = await import("@/lib/clients");
     await Promise.all(
       [userA, userB].map((id) =>
         db.prisma.user.create({
