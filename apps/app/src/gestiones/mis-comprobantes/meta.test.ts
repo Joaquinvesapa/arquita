@@ -7,7 +7,7 @@ import { makeRun } from "@/test/history-run";
 import { makeClient } from "@/test/launcher-client";
 
 import { operationTitle, phaseLabel } from "../metas.ts";
-import { kindsLabel, misComprobantes } from "./meta.ts";
+import { kindsFor, kindsLabel, misComprobantes } from "./meta.ts";
 
 describe("kindsLabel", () => {
   it("names the chosen kinds", () => {
@@ -18,6 +18,12 @@ describe("kindsLabel", () => {
 });
 
 describe("Mis Comprobantes meta", () => {
+  it("maps the tipo choice to the operation kinds", () => {
+    expect(kindsFor("emitidos")).toEqual(["emitidos"]);
+    expect(kindsFor("recibidos")).toEqual(["recibidos"]);
+    expect(kindsFor("ambos")).toEqual(["emitidos", "recibidos"]);
+  });
+
   it("can use the persons holding its service, and nobody else", () => {
     const person = makeClient().persons[0]!;
     expect(

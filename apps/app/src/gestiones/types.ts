@@ -1,6 +1,8 @@
 // What the app needs to know about a gestión in the browser. No imports from @arquita/arca.
+import type { ComponentType } from "react";
+
 import type { Estimate, EstimateInput } from "@/lib/gestion-form";
-import type { LauncherPerson } from "@/lib/gestion-states";
+import type { LauncherClient, LauncherPerson } from "@/lib/gestion-states";
 import type { HistoryItemInput } from "@/lib/gestiones-history";
 import type { FilesDeletedCallout } from "@/lib/retention-copy";
 
@@ -40,6 +42,8 @@ export interface GestionMeta {
   /** One line under the launcher title; the catalog shows the operation's description. */
   subtitle: string;
   card: ServiceCard;
+  /** The ARCA service it needs, as the launcher names it. */
+  service: string;
   /** Whether it can run on a person: decides who can be chosen and which clients are ready. */
   canUse: (person: LauncherPerson) => boolean;
   /** The state of a job while it works in ARCA. */
@@ -48,4 +52,18 @@ export interface GestionMeta {
   filesDeleted: FilesDeletedCallout;
   estimate: (input: EstimateInput) => Estimate;
   describeRun: (run: RunSummary) => RunTexts;
+}
+
+export interface LauncherProps {
+  clients: LauncherClient[];
+  /** Buenos Aires ISO date. */
+  today: string;
+}
+
+/** What a gestión shows in its pages, for the server pages only. */
+export interface GestionScreens {
+  /** Same id as its meta. */
+  id: string;
+  /** /servicios/<id> */
+  Launcher: ComponentType<LauncherProps>;
 }

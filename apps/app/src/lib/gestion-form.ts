@@ -4,12 +4,7 @@ import { formatCuit } from "./cuit.ts";
 
 export const MIS_COMPROBANTES_SERVICE = "Mis Comprobantes";
 
-export type KindChoice = "emitidos" | "recibidos" | "ambos";
 export type Kind = "emitidos" | "recibidos";
-
-export function kindsFor(choice: KindChoice): Kind[] {
-  return choice === "ambos" ? ["emitidos", "recibidos"] : [choice];
-}
 
 export interface FormPerson {
   /** 11 digits */

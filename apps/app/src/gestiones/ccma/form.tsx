@@ -5,17 +5,17 @@ import { CircleAlert, Clock } from "@arquita/ui/components/icons";
 import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 
-import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "@/gestiones/ccma/run";
+import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "./run.ts";
 
 /** What the server page passes for CCMA: the operation's quick choices and copy. */
-export interface CcmaLauncherConfig {
+export interface CcmaFormConfig {
   presets: { id: string; label: string; periodFrom: string; periodTo: string }[];
   /** "2000-04": the first month CCMA accepts. */
   minPeriod: string;
   noOutputs: string;
 }
 
-export interface CcmaSetupValue {
+export interface CcmaFormValue {
   periodFrom: string;
   periodTo: string;
   outputs: CcmaOutputChoice[];
@@ -102,18 +102,18 @@ function MonthField({
  * period issues come from the server (the operation's validateCcmaPeriod); `check` is null
  * while it has not answered for the current months.
  */
-export function CcmaSetup({
+export function CcmaForm({
   config,
   today,
   value,
   check,
   onChange,
 }: {
-  config: CcmaLauncherConfig;
+  config: CcmaFormConfig;
   today: string;
-  value: CcmaSetupValue;
+  value: CcmaFormValue;
   check: { issues: string[]; months: number } | null;
-  onChange: (value: CcmaSetupValue) => void;
+  onChange: (value: CcmaFormValue) => void;
 }) {
   const firstYear = Number(config.minPeriod.slice(0, 4));
   const lastYear = Number(today.slice(0, 4));

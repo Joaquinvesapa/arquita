@@ -26,6 +26,7 @@ export const ccma: GestionMeta = {
     output: "Excel y PDF de ARCA",
     icon: "sheet",
   },
+  service: CCMA_SERVICE,
   canUse: (person) => person.ccma,
   workingLabel: "Calculando la deuda",
   filesDeleted: {

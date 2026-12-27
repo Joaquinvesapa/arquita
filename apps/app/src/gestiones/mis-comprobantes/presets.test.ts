@@ -1,7 +1,7 @@
 import { validateMisComprobantesPeriod } from "@arquita/arca";
 import { describe, expect, it } from "vitest";
 
-import { inclusiveDays, periodPresets, yesterdayOf } from "./gestion-presets.ts";
+import { inclusiveDays, periodPresets, yesterdayOf } from "./presets.ts";
 
 function byId(today: string) {
   return Object.fromEntries(periodPresets(today).map((preset) => [preset.id, preset]));

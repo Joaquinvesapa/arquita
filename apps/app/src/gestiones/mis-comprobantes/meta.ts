@@ -1,7 +1,13 @@
-import { estimateRun } from "@/lib/gestion-form";
+import { estimateRun, MIS_COMPROBANTES_SERVICE, type Kind } from "@/lib/gestion-form";
 import { isoToDisplay, PHASE_LABELS } from "@/lib/gestion-states";
 
 import type { GestionMeta } from "../types.ts";
+
+export type KindChoice = Kind | "ambos";
+
+export function kindsFor(choice: KindChoice): Kind[] {
+  return choice === "ambos" ? ["emitidos", "recibidos"] : [choice];
+}
 
 export function kindsLabel(kinds: readonly string[]): string {
   const titles = kinds.map((kind) => (kind === "emitidos" ? "Emitidos" : "Recibidos"));
@@ -20,6 +26,7 @@ export const misComprobantes: GestionMeta = {
     output: "CSV y Excel",
     icon: "sheet",
   },
+  service: MIS_COMPROBANTES_SERVICE,
   canUse: (person) => person.hasService,
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {
