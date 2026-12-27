@@ -43,11 +43,17 @@ export type LaunchResult =
   | { ok: true; runId: string; jobs: number; notQueued: number }
   | { ok: false; error: string };
 
+/** Postgres takes no NUL character in a text: the query would throw. */
+const clientIdSchema = z
+  .string()
+  .min(1)
+  .refine((id) => !id.includes("\0"));
+
 const launchSchema = z
   .object({
     operation: z.string(),
     targets: z
-      .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
+      .array(z.object({ clientId: clientIdSchema, cuits: z.array(z.string()) }))
       .max(MAX_JOBS),
   })
   .passthrough();

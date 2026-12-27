@@ -110,6 +110,10 @@ export function itLaunchesLikeEveryGestion(
       [[], "Elegí al menos un cliente."],
       [[{ clientId: pages.clientId("ana"), cuits: [] }], BAD_INPUT],
       [[target("ana", CUIT.ana, CUIT.ana)], BAD_INPUT],
+      // Postgres takes no NUL character: it has to be refused before the query.
+      [[{ clientId: `${pages.clientId("ana")}\0`, cuits: [CUIT.ana] }], BAD_INPUT],
+      [[{ clientId: "\0", cuits: [CUIT.ana] }], BAD_INPUT],
+      [[target("ana", `${CUIT.ana}\0`)], badPerson],
       [[target("ana"), target("ana", CUIT.aromos)], BAD_INPUT],
       [
         Array.from({ length: 301 }, (_, i) => ({ clientId: `x${i}`, cuits: [CUIT.ana] })),
