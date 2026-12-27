@@ -31,8 +31,8 @@ export const misComprobantes: GestionMeta = {
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
     someTitle: "Algunos archivos de esta gestión ya se eliminaron",
-    body: "Volvé a lanzar la gestión desde Gestiones.",
-    link: { label: "Ir a Gestiones", href: "/gestiones" },
+    body: "Volvé a lanzar la gestión desde Servicios.",
+    link: { label: "Ir a Servicios", href: "/servicios" },
   },
   // odd/tasks/mis-comprobantes.md (L9): 15-40 s per person per tipo.
   estimate: (input) => estimateRun(input, { low: input.kinds * 15, high: input.kinds * 40 }),

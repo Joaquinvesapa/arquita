@@ -31,8 +31,8 @@ const DEFAULTS: Omit<GestionMeta, "id" | "title" | "subtitle"> = {
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
     someTitle: "Algunos archivos de esta gestión ya se eliminaron",
-    body: "Volvé a lanzar la gestión desde Gestiones.",
-    link: { label: "Ir a Gestiones", href: "/gestiones" },
+    body: "Volvé a lanzar la gestión desde Servicios.",
+    link: { label: "Ir a Servicios", href: "/servicios" },
   },
   estimate: (input) => estimateRun(input, { low: 20, high: 60 }),
 };
