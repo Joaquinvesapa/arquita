@@ -380,6 +380,32 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(await counts()).toEqual(before);
     });
 
+    it("says which operation it does not know only when the rest of the request is complete", async () => {
+      const a = await newClient(userA, OWN);
+      const targets = [{ clientId: a, cuits: [OWN] }];
+      const unknown = "Esa operación no está disponible.";
+      const bad = "No pudimos lanzar la gestión. Revisá los datos e intentá de nuevo.";
+      const enqueue = ok();
+      const cases: [unknown, string][] = [
+        [input([], { operation: "nope" }), unknown],
+        [input([{ clientId: "x", cuits: [] }], { operation: "nope", kinds: ["?"] }), unknown],
+        [input(targets, { operation: "nope", targets: "x" }), bad],
+        [input(targets, { operation: "nope", kinds: "emitidos" }), bad],
+        [{ operation: "nope", targets }, bad],
+        [{ operation: "sync-relations", targets }, bad],
+        [{ operation: "toString", targets }, bad],
+        [input(targets, { operation: 5 }), bad],
+        [input(targets, { operation: undefined }), bad],
+        [[], bad],
+        [undefined, bad],
+      ];
+      for (const [raw, error] of cases) {
+        expect(await gestiones.launchGestion(userA, raw, enqueue)).toEqual({ ok: false, error });
+      }
+      expect(enqueue).not.toHaveBeenCalled();
+      expect(await counts()).toEqual({ runs: 0, jobs: 0 });
+    });
+
     it("rejects an empty selection, repeated clients and repeated persons", async () => {
       const a = await newClient(userA, OWN);
       const before = await counts();
@@ -504,10 +530,14 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(list.map((g) => g.id)).toEqual([runId]);
       expect(list[0]).toMatchObject({
         operationLabel: "Descargar Mis Comprobantes",
-        kinds: ["emitidos", "recibidos"],
         progress: { total: 1, done: 0, failed: 0, active: 1 },
         state: "running",
-        ...period,
+        texts: {
+          gets: "Emitidos y recibidos",
+          period: [period.dateFrom, period.dateTo]
+            .map((day) => day.split("-").reverse().join("/"))
+            .join(" – "),
+        },
       });
     });
 
@@ -715,6 +745,26 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       return artifact.id;
     }
 
+    /** The persons as the constancia launcher shows them. */
+    async function launcherClients() {
+      const { loadLauncherFacts } =
+        await import("../gestiones/constancia-inscripcion/launcher-facts.ts");
+      const list = await gestiones.listGestionClients(userA);
+      const facts = await loadLauncherFacts(list, TODAY);
+      return list.map((client) => ({
+        ...client,
+        persons: client.persons.map((person) => {
+          const own = facts[client.id]![person.cuit]!;
+          return {
+            ...person,
+            ...own,
+            registral: person.gestiones.includes("constancia-inscripcion"),
+            monotributista: own.monotributistaWhy !== null,
+          };
+        }),
+      }));
+    }
+
     async function anyJob(clientId: string, cuit: string) {
       const launch = await gestiones.launchGestion(
         userA,
@@ -872,7 +922,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       });
       await certificate(job.id, fromRun, REP_NO, { monotributista: false });
 
-      const list = await gestiones.listGestionClients(userA, TODAY);
+      const list = await launcherClients();
       const person = (clientId: string, cuit: string) =>
         list.find((c) => c.id === clientId)!.persons.find((p) => p.cuit === cuit)!;
 
@@ -918,18 +968,14 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
         validUntil: "2030-01-01",
       });
 
-      const persons = (await gestiones.listGestionClients(userA, TODAY)).find(
-        (c) => c.id === a,
-      )!.persons;
+      const persons = (await launcherClients()).find((c) => c.id === a)!.persons;
       const by = (cuit: string) => persons.find((p) => p.cuit === cuit)!.constancia;
 
       expect(by(OWN)).toEqual({ status: "expired", validUntil: "2026-12-03", daysLeft: -1 });
       expect(by(REP_OK)).toEqual({ status: "soon", validUntil: "2026-12-11", daysLeft: 7 });
       expect(by(REP_NO)).toEqual({ status: "never", validUntil: null, daysLeft: null });
       await certificate(job.id, a, REP_NO, { validUntil: "2026-12-12" });
-      const later = (await gestiones.listGestionClients(userA, TODAY)).find(
-        (c) => c.id === a,
-      )!.persons;
+      const later = (await launcherClients()).find((c) => c.id === a)!.persons;
       expect(later.find((p) => p.cuit === REP_NO)!.constancia.status).toBe("ok");
     });
 
@@ -956,9 +1002,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
         monotributista: true,
       });
 
-      const persons = (await gestiones.listGestionClients(userA, TODAY)).find(
-        (c) => c.id === a,
-      )!.persons;
+      const persons = (await launcherClients()).find((c) => c.id === a)!.persons;
       const by = (cuit: string) => persons.find((p) => p.cuit === cuit)!;
 
       expect(by(OWN).constancia).toEqual({ status: "ok", validUntil: "2027-01-03", daysLeft: 30 });
@@ -1123,9 +1167,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(item).toMatchObject({
         operationId: "constancia-inscripcion",
         operationLabel: "Descargar constancia de inscripción",
-        dateFrom: "",
-        dateTo: "",
-        kinds: [],
+        texts: { gets: null, period: null },
       });
     });
 
@@ -1318,7 +1360,10 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
         const a = await registralClient();
         await gestiones.launchGestion(userA, datos([{ clientId: a, cuits: [OWN] }]), ok());
         const [item] = await gestiones.listGestiones(userA);
-        expect(item).toMatchObject({ operationId: "datos-registrales", dateFrom: "", kinds: [] });
+        expect(item).toMatchObject({
+          operationId: "datos-registrales",
+          texts: { gets: null, period: null },
+        });
       });
 
       it("leaves constancia and Mis Comprobantes jobs without a report", async () => {
@@ -1441,7 +1486,7 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       const a = await ccmaClient();
       const [client] = await gestiones.listGestionClients(userA);
       expect(client!.id).toBe(a);
-      expect(client!.persons.map((p) => [p.cuit, p.ccma])).toEqual(
+      expect(client!.persons.map((p) => [p.cuit, p.gestiones.includes("ccma")])).toEqual(
         expect.arrayContaining([
           [OWN, true],
           [REP_CCMA, true],
@@ -1552,9 +1597,10 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       const [item] = await gestiones.listGestiones(userA);
       expect(item).toMatchObject({
         operationId: "ccma",
-        dateFrom: "",
-        kinds: [],
-        ccma: { periodFrom: from, periodTo: to, outputs: ["xlsx", "pdf"] },
+        texts: {
+          gets: "Excel + PDF de ARCA",
+          period: [from, to].map((month) => month.split("-").reverse().join("/")).join(" a "),
+        },
       });
     });
 
@@ -1570,7 +1616,10 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(detail).toMatchObject({ ccma: null, kinds: ["emitidos", "recibidos"] });
       expect(detail!.jobs[0]).toMatchObject({ noCcma: false, ccmaFiles: [] });
       const [item] = await gestiones.listGestiones(userA);
-      expect(item).toMatchObject({ ccma: null, operationId: "mis-comprobantes" });
+      expect(item).toMatchObject({
+        operationId: "mis-comprobantes",
+        texts: { gets: "Emitidos y recibidos" },
+      });
     });
   });
 

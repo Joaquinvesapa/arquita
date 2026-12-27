@@ -9,14 +9,12 @@ import Link from "next/link";
 import * as React from "react";
 
 import { OverallBadge, ProgressBar, progressTone } from "@/components/gestion-status";
-import type { Kind } from "@/lib/gestion-form";
+import type { RunTexts } from "@/gestiones/types";
 import type { OverallState, RunProgress } from "@/lib/gestion-states";
 import {
   countHistoryStatuses,
   filterGestionesHistory,
   historyDetail,
-  runTexts,
-  type HistoryItemInput,
   type HistoryStatusFilter,
 } from "@/lib/gestiones-history";
 import { serviceDisplayTitle } from "@/lib/services-catalog";
@@ -26,15 +24,12 @@ export interface SerializedGestionItem {
   operationId: string;
   operationLabel: string;
   launchedAt: string;
-  dateFrom: string;
-  dateTo: string;
-  kinds: Kind[];
   progress: RunProgress;
   state: OverallState;
   queued: boolean;
   clientsCount: number;
   searchText: string;
-  ccma: HistoryItemInput["ccma"];
+  texts: RunTexts;
 }
 
 export interface ServiceOption {
@@ -233,7 +228,7 @@ export function GestionesHistory({
                           {g.launchedAt}
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
-                          {runTexts(g).period ?? "Sin período"}
+                          {g.texts.period ?? "Sin período"}
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="flex min-w-[130px] flex-col gap-1.5">

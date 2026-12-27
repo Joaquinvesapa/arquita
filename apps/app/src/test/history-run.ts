@@ -6,13 +6,15 @@ export function makeRun(over: Partial<HistoryItemInput> = {}): HistoryItemInput 
     id: "r1",
     operationId: "mis-comprobantes",
     operationLabel: "Descargar Mis Comprobantes",
-    dateFrom: "2026-11-01",
-    dateTo: "2026-11-30",
-    kinds: ["emitidos", "recibidos"],
     state: "completed",
     queued: false,
-    clientsCount: 1,
     searchText: "Alimentos del Sur S.A. 30714829104 30-71482910-4",
+    texts: {
+      gets: "Emitidos y recibidos",
+      period: "01/11/2026 – 30/11/2026",
+      scope: "01/11/2026 – 30/11/2026 · Emitidos y recibidos",
+      search: ["01/11/2026 30/11/2026", "Emitidos y recibidos"],
+    },
     ...over,
   };
 }

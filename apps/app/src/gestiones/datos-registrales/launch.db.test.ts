@@ -8,6 +8,10 @@ describe.skipIf(!pagesEnabled)("launching Datos registrales (database)", () => {
     operation: "datos-registrales",
     params: {},
     badPerson: "Alguna de las personas elegidas no se puede usar para Datos registrales.",
+    badParams: {
+      over: { kinds: ["emitidos"] },
+      error: "No pudimos lanzar la gestión. Revisá los datos e intentá de nuevo.",
+    },
     unknownKey: "refused",
   });
 });

@@ -35,15 +35,12 @@ export default async function GestionesPage({ searchParams }: PageProps<"/gestio
     operationId: g.operationId,
     operationLabel: g.operationLabel,
     launchedAt: formatDateTime(g.createdAt),
-    dateFrom: g.dateFrom,
-    dateTo: g.dateTo,
-    kinds: g.kinds,
     progress: g.progress,
     state: g.state,
     queued: g.queued,
     clientsCount: g.clientsCount,
     searchText: g.searchText,
-    ccma: g.ccma,
+    texts: g.texts,
   }));
 
   return (

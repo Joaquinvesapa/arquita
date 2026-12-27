@@ -1,9 +1,9 @@
 // What the app needs to know about a gestión in the browser. No imports from @arquita/arca.
-import type { ComponentType } from "react";
+import type { Prisma } from "@arquita/db";
+import type { ReactNode } from "react";
 
 import type { Estimate, EstimateInput } from "@/lib/gestion-form";
-import type { LauncherClient, LauncherPerson } from "@/lib/gestion-states";
-import type { HistoryItemInput } from "@/lib/gestiones-history";
+import type { LauncherClient } from "@/lib/gestion-states";
 import type { FilesDeletedCallout } from "@/lib/retention-copy";
 
 export type ServiceIconName = "sheet" | "file" | "grid";
@@ -14,11 +14,6 @@ export interface ServiceCard {
   output: string;
   icon: ServiceIconName;
 }
-
-/** What a run asked for, as the lists have it. */
-export type RunSummary = Pick<HistoryItemInput, "dateFrom" | "dateTo" | "kinds" | "ccma"> & {
-  clientsCount: number;
-};
 
 /** A run in the lists: the history and the gestiones in progress of /servicios. */
 export interface RunTexts {
@@ -44,14 +39,11 @@ export interface GestionMeta {
   card: ServiceCard;
   /** The ARCA service it needs, as the launcher names it. */
   service: string;
-  /** Whether it can run on a person: decides who can be chosen and which clients are ready. */
-  canUse: (person: LauncherPerson) => boolean;
   /** The state of a job while it works in ARCA. */
   workingLabel: string;
   /** Shown in the detail when the retention cleanup deleted files of the run. */
   filesDeleted: FilesDeletedCallout;
   estimate: (input: EstimateInput) => Estimate;
-  describeRun: (run: RunSummary) => RunTexts;
 }
 
 export interface LauncherProps {
@@ -64,6 +56,32 @@ export interface LauncherProps {
 export interface GestionScreens {
   /** Same id as its meta. */
   id: string;
-  /** /servicios/<id> */
-  Launcher: ComponentType<LauncherProps>;
+  /** /servicios/<id>; it may read its own data on the server first. */
+  launcher: (props: LauncherProps) => ReactNode | Promise<ReactNode>;
+}
+
+/** What the launcher sent besides the operation and the targets, read by its gestión. */
+export type SentParams =
+  | { params: Prisma.InputJsonObject }
+  /** `error` is what the accountant reads; null for a request that no launcher sends. */
+  | { error: string | null };
+
+/**
+ * What a gestión decides on the server when it is launched and listed. It only answers
+ * questions: who owns a client, whether it can run, the limits, the rows and the queue belong to
+ * lib/gestiones.ts, which asks these and never lets a gestión skip its own checks.
+ */
+export interface GestionServer {
+  /** Same id as its meta. */
+  id: string;
+  /**
+   * Whether a represented person can be used, from their services as ARCA wrote them. The
+   * client's own person always can.
+   */
+  holdsService: (services: readonly string[]) => boolean;
+  /** The refusal when someone chosen cannot be used. */
+  badPerson: string;
+  readSent: (sent: Record<string, unknown>) => SentParams;
+  /** How the lists describe a run, from its stored params. */
+  describeRun: (params: unknown, clientsCount: number) => RunTexts;
 }

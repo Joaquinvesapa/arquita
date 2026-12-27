@@ -8,6 +8,10 @@ describe.skipIf(!pagesEnabled)("launching CCMA (database)", () => {
     operation: "ccma",
     params: { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx", "pdf"] },
     badPerson: "Alguna de las personas elegidas no se puede usar para el CCMA.",
+    badParams: {
+      over: { outputs: [] },
+      error: "Elegí al menos una: Excel, PDF de ARCA o los dos.",
+    },
     unknownKey: "refused",
   });
 });

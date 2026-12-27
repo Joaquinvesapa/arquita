@@ -4,7 +4,6 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { GestionLive } from "@/components/gestion-live";
 import { ServicesCatalog, type RunningRunSummary } from "@/components/services-catalog";
 import { listGestionClients, listGestiones } from "@/lib/gestiones";
-import { runTexts } from "@/lib/gestiones-history";
 import { buildServiceCatalog, serviceDisplayTitle, serviceMetaFor } from "@/lib/services-catalog";
 import { requireUser } from "@/lib/session";
 
@@ -26,7 +25,7 @@ export default async function ServiciosPage() {
       id: g.id,
       operationId: g.operationId,
       title: serviceDisplayTitle(g.operationId, g.operationLabel),
-      scope: runTexts(g).scope,
+      scope: g.texts.scope,
       done: g.progress.done,
       total: g.progress.total,
       icon: serviceMetaFor(g.operationId).icon,

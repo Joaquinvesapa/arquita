@@ -1,3 +1,4 @@
+import { gestionMetas } from "@/gestiones/metas";
 import type { LauncherClient } from "@/lib/gestion-states";
 
 /** An invented client that can run every gestión. */
@@ -11,17 +12,14 @@ export function makeClient(over: Partial<LauncherClient> = {}): LauncherClient {
     credentialStatus: "saved",
     hasRelations: false,
     relationsSyncedAt: null,
+    ivaCondition: null,
     persons: [
       {
         cuit: "30714829104",
         name: "Alimentos del Sur S.A.",
         own: true,
         hasService: true,
-        registral: true,
-        ccma: true,
-        monotributista: false,
-        monotributistaWhy: null,
-        constancia: { status: "never", validUntil: null, daysLeft: null },
+        gestiones: gestionMetas.map((meta) => meta.id),
       },
     ],
     ...over,

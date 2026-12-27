@@ -13,5 +13,5 @@ export default async function ServicioConfigPage({ params }: PageProps<"/servici
   if (!screens || !isPublicOperation(slug)) notFound();
 
   const clients = await listGestionClients(user.id);
-  return <screens.Launcher clients={clients} today={buenosAiresToday()} />;
+  return screens.launcher({ clients, today: buenosAiresToday() });
 }

@@ -12,7 +12,7 @@ export interface FormPerson {
   name: string;
   /** The client's own person (vs a represented one). */
   own: boolean;
-  /** Holds the ARCA service the operation needs. */
+  /** Can be chosen in the launcher being shown. */
   hasService: boolean;
 }
 
@@ -29,18 +29,22 @@ export interface FormClient {
   persons: FormPerson[];
 }
 
-/** ARCA writes the service as "Mis Comprobantes"; compare ignoring case and spacing. */
 function normalizeService(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+/** True when `services` (as ARCA wrote them) include `wanted`, ignoring case and spacing. */
+export function holdsService(services: readonly string[], wanted: string): boolean {
+  return services.some((service) => normalizeService(service) === normalizeService(wanted));
+}
+
 export function holdsMisComprobantes(services: readonly string[]): boolean {
-  const wanted = normalizeService(MIS_COMPROBANTES_SERVICE);
-  return services.some((service) => normalizeService(service) === wanted);
+  return holdsService(services, MIS_COMPROBANTES_SERVICE);
 }
 
 /**
- * The own person first, then the represented ones (with the service first, then by name).
+ * The own person first, then the represented ones: every launcher shows first the ones holding
+ * Mis Comprobantes, then by name. Each launcher sets `hasService` again for its gestión.
  * Without the relations check only the own person is offered: the stored representees are
  * kept, and come back when the check is turned on again.
  */

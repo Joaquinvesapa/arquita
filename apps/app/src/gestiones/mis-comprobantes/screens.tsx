@@ -4,5 +4,5 @@ import { MisComprobantesSetup } from "./setup.tsx";
 
 export const misComprobantesScreens: GestionScreens = {
   id: misComprobantes.id,
-  Launcher: MisComprobantesSetup,
+  launcher: (props) => <MisComprobantesSetup {...props} />,
 };

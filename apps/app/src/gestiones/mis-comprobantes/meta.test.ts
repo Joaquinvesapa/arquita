@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PHASE_LABELS } from "@/lib/gestion-states";
-import { historyDetail } from "@/lib/gestiones-history";
 import { filesDeletedCallout } from "@/lib/retention-copy";
-import { makeRun } from "@/test/history-run";
-import { makeClient } from "@/test/launcher-client";
 
 import { operationTitle, phaseLabel } from "../metas.ts";
 import { kindsFor, kindsLabel, misComprobantes } from "./meta.ts";
@@ -24,14 +21,6 @@ describe("Mis Comprobantes meta", () => {
     expect(kindsFor("ambos")).toEqual(["emitidos", "recibidos"]);
   });
 
-  it("can use the persons holding its service, and nobody else", () => {
-    const person = makeClient().persons[0]!;
-    expect(
-      misComprobantes.canUse({ ...person, hasService: true, registral: false, ccma: false }),
-    ).toBe(true);
-    expect(misComprobantes.canUse({ ...person, hasService: false })).toBe(false);
-  });
-
   it("keeps the operation's own name in its detail", () => {
     expect(operationTitle("mis-comprobantes", "Descargar Mis Comprobantes")).toBe(
       "Descargar Mis Comprobantes",
@@ -40,10 +29,6 @@ describe("Mis Comprobantes meta", () => {
 
   it("says Descargando while it works in ARCA", () => {
     expect(phaseLabel("down", "mis-comprobantes")).toBe(PHASE_LABELS.down);
-  });
-
-  it("describes a run by its kinds in the history", () => {
-    expect(historyDetail(makeRun({ kinds: ["emitidos"] }), 1)).toBe("Emitidos · 1 cliente");
   });
 
   it("uses the accepted provisional formula", () => {

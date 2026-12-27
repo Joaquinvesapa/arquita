@@ -1,26 +1,19 @@
 import "server-only";
-import {
-  buenosAiresToday,
-  CCMA_KINDS,
-  CCMA_OPERATION,
-  CCMA_OUTPUTS,
-  ccmaMonthCount,
-  CONSTANCIA_INSCRIPCION_OPERATION,
-  DATOS_REGISTRALES_OPERATION,
-  DATOS_REGISTRALES_PDF_KIND,
-  getOperation,
-  MIS_COMPROBANTES_KINDS,
-  MIS_COMPROBANTES_OPERATION,
-} from "@arquita/arca";
+import { buenosAiresToday, getOperation } from "@arquita/arca";
+import { CCMA_KINDS, ccmaMonthCount } from "@arquita/arca/operations/ccma";
+import { DATOS_REGISTRALES_PDF_KIND } from "@arquita/arca/operations/datos-registrales";
 import { prisma, Prisma } from "@arquita/db";
 import { z } from "zod";
 
-import { holdsCcma } from "../gestiones/ccma/meta.ts";
+import { CCMA_OPERATION_ID } from "../gestiones/ccma/meta.ts";
 import { ccmaJobState, type CcmaOutputChoice } from "../gestiones/ccma/run.ts";
-import {
-  constanciaMismatch,
-  constanciaStatus,
-} from "../gestiones/constancia-inscripcion/vigencia.ts";
+import { readParams as readCcmaParams } from "../gestiones/ccma/server.ts";
+import { CONSTANCIA_OPERATION_ID } from "../gestiones/constancia-inscripcion/meta.ts";
+import { constanciaMismatch } from "../gestiones/constancia-inscripcion/vigencia.ts";
+import { DATOS_REGISTRALES_OPERATION_ID } from "../gestiones/datos-registrales/meta.ts";
+import { readParams } from "../gestiones/mis-comprobantes/server.ts";
+import { gestionServer, gestionServers } from "../gestiones/servers.ts";
+import type { GestionServer, RunTexts } from "../gestiones/types.ts";
 import type { EnqueueOperationJob } from "./credential-checks.ts";
 import { credentialStatus } from "./credential-status.ts";
 import { formatCuit } from "./cuit.ts";
@@ -57,20 +50,6 @@ const BAD_INPUT = "No pudimos lanzar la gestión. Revisá los datos e intentá d
 const UNKNOWN_OPERATION = "Esa operación no está disponible.";
 const NO_CLIENTS = "Elegí al menos un cliente.";
 const CLIENT_NOT_FOUND = "No encontramos alguno de los clientes elegidos.";
-const BAD_PERSON = "Alguna de las personas elegidas no se puede usar para Mis Comprobantes.";
-const BAD_PERSON_CONSTANCIA =
-  "Alguna de las personas elegidas no se puede usar para la Constancia de inscripción.";
-const BAD_PERSON_DATOS_REGISTRALES =
-  "Alguna de las personas elegidas no se puede usar para Datos registrales.";
-const BAD_PERSON_CCMA = "Alguna de las personas elegidas no se puede usar para el CCMA.";
-
-/** The Sistema registral operations: same persons, no params; only the error copy differs. */
-const REGISTRAL_LAUNCHES: Record<string, string> = {
-  [CONSTANCIA_INSCRIPCION_OPERATION]: BAD_PERSON_CONSTANCIA,
-  [DATOS_REGISTRALES_OPERATION]: BAD_PERSON_DATOS_REGISTRALES,
-};
-/** ARCA's name for the service the constancia needs (compared ignoring case and spacing). */
-export const REGISTRAL_SERVICE = "Sistema registral";
 const RUN_NOT_FOUND = "No encontramos esa gestión.";
 const NOTHING_TO_RETRY = "No hay trabajos para reintentar.";
 const MAX_JOBS = 300;
@@ -79,39 +58,21 @@ export type LaunchResult =
   | { ok: true; runId: string; jobs: number; notQueued: number }
   | { ok: false; error: string };
 
-const launchSchema = z.object({
-  operation: z.string(),
+const launchSchema = z
+  .object({
+    operation: z.string(),
+    targets: z
+      .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
+      .max(MAX_JOBS),
+  })
+  .passthrough();
+
+/** An unknown operation is only named to a request with these fields; without them it is bad input. */
+const unknownOperationSchema = z.object({
   kinds: z.array(z.string()),
   dateFrom: z.string(),
   dateTo: z.string(),
-  targets: z
-    .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
-    .max(MAX_JOBS),
 });
-
-const registralLaunchSchema = z
-  .object({
-    operation: z.enum([CONSTANCIA_INSCRIPCION_OPERATION, DATOS_REGISTRALES_OPERATION]),
-    targets: z
-      .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
-      .max(MAX_JOBS),
-  })
-  .passthrough();
-
-const ccmaLaunchSchema = z
-  .object({
-    operation: z.literal(CCMA_OPERATION),
-    targets: z
-      .array(z.object({ clientId: z.string().min(1), cuits: z.array(z.string()) }))
-      .max(MAX_JOBS),
-  })
-  .passthrough();
-
-/**
- * Issues of the CCMA schema whose message is our Spanish copy (period rules, outputs): shown
- * as is. Any other issue (unknown key, wrong type, unknown output) is a generic bad input.
- */
-const CCMA_COPY_ISSUES: ReadonlySet<string> = new Set(["custom", "too_small", "invalid_format"]);
 
 type LaunchTarget = { clientId: string; cuits: string[] };
 
@@ -166,232 +127,82 @@ function toFormClient(row: ClientRow): FormClient {
   };
 }
 
-function normalizeService(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-/** True when `services` (as ARCA wrote them) include `wanted`, ignoring case and spacing. */
-export function holdsService(services: readonly string[], wanted: string): boolean {
-  return services.some((service) => normalizeService(service) === normalizeService(wanted));
-}
-
 /**
- * The persons the constancia can run on: the client's own (always, like Mis Comprobantes) and,
- * with the relations check on, the represented ones holding "Sistema registral".
+ * The persons of a client a gestión can run on: the client's own (always) and, with the relations
+ * check on, the represented ones holding its service. The same rule for who can be chosen and
+ * for what a launch accepts.
  */
-function constanciaCuits(row: ClientRow): Set<string> {
+function usableCuits(row: ClientRow, { holdsService }: GestionServer): Set<string> {
   const cuits = new Set([row.cuit]);
   if (row.hasRelations) {
     for (const r of row.representees) {
-      if (holdsService(r.services, REGISTRAL_SERVICE)) cuits.add(r.cuit);
-    }
-  }
-  return cuits;
-}
-
-/** The persons CCMA can run on: the client's own and the represented ones holding CCMA. */
-function ccmaCuits(row: ClientRow): Set<string> {
-  const cuits = new Set([row.cuit]);
-  if (row.hasRelations) {
-    for (const r of row.representees) {
-      if (holdsCcma(r.services)) cuits.add(r.cuit);
+      if (holdsService(r.services)) cuits.add(r.cuit);
     }
   }
   return cuits;
 }
 
 /**
- * Per person, the vigencia of the latest run's constancia and the latest constancia of any kind
- * (for the pill). The vigencia is the Inscripción's; when the latest run printed none (ARCA
- * showed that monotributista only the Opción), the Opción's.
+ * The accountant's clients with the persons each one can act on, for "Nueva gestión", and the
+ * gestiones each person can be used in.
  */
-async function loadCertificateFacts(clientIds: string[]) {
-  const key = (clientId: string, cuit: string) => `${clientId}:${cuit}`;
-  const latest = (kind?: "INSCRIPCION") =>
-    prisma.registrationCertificate.findMany({
-      where: { clientId: { in: clientIds }, ...(kind ? { kind } : {}) },
-      distinct: ["clientId", "targetCuit"],
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        clientId: true,
-        targetCuit: true,
-        jobId: true,
-        validUntil: true,
-        monotributista: true,
-      },
-    });
-  const [inscripcion, any] = await Promise.all([latest("INSCRIPCION"), latest()]);
-  const latestInscripcion = new Map(inscripcion.map((c) => [key(c.clientId, c.targetCuit), c]));
-  return {
-    validUntil: new Map(
-      any.map((c) => {
-        const k = key(c.clientId, c.targetCuit);
-        const fromRun = latestInscripcion.get(k)?.jobId === c.jobId ? latestInscripcion.get(k)! : c;
-        return [k, fromRun.validUntil?.toISOString().slice(0, 10) ?? null];
-      }),
-    ),
-    monotributista: new Map(any.map((c) => [key(c.clientId, c.targetCuit), c.monotributista])),
-    key,
-  };
-}
-
-/**
- * The accountant's clients with the persons each one can act on, for "Nueva gestión", with
- * what the constancia needs: who holds "Sistema registral", the "Monotributista" pill and the
- * latest constancia's vigencia (relative to `today`, a Buenos Aires ISO date).
- */
-export async function listGestionClients(
-  userId: string,
-  today: string = buenosAiresToday(),
-): Promise<LauncherClient[]> {
+export async function listGestionClients(userId: string): Promise<LauncherClient[]> {
   const rows = await prisma.client.findMany({
     where: { userId },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: clientSelect,
   });
-  const facts = await loadCertificateFacts(rows.map((row) => row.id));
   return rows.map((row): LauncherClient => {
+    const usable = gestionServers.map((gestion) => ({
+      id: gestion.id,
+      cuits: usableCuits(row, gestion),
+    }));
     const form = toFormClient(row);
-    const registral = constanciaCuits(row);
-    const ccma = ccmaCuits(row);
     return {
       ...form,
-      persons: form.persons.map((person) => {
-        const k = facts.key(row.id, person.cuit);
-        const fromConstancia = facts.monotributista.get(k) === true;
-        const marked = person.own && row.ivaCondition === "MONOTRIBUTISTA";
-        return {
-          ...person,
-          registral: registral.has(person.cuit),
-          ccma: ccma.has(person.cuit),
-          monotributista: marked || fromConstancia,
-          monotributistaWhy: marked ? "marked" : fromConstancia ? "constancia" : null,
-          constancia: constanciaStatus(facts.validUntil.get(k) ?? null, today),
-        };
-      }),
+      ivaCondition: row.ivaCondition,
+      persons: form.persons.map((person) => ({
+        ...person,
+        gestiones: usable.filter(({ cuits }) => cuits.has(person.cuit)).map(({ id }) => id),
+      })),
     };
   });
 }
 
 /**
  * Launches a gestión: one run with one job per (client, person). Everything is validated
- * before anything is written: the session user owns every client, every person is the
- * client's own CUIT or one of its represented persons holding the service, every client can
- * run, and the params pass the operation's schema. Any invalid item rejects the whole request.
+ * before anything is written, always in this order: the request, the params (the gestión reads
+ * them), and then in `createRun` the choice, the owner of every client, whether each client can
+ * run and whether the gestión can use each person. Any invalid item rejects the whole request.
  */
 export async function launchGestion(
   userId: string,
   raw: unknown,
   enqueue: EnqueueOperationJob,
 ): Promise<LaunchResult> {
-  const head = z.object({ operation: z.string() }).passthrough().safeParse(raw);
-  if (head.success && Object.hasOwn(REGISTRAL_LAUNCHES, head.data.operation)) {
-    return launchRegistral(userId, raw, enqueue);
-  }
-  if (head.success && head.data.operation === CCMA_OPERATION) {
-    return launchCcma(userId, raw, enqueue);
-  }
-
   const parsed = launchSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: BAD_INPUT };
-  const input = parsed.data;
+  const { operation, targets, ...sent } = parsed.data;
 
-  if (input.operation !== MIS_COMPROBANTES_OPERATION || !isPublicOperation(input.operation)) {
-    return { ok: false, error: UNKNOWN_OPERATION };
+  const gestion = gestionServer(operation);
+  if (!gestion || !isPublicOperation(operation)) {
+    const complete = unknownOperationSchema.safeParse(sent).success;
+    return { ok: false, error: complete ? UNKNOWN_OPERATION : BAD_INPUT };
   }
-  const params = getOperation(input.operation).paramsSchema.safeParse({
-    kinds: input.kinds,
-    dateFrom: input.dateFrom,
-    dateTo: input.dateTo,
-  });
-  if (!params.success) return { ok: false, error: params.error.issues[0]?.message ?? BAD_INPUT };
-
-  return createRun(
-    userId,
-    input.operation,
-    params.data as Prisma.InputJsonValue,
-    input.targets,
-    (row) =>
-      new Set(
-        toFormClient(row)
-          .persons.filter((person) => person.hasService)
-          .map((person) => person.cuit),
-      ),
-    BAD_PERSON,
-    enqueue,
-  );
+  const read = gestion.readSent(sent);
+  if ("error" in read) return { ok: false, error: read.error ?? BAD_INPUT };
+  return createRun(userId, gestion, read.params, targets, enqueue);
 }
 
 /**
- * The Sistema registral operations (constancia, Datos registrales) take no params: anything
- * beyond the operation and the targets is rejected.
- */
-async function launchRegistral(
-  userId: string,
-  raw: unknown,
-  enqueue: EnqueueOperationJob,
-): Promise<LaunchResult> {
-  const parsed = registralLaunchSchema.safeParse(raw);
-  if (!parsed.success || !isPublicOperation(parsed.data.operation)) {
-    return { ok: false, error: BAD_INPUT };
-  }
-  const { operation, targets, ...rest } = parsed.data;
-  const params = getOperation(operation).paramsSchema.safeParse(rest);
-  if (!params.success) return { ok: false, error: BAD_INPUT };
-  return createRun(
-    userId,
-    operation,
-    params.data as Prisma.InputJsonValue,
-    targets,
-    constanciaCuits,
-    REGISTRAL_LAUNCHES[operation] ?? BAD_INPUT,
-    enqueue,
-  );
-}
-
-/**
- * CCMA: the period and outputs go through the operation's own schema (strict: anything else
- * is rejected); its Spanish messages (48 months, no outputs, ...) reach the accountant as is.
- */
-async function launchCcma(
-  userId: string,
-  raw: unknown,
-  enqueue: EnqueueOperationJob,
-): Promise<LaunchResult> {
-  const parsed = ccmaLaunchSchema.safeParse(raw);
-  if (!parsed.success || !isPublicOperation(parsed.data.operation)) {
-    return { ok: false, error: BAD_INPUT };
-  }
-  const { operation, targets, ...rest } = parsed.data;
-  const params = getOperation(operation).paramsSchema.safeParse(rest);
-  if (!params.success) {
-    const issues = params.error.issues;
-    const copy = issues.every((issue) => CCMA_COPY_ISSUES.has(issue.code));
-    return { ok: false, error: (copy ? issues[0]?.message : undefined) ?? BAD_INPUT };
-  }
-  return createRun(
-    userId,
-    operation,
-    params.data as Prisma.InputJsonValue,
-    targets,
-    ccmaCuits,
-    BAD_PERSON_CCMA,
-    enqueue,
-  );
-}
-
-/**
- * Shared by every operation: validates the targets (ownership, persons, clients that can
- * run) and only then writes the run and its jobs and enqueues them. `allowedCuits` says
- * which persons of a client the operation can act on.
+ * Shared by every gestión: validates the targets (ownership, clients that can run, persons) and
+ * only then writes the run and its jobs and enqueues them.
  */
 async function createRun(
   userId: string,
-  operation: string,
-  params: Prisma.InputJsonValue,
+  gestion: GestionServer,
+  params: Prisma.InputJsonObject,
   targetList: readonly LaunchTarget[],
-  allowedCuits: (row: ClientRow) => Set<string>,
-  badPerson: string,
   enqueue: EnqueueOperationJob,
 ): Promise<LaunchResult> {
   const input = { targets: targetList };
@@ -420,14 +231,16 @@ async function createRun(
     const client = toFormClient(row);
     const reason = blockReason(client);
     if (reason) return { ok: false, error: `${client.name}: ${BLOCK_MESSAGES[reason]}` };
-    const allowed = allowedCuits(row);
-    if (!target.cuits.every((cuit) => allowed.has(cuit))) return { ok: false, error: badPerson };
+    const allowed = usableCuits(row, gestion);
+    if (!target.cuits.every((cuit) => allowed.has(cuit))) {
+      return { ok: false, error: gestion.badPerson };
+    }
   }
 
   const created = await prisma.operationRun.create({
     data: {
       userId,
-      operationType: operation,
+      operationType: gestion.id,
       params,
       jobs: {
         create: input.targets.flatMap((target) =>
@@ -566,35 +379,6 @@ export async function retryFailedJobs(
 // Reading: list and detail
 // ---------------------------------------------------------------------------------------
 
-const storedParamsSchema = z.object({
-  kinds: z.array(z.enum(MIS_COMPROBANTES_KINDS)).default([]),
-  dateFrom: z.string().default(""),
-  dateTo: z.string().default(""),
-});
-
-function readParams(value: unknown): { kinds: Kind[]; dateFrom: string; dateTo: string } {
-  const parsed = storedParamsSchema.safeParse(value);
-  return parsed.success ? parsed.data : { kinds: [], dateFrom: "", dateTo: "" };
-}
-
-const storedCcmaParamsSchema = z.object({
-  periodFrom: z.string(),
-  periodTo: z.string(),
-  outputs: z.array(z.enum(CCMA_OUTPUTS)),
-});
-
-/** A CCMA run's period and outputs; null for any other run (or unreadable params). */
-function readCcmaParams(
-  operation: string,
-  value: unknown,
-): { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null {
-  if (operation !== CCMA_OPERATION) return null;
-  const parsed = storedCcmaParamsSchema.safeParse(value);
-  if (!parsed.success) return null;
-  const { periodFrom, periodTo, outputs } = parsed.data;
-  return { periodFrom, periodTo, outputs: [...outputs] };
-}
-
 const ccmaResultSchema = z.object({ calculationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 
 const resultSchema = z.object({
@@ -624,9 +408,6 @@ export interface GestionListItem {
   operationId: string;
   operationLabel: string;
   createdAt: Date;
-  dateFrom: string;
-  dateTo: string;
-  kinds: Kind[];
   progress: RunProgress;
   state: OverallState;
   /** True when all jobs of a running run are still waiting in queue before execution begins. */
@@ -635,8 +416,8 @@ export interface GestionListItem {
   clientsCount: number;
   /** Client names and CUITs included in this run (for history search; never credentials). */
   searchText: string;
-  /** CCMA runs only (null otherwise): period (YYYY-MM) and outputs. */
-  ccma: { periodFrom: string; periodTo: string; outputs: CcmaOutputChoice[] } | null;
+  /** What its gestión says of the run. */
+  texts: RunTexts;
 }
 
 /** Count of public runs currently queued or executing, for the sidebar live badge. */
@@ -649,6 +430,9 @@ export async function countActiveGestiones(userId: string): Promise<number> {
     },
   });
 }
+
+/** For an operation of @arquita/arca whose gestión is not in the app yet. */
+const NO_TEXTS: RunTexts = { gets: null, period: null, scope: "", search: ["", ""] };
 
 /** The accountant's gestiones, newest first. Internal runs (verify-credential, ...) are excluded. */
 export async function listGestiones(userId: string): Promise<GestionListItem[]> {
@@ -676,7 +460,6 @@ export async function listGestiones(userId: string): Promise<GestionListItem[]> 
   });
   return runs.map((run) => {
     const phases = run.jobs.map((job) => jobPhase(job));
-    const params = readParams(run.params);
     const clientIds = new Set<string>();
     const tokens = new Set<string>();
     for (const job of run.jobs) {
@@ -693,15 +476,12 @@ export async function listGestiones(userId: string): Promise<GestionListItem[]> 
       operationId: run.operationType,
       operationLabel: operationLabel(run.operationType),
       createdAt: run.createdAt,
-      dateFrom: params.dateFrom,
-      dateTo: params.dateTo,
-      kinds: params.kinds,
       progress: runProgress(phases),
       state,
       queued: state === "running" && phases.length > 0 && phases.every((p) => p === "queue"),
       clientsCount: clientIds.size,
       searchText: [...tokens].join(" "),
-      ccma: readCcmaParams(run.operationType, run.params),
+      texts: gestionServer(run.operationType)?.describeRun(run.params, clientIds.size) ?? NO_TEXTS,
     };
   });
 }
@@ -868,11 +648,11 @@ export async function getGestion(userId: string, runId: string): Promise<Gestion
   });
   const nameOf = new Map(representees.map((r) => [`${r.clientId}:${r.cuit}`, r.name]));
 
-  const isConstancia = run.operationType === CONSTANCIA_INSCRIPCION_OPERATION;
-  const isDatosRegistrales = run.operationType === DATOS_REGISTRALES_OPERATION;
-  const isCcma = run.operationType === CCMA_OPERATION;
+  const isConstancia = run.operationType === CONSTANCIA_OPERATION_ID;
+  const isDatosRegistrales = run.operationType === DATOS_REGISTRALES_OPERATION_ID;
+  const isCcma = run.operationType === CCMA_OPERATION_ID;
   const usesErrorCode = isConstancia || isDatosRegistrales || isCcma;
-  const ccmaParams = readCcmaParams(run.operationType, run.params);
+  const ccmaParams = isCcma ? readCcmaParams(run.params) : null;
   const calculationDates = new Set<string>();
   const params = readParams(run.params);
   let files = 0;

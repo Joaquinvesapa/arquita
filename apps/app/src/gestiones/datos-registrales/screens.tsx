@@ -4,5 +4,5 @@ import { DatosRegistralesSetup } from "./setup.tsx";
 
 export const datosRegistralesScreens: GestionScreens = {
   id: datosRegistrales.id,
-  Launcher: DatosRegistralesSetup,
+  launcher: (props) => <DatosRegistralesSetup {...props} />,
 };

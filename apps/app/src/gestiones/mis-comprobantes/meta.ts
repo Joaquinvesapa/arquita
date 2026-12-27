@@ -1,5 +1,5 @@
 import { estimateRun, MIS_COMPROBANTES_SERVICE, type Kind } from "@/lib/gestion-form";
-import { isoToDisplay, PHASE_LABELS } from "@/lib/gestion-states";
+import { PHASE_LABELS } from "@/lib/gestion-states";
 
 import type { GestionMeta } from "../types.ts";
 
@@ -27,7 +27,6 @@ export const misComprobantes: GestionMeta = {
     icon: "sheet",
   },
   service: MIS_COMPROBANTES_SERVICE,
-  canUse: (person) => person.hasService,
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
@@ -36,11 +35,4 @@ export const misComprobantes: GestionMeta = {
   },
   // odd/tasks/mis-comprobantes.md (L9): 15-40 s per person per tipo.
   estimate: (input) => estimateRun(input, { low: input.kinds * 15, high: input.kinds * 40 }),
-  describeRun: ({ dateFrom, dateTo, kinds }) => {
-    const gets = kindsLabel(kinds);
-    if (!dateFrom) return { gets, period: null, scope: gets, search: ["", gets] };
-    const [from, to] = [isoToDisplay(dateFrom), isoToDisplay(dateTo)];
-    const period = `${from} – ${to}`;
-    return { gets, period, scope: `${period} · ${gets}`, search: [`${from} ${to}`, gets] };
-  },
 };

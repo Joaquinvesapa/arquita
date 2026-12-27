@@ -1,17 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { makeClient } from "@/test/launcher-client";
+vi.mock("server-only", () => ({}));
 
-import { constanciaInscripcion } from "./constancia-inscripcion/meta.ts";
-import { datosRegistrales } from "./datos-registrales/meta.ts";
+import { constanciaServer } from "./constancia-inscripcion/server.ts";
+import { datosRegistralesServer } from "./datos-registrales/server.ts";
 
 describe("Sistema registral", () => {
-  const person = makeClient().persons[0]!;
-
   it("lets both of its gestiones use the persons holding it, and nobody else", () => {
-    for (const { canUse } of [constanciaInscripcion, datosRegistrales]) {
-      expect(canUse({ ...person, registral: true, hasService: false, ccma: false })).toBe(true);
-      expect(canUse({ ...person, registral: false })).toBe(false);
+    for (const { holdsService } of [constanciaServer, datosRegistralesServer]) {
+      expect(holdsService(["Mis Comprobantes", " SISTEMA  registral "])).toBe(true);
+      expect(holdsService(["Mis Comprobantes", "CCMA", "Sistema registral web"])).toBe(false);
+      // Unlike the client page, an accent makes it another service here.
+      expect(holdsService(["Sistema Régistral"])).toBe(false);
     }
   });
 });

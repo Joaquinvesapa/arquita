@@ -1,24 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { failureAdvice, isRetryableFailure } from "@/lib/gestion-states";
-import { filterGestionesHistory, historyDetail, runTexts } from "@/lib/gestiones-history";
+import { filterGestionesHistory, historyDetail } from "@/lib/gestiones-history";
 import { filesDeletedCallout } from "@/lib/retention-copy";
 import { buildServiceCatalog } from "@/lib/services-catalog";
 import { makeRun } from "@/test/history-run";
 import { makeClient } from "@/test/launcher-client";
 
+vi.mock("server-only", () => ({}));
+
 import { operationTitle, phaseLabel } from "../metas.ts";
-import { ccma as ccmaMeta, CCMA_OPERATION_ID, holdsCcma } from "./meta.ts";
+import { CCMA_OPERATION_ID, holdsCcma } from "./meta.ts";
+import { ccmaServer } from "./server.ts";
 
 describe("ccma meta (design/ccma)", () => {
-  it("can use the persons holding its service, and nobody else", () => {
-    const person = makeClient().persons[0]!;
-    expect(ccmaMeta.canUse({ ...person, ccma: true, hasService: false, registral: false })).toBe(
-      true,
-    );
-    expect(ccmaMeta.canUse({ ...person, ccma: false })).toBe(false);
-  });
-
   it("has its operation id and is titled «CCMA»", () => {
     expect(CCMA_OPERATION_ID).toBe("ccma");
     expect(operationTitle("ccma", "CCMA: cuenta corriente de monotributistas y autónomos")).toBe(
@@ -87,10 +82,10 @@ describe("CCMA in the history (design/ccma)", () => {
     id: "r9",
     operationId: "ccma",
     operationLabel: "CCMA: cuenta corriente de monotributistas y autónomos",
-    dateFrom: "",
-    dateTo: "",
-    kinds: [],
-    ccma: { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx", "pdf"] },
+    texts: ccmaServer.describeRun(
+      { periodFrom: "2026-01", periodTo: "2026-12", outputs: ["xlsx", "pdf"] },
+      2,
+    ),
   });
 
   it("describes the run by its outputs, like the others by what they get", () => {
@@ -107,13 +102,17 @@ describe("CCMA in the history (design/ccma)", () => {
   });
 
   it("says nothing of a run whose params cannot be read", () => {
-    const unreadable = { ...ccma, ccma: null };
-    expect(runTexts({ ...unreadable, clientsCount: 2 })).toEqual({
-      gets: "",
-      period: null,
-      scope: "",
-      search: ["", ""],
+    for (const stored of [null, {}, { periodFrom: "2026-01", periodTo: "2026-12" }]) {
+      const texts = ccmaServer.describeRun(stored, 2);
+      expect(texts).toEqual({ gets: "", period: null, scope: "", search: ["", ""] });
+      expect(historyDetail({ texts }, 2)).toBe(" · 2 clientes");
+    }
+  });
+
+  it("shows its period and outputs while it runs", () => {
+    expect(ccma.texts).toMatchObject({
+      period: "01/2026 a 12/2026",
+      scope: "01/2026 a 12/2026 · Excel + PDF de ARCA",
     });
-    expect(historyDetail(unreadable, 2)).toBe(" · 2 clientes");
   });
 });

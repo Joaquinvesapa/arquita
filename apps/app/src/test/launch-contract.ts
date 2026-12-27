@@ -13,6 +13,8 @@ export interface LaunchContract {
   params: Record<string, unknown>;
   /** The message for a person who cannot be used. */
   badPerson: string;
+  /** A change to `params` that the operation refuses, and its message. */
+  badParams: { over: Record<string, unknown>; error: string };
   /** What happens with a key the operation does not know. */
   unknownKey: "ignored" | "refused";
 }
@@ -23,7 +25,7 @@ export interface LaunchContract {
  */
 export function itLaunchesLikeEveryGestion(
   pages: ReturnType<typeof gestionPages>,
-  { operation, params, badPerson, unknownKey }: LaunchContract,
+  { operation, params, badPerson, badParams, unknownKey }: LaunchContract,
 ): void {
   let db: typeof import("@arquita/db");
   let gestiones: typeof import("@/lib/gestiones");
@@ -122,6 +124,58 @@ export function itLaunchesLikeEveryGestion(
     for (const [targets, error] of cases) {
       expect(await launch(targets, enqueue)).toEqual({ ok: false, error });
     }
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(await runs()).toEqual([]);
+  });
+
+  it("names the first problem in this order: request, params, choice, owner, client, person", async () => {
+    const enqueue = vi.fn<EnqueueOperationJob>(() => Promise.resolve());
+    const foreign = { clientId: "nobody", cuits: [CUIT.ana] };
+    const notFound = "No encontramos alguno de los clientes elegidos.";
+    const inactive =
+      "Carla Inactiva: Cliente inactivo. Activalo desde su ficha para poder elegirlo.";
+    const { over, error: params } = badParams;
+    const cases: [string, unknown, Record<string, unknown>, string][] = [
+      ["bad request, bad params", [{ clientId: "" }], over, BAD_INPUT],
+      ["bad request, unknown client", [foreign, { clientId: "x", cuits: "1" }], {}, BAD_INPUT],
+      ["bad params, nobody chosen", [], over, params],
+      ["bad params, unknown client", [foreign], over, params],
+      ["bad params, blocked client", [target("carla")], over, params],
+      ["bad params, bad person", [target("ana", CUIT.hugo)], over, params],
+      ["repeated client, unknown client", [foreign, foreign], {}, BAD_INPUT],
+      [
+        "no persons, unknown client",
+        [foreign, target("bruno"), { ...foreign, clientId: "y", cuits: [] }],
+        {},
+        BAD_INPUT,
+      ],
+      [
+        "repeated person, blocked client",
+        [target("carla"), target("ana", CUIT.ana, CUIT.ana)],
+        {},
+        BAD_INPUT,
+      ],
+      ["blocked client, unknown client", [target("carla"), foreign], {}, notFound],
+      ["bad person, unknown client", [target("ana", CUIT.hugo), foreign], {}, notFound],
+      ["blocked client and bad person at once", [target("carla", CUIT.hugo)], {}, inactive],
+      [
+        "blocked client, then bad person",
+        [target("carla"), target("ana", CUIT.hugo)],
+        {},
+        inactive,
+      ],
+      [
+        "bad person, then blocked client",
+        [target("ana", CUIT.hugo), target("carla")],
+        {},
+        badPerson,
+      ],
+    ];
+    const answers: [string, unknown][] = [];
+    for (const [name, targets, change] of cases) {
+      answers.push([name, await launch(targets, enqueue, change)]);
+    }
+    expect(answers).toEqual(cases.map(([name, , , error]) => [name, { ok: false, error }]));
     expect(enqueue).not.toHaveBeenCalled();
     expect(await runs()).toEqual([]);
   });

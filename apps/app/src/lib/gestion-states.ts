@@ -1,5 +1,6 @@
 // Pure helpers for the gestiones list and detail. No imports from @arquita/arca.
-import type { PersonConstancia } from "../gestiones/constancia-inscripcion/vigencia.ts";
+import type { IvaCondition } from "@arquita/db";
+
 import type { FormClient, FormPerson } from "./gestion-form.ts";
 
 export type JobStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
@@ -155,20 +156,11 @@ export function isoToDisplay(iso: string): string {
   return year && month && day ? `${day}/${month}/${year}` : "—";
 }
 
-/** A person of "Nueva gestión" with what the constancia launcher needs, computed on the server. */
-export interface LauncherPersonExtras {
-  /** Holds the "Sistema registral" service (the own person always does). */
-  registral: boolean;
-  /** Can be chosen for CCMA: the own person always, a represented one holding the service. */
-  ccma: boolean;
-  /** Shows the "Monotributista" pill. */
-  monotributista: boolean;
-  /** Why: the client's marking or a previous constancia. */
-  monotributistaWhy: "marked" | "constancia" | null;
-  constancia: PersonConstancia;
-}
+/** A person of "Nueva gestión", with the ids of the gestiones it can be used in. */
+export type LauncherPerson = FormPerson & { gestiones: string[] };
 
-export type LauncherPerson = FormPerson & LauncherPersonExtras;
-
-/** A client of "Nueva gestión": every person carries the constancia data next to `hasService`. */
-export type LauncherClient = Omit<FormClient, "persons"> & { persons: LauncherPerson[] };
+/** A client of "Nueva gestión". */
+export type LauncherClient = Omit<FormClient, "persons"> & {
+  ivaCondition: IvaCondition | null;
+  persons: LauncherPerson[];
+};

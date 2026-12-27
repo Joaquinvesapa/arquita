@@ -1,4 +1,4 @@
-import { validateMisComprobantesPeriod } from "@arquita/arca";
+import { validateMisComprobantesPeriod } from "@arquita/arca/operations/mis-comprobantes";
 
 /**
  * Period problems of "Nueva gestión", in Spanish, from the same rules the operation applies
