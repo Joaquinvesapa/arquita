@@ -380,6 +380,32 @@ describe.skipIf(!enabled)("gestiones (database)", () => {
       expect(await counts()).toEqual(before);
     });
 
+    it("says which operation it does not know only when the rest of the request is complete", async () => {
+      const a = await newClient(userA, OWN);
+      const targets = [{ clientId: a, cuits: [OWN] }];
+      const unknown = "Esa operación no está disponible.";
+      const bad = "No pudimos lanzar la gestión. Revisá los datos e intentá de nuevo.";
+      const enqueue = ok();
+      const cases: [unknown, string][] = [
+        [input([], { operation: "nope" }), unknown],
+        [input([{ clientId: "x", cuits: [] }], { operation: "nope", kinds: ["?"] }), unknown],
+        [input(targets, { operation: "nope", targets: "x" }), bad],
+        [input(targets, { operation: "nope", kinds: "emitidos" }), bad],
+        [{ operation: "nope", targets }, bad],
+        [{ operation: "sync-relations", targets }, bad],
+        [{ operation: "toString", targets }, bad],
+        [input(targets, { operation: 5 }), bad],
+        [input(targets, { operation: undefined }), bad],
+        [[], bad],
+        [undefined, bad],
+      ];
+      for (const [raw, error] of cases) {
+        expect(await gestiones.launchGestion(userA, raw, enqueue)).toEqual({ ok: false, error });
+      }
+      expect(enqueue).not.toHaveBeenCalled();
+      expect(await counts()).toEqual({ runs: 0, jobs: 0 });
+    });
+
     it("rejects an empty selection, repeated clients and repeated persons", async () => {
       const a = await newClient(userA, OWN);
       const before = await counts();

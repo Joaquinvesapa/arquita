@@ -9,6 +9,10 @@ describe.skipIf(!pagesEnabled)("launching Constancia de inscripción (database)"
     params: {},
     badPerson:
       "Alguna de las personas elegidas no se puede usar para la Constancia de inscripción.",
+    badParams: {
+      over: { kinds: ["emitidos"] },
+      error: "No pudimos lanzar la gestión. Revisá los datos e intentá de nuevo.",
+    },
     unknownKey: "refused",
   });
 });
