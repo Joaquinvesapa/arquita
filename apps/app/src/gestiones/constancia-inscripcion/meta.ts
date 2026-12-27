@@ -13,6 +13,7 @@ export const constanciaInscripcion: GestionMeta = {
   // design/constancia-inscripcion/, artboard 02 «Archivos eliminados».
   filesDeleted: {
     title: "Los PDF de esta gestión ya se eliminaron",
+    someTitle: "Algunos PDF de esta gestión ya se eliminaron",
     body: "Pedí una nueva desde la ficha del cliente.",
     link: { label: "Ir a Clientes", href: "/clientes" },
   },

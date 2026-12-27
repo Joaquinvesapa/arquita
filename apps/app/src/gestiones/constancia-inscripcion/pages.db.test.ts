@@ -116,4 +116,16 @@ describe.skipIf(!pagesEnabled)("Constancia de inscripción pages (database)", ()
     });
     expect(await pages.detailPage(run)).toContain("Quedan 1 min a 2 min aproximados\n");
   });
+
+  it("says that only some files were deleted while others are still there", async () => {
+    const deleted: JobSeed = { client: "fabio", status: "SUCCEEDED", filesDeleted: true };
+    const seed = { operation: "constancia-inscripcion", jobs: [deleted] };
+    const all = await pages.detailPage(await pages.seedRun(seed));
+    expect(all).toContain("Los PDF de esta gestión ya se eliminaron");
+    const some = await pages.detailPage(
+      await pages.seedRun({ ...seed, jobs: [unmarked, deleted] }),
+    );
+    expect(some).toContain("Algunos PDF de esta gestión ya se eliminaron");
+    expect(some).not.toContain("Los PDF de esta gestión");
+  });
 });

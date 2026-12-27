@@ -30,6 +30,7 @@ const DEFAULTS: Omit<GestionMeta, "id" | "title" | "subtitle"> = {
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
+    someTitle: "Algunos archivos de esta gestión ya se eliminaron",
     body: "Volvé a lanzar la gestión desde Gestiones.",
     link: { label: "Ir a Gestiones", href: "/gestiones" },
   },

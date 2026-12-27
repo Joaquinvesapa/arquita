@@ -43,7 +43,10 @@ export interface GestionMeta {
   /** The state of a job while it works in ARCA. */
   workingLabel: string;
   /** Shown in the detail when the retention cleanup deleted files of the run. */
-  filesDeleted: FilesDeletedCallout;
+  filesDeleted: FilesDeletedCallout & {
+    /** In place of the title while other files of the run are still there. */
+    someTitle: string;
+  };
   estimate: (input: EstimateInput) => Estimate;
 }
 
