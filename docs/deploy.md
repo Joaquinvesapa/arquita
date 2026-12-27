@@ -649,15 +649,10 @@ stored can be downloaded again from ARCA, which is why files are not kept foreve
 
 Each operation declares how long it keeps every kind of file it saves
 (`retention` in `packages/arca/src/operation.ts`, rules in `packages/arca/src/retention.ts`).
-The worker fixes the deletion date (`artifact.deleteAfter`) when it saves the file:
+The worker fixes the deletion date (`artifact.deleteAfter`) when it saves the file.
 
-| Files                                       | Kept until                                          |
-| ------------------------------------------- | --------------------------------------------------- |
-| Constancia de inscripción PDFs (both kinds) | 90 days after the vencimiento (end of the vigencia) |
-| Same, when ARCA showed no vigencia          | 120 days after it was saved                         |
-| Mis Comprobantes Excel and CSV              | 6 months (183 days) after it was downloaded         |
-| Datos registrales PDFs                      | 183 days after it was downloaded                    |
-| CCMA Excel and PDF                          | 183 days after it was downloaded                    |
+How long each file is kept is in the row _Files kept_ of the operation's page:
+`docs/arca/<operation>.md`.
 
 A new operation or document type joins the cleanup by declaring its retention; saving a kind
 without one fails the job (there is no "keep forever"). Files saved before this existed got their

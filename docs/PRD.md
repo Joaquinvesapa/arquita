@@ -56,6 +56,7 @@ clients, this work is repetitive, slow, and error-prone.
 - FR-15 (addendum, [`odd/tasks/constancia-inscripcion.md`](../odd/tasks/constancia-inscripcion.md)): The system must offer the operation "Constancia de inscripción": ARCA's official constancia (with vigencia and verificador) printed to PDF from Sistema Registral for each chosen person; monotributistas also get the "Opción - Monotributo" constancia.
 - FR-16 (addendum, [`odd/tasks/datos-registrales.md`](../odd/tasks/datos-registrales.md)): The system must offer the operation "Datos registrales": the report ARCA exports from Sistema Registral → Consulta → Datos registrales, stored exactly as ARCA returns it, one PDF per chosen person, kept 183 days after the download.
 - FR-17 (addendum, [`odd/tasks/ccma.md`](../odd/tasks/ccma.md)): The system must offer the operation "CCMA" (cuenta corriente de monotributistas y autónomos): for a chosen period in months (MM/AAAA, at most 48 months, from 04/2000), ARCA's debt calculated on the day the job runs, delivered per chosen person as our Excel, ARCA's printed «Última deuda calculada» page as PDF, or both, kept 183 days after the download.
+- Newer operations are not listed here. Each one has its requirement and its acceptance criteria in its addendum, `odd/tasks/<operation>.md`.
 
 **Landing page**
 
@@ -96,7 +97,7 @@ clients, this work is repetitive, slow, and error-prone.
 - Accounting firms with multiple users or organizations. For now it is one accountant per account.
 - Operating in ARCA with the accountant's own key and delegated relationships. For now each client's clave fiscal is used.
 - Billing and subscriptions (payments, plans, invoicing for the service).
-- ARCA operations other than "Descargar Mis Comprobantes", "Constancia de inscripción" (FR-15), "Datos registrales" (FR-16) and "CCMA" (FR-17). They are added one at a time, each with its own PRD or addendum.
+- ARCA operations without an addendum in [`odd/tasks/`](../odd/tasks/). They are added one at a time.
 - Brand (logo) and final product name. The palette and typography are already defined in [`docs/design-system.md`](design-system.md).
 - Password recovery by email and email verification.
 - Mobile app.
