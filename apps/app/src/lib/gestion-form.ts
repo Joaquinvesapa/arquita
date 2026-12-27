@@ -142,19 +142,21 @@ export interface EstimateInput {
   kinds: number;
 }
 
+/** How long a run takes, in seconds; null when no client was chosen. */
+export type Estimate = { low: number; high: number } | null;
+
 /**
- * Provisional estimate accepted in odd/tasks/mis-comprobantes.md (L9), to be measured in
- * the first real run: 45-120 s between clients plus 15-40 s per person per tipo.
+ * The formula every gestión uses, provisional until it is measured: 45-120 s between clients
+ * plus what each person takes.
  */
-export function estimateSeconds({
-  clients,
-  persons,
-  kinds,
-}: EstimateInput): { low: number; high: number } | null {
+export function estimateRun(
+  { clients, persons }: Pick<EstimateInput, "clients" | "persons">,
+  perPerson: { low: number; high: number },
+): Estimate {
   if (clients < 1) return null;
   return {
-    low: (clients - 1) * 45 + persons * kinds * 15,
-    high: (clients - 1) * 120 + persons * kinds * 40,
+    low: (clients - 1) * 45 + persons * perPerson.low,
+    high: (clients - 1) * 120 + persons * perPerson.high,
   };
 }
 

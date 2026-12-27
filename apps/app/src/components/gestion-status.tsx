@@ -2,7 +2,8 @@ import { Badge } from "@arquita/ui/components/badge";
 import { CircleX, Clock, LoaderCircle, TriangleAlert } from "@arquita/ui/components/icons";
 
 import { CircleCheckIcon, HourglassIcon } from "@/components/gestion-icons";
-import { OVERALL_LABELS, phaseLabel, type OverallState, type Phase } from "@/lib/gestion-states";
+import { phaseLabel } from "@/gestiones/metas";
+import { OVERALL_LABELS, type OverallState, type Phase } from "@/lib/gestion-states";
 
 const spin = "animate-spin motion-reduce:animate-none";
 

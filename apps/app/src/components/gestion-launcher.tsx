@@ -41,12 +41,18 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { CcmaSetup, type CcmaLauncherConfig, type CcmaSetupValue } from "@/components/ccma-setup";
 import { ConstanciaStatus, MonotributistaPill } from "@/components/constancia-status";
 import { ChevronRightIcon, CircleCheckIcon, FileIcon, SheetIcon } from "@/components/gestion-icons";
+import { CCMA_OPERATION_ID, CCMA_SERVICE } from "@/gestiones/ccma/meta";
+import { ccmaMonthsText, ccmaOutputsLabel, ccmaPeriodText } from "@/gestiones/ccma/run";
+import { CONSTANCIA_OPERATION_ID } from "@/gestiones/constancia-inscripcion/meta";
+import { worstConstancia } from "@/gestiones/constancia-inscripcion/vigencia";
+import { DATOS_REGISTRALES_OPERATION_ID } from "@/gestiones/datos-registrales/meta";
+import { gestionMeta } from "@/gestiones/metas";
+import { kindsLabel } from "@/gestiones/mis-comprobantes/meta";
 import { formatDate } from "@/lib/client-labels";
 import { CREDENTIAL_STATUS_LABELS } from "@/lib/credential-status";
 import { formatCuit } from "@/lib/cuit";
 import {
   blockReason,
-  estimateSeconds,
   formatEstimate,
   kindsFor,
   LAUNCHER_BLOCK_MESSAGES,
@@ -59,25 +65,7 @@ import {
   type Selection,
 } from "@/lib/gestion-form";
 import { inclusiveDays, periodPresets, yesterdayOf } from "@/lib/gestion-presets";
-import {
-  CCMA_OPERATION_ID,
-  CCMA_SERVICE,
-  ccmaMonthsText,
-  ccmaOutputsLabel,
-  ccmaPeriodText,
-  CONSTANCIA_OPERATION_ID,
-  DATOS_REGISTRALES_OPERATION_ID,
-  estimateConstanciaSeconds,
-  estimateDatosRegistralesSeconds,
-  isoToDisplay,
-  isRegistralOperation,
-  kindsLabel,
-  worstConstancia,
-  type LauncherClient,
-  type LauncherPerson,
-} from "@/lib/gestion-states";
-import { operationSubtitle } from "@/lib/operation-subtitles";
-import { serviceDisplayTitle, serviceMetaFor } from "@/lib/services-catalog";
+import { isoToDisplay, type LauncherClient, type LauncherPerson } from "@/lib/gestion-states";
 
 export interface GestionOperation {
   id: string;
@@ -140,13 +128,13 @@ export function GestionLauncher({
   const presets = React.useMemo(() => periodPresets(today), [today]);
   const initial = presets[0]!;
   const operationId = operation.id;
-  const displayTitle = serviceDisplayTitle(operation.id, operation.label);
-  const serviceMeta = serviceMetaFor(operation.id);
+  const meta = gestionMeta(operation.id, operation.label, operation.description);
+  const displayTitle = meta.title;
   // Constancia-only parts: the Constancia column and filter, the Monotributista pill, vigencia.
   const isConstancia = operationId === CONSTANCIA_OPERATION_ID;
   const isDatosRegistrales = operationId === DATOS_REGISTRALES_OPERATION_ID;
   // Shared by the Sistema registral operations: persons with "Sistema registral", no period.
-  const isRegistral = isRegistralOperation(operationId);
+  const isRegistral = isConstancia || isDatosRegistrales;
   // CCMA: its own period (months), outputs and persons (design/ccma/01).
   const isCcma = operationId === CCMA_OPERATION_ID && ccmaConfig !== undefined;
   // Operations with their own setup skip the Mis Comprobantes period and its check.
@@ -262,12 +250,7 @@ export function GestionLauncher({
   const counts = summarizeSelection(selection);
   const kinds = kindsFor(kind);
   const estimateInput = { clients: counts.clients, persons: counts.persons, kinds: kinds.length };
-  // CCMA: one calculation per person, like Datos registrales' one PDF per person.
-  const estimate = isConstancia
-    ? estimateConstanciaSeconds(estimateInput)
-    : isDatosRegistrales || isCcma
-      ? estimateDatosRegistralesSeconds(estimateInput)
-      : estimateSeconds(estimateInput);
+  const estimate = meta.estimate(estimateInput);
   // kinds: 2 skips the "menos de 1 minuto" shortcut, which is for one download of one kind.
   const estimateText = estimate
     ? formatEstimate(estimate, ownPeriod ? { ...estimateInput, kinds: 2 } : estimateInput)
@@ -360,9 +343,9 @@ export function GestionLauncher({
         <div className="flex items-start gap-3.5">
           <BackLink href="/servicios" label="Volver a Servicios" className="mt-0.5 -mr-1.5" />
           <span className="mt-0.5 grid size-11 flex-none place-items-center rounded-lg bg-accent text-primary">
-            {serviceMeta.icon === "sheet" ? (
+            {meta.card.icon === "sheet" ? (
               <SheetIcon className="size-5" aria-hidden="true" />
-            ) : serviceMeta.icon === "file" ? (
+            ) : meta.card.icon === "file" ? (
               <FileIcon className="size-5" aria-hidden="true" />
             ) : (
               <LayoutGrid className="size-5" aria-hidden="true" />
@@ -380,9 +363,7 @@ export function GestionLauncher({
                 </>
               ) : null}
             </h1>
-            <p className="mt-1 max-w-[64ch] text-muted-foreground">
-              {operationSubtitle(operation.id, operation.description)}
-            </p>
+            <p className="mt-1 max-w-[64ch] text-muted-foreground">{meta.subtitle}</p>
           </div>
         </div>
         <Link

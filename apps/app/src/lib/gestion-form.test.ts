@@ -5,7 +5,6 @@ import {
   LAUNCHER_BLOCK_MESSAGES,
   blockReason,
   buildPersons,
-  estimateSeconds,
   formatEstimate,
   holdsMisComprobantes,
   kindsFor,
@@ -150,15 +149,6 @@ describe("summary and estimate", () => {
   it("counts clients, persons and jobs", () => {
     const summary = summarizeSelection({ c1: [OWN, REP_OK], c2: ["30712345671"] });
     expect(summary).toEqual({ clients: 2, persons: 3 });
-  });
-
-  it("uses the accepted provisional formula", () => {
-    // (clientes - 1) * 45-120 s + 15-40 s per person per tipo
-    expect(estimateSeconds({ clients: 3, persons: 4, kinds: 2 })).toEqual({
-      low: 2 * 45 + 4 * 2 * 15,
-      high: 2 * 120 + 4 * 2 * 40,
-    });
-    expect(estimateSeconds({ clients: 0, persons: 0, kinds: 2 })).toBeNull();
   });
 
   it("formats the estimate in minutes and hours", () => {

@@ -5,7 +5,7 @@ import { CircleAlert, Clock } from "@arquita/ui/components/icons";
 import { InfoPopover } from "@arquita/ui/components/popover";
 import { cn } from "@arquita/ui/lib/utils";
 
-import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "@/lib/gestion-states";
+import { CCMA_OUTPUT_LABELS, type CcmaOutputChoice } from "@/gestiones/ccma/run";
 
 /** What the server page passes for CCMA: the operation's quick choices and copy. */
 export interface CcmaLauncherConfig {

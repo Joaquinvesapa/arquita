@@ -15,6 +15,12 @@ import {
 import { prisma, Prisma } from "@arquita/db";
 import { z } from "zod";
 
+import { holdsCcma } from "../gestiones/ccma/meta.ts";
+import { ccmaJobState, type CcmaOutputChoice } from "../gestiones/ccma/run.ts";
+import {
+  constanciaMismatch,
+  constanciaStatus,
+} from "../gestiones/constancia-inscripcion/vigencia.ts";
 import type { EnqueueOperationJob } from "./credential-checks.ts";
 import { credentialStatus } from "./credential-status.ts";
 import { formatCuit } from "./cuit.ts";
@@ -27,11 +33,6 @@ import {
 } from "./gestion-form.ts";
 import { isPublicOperation, publicOperationIds } from "./gestion-operations.ts";
 import {
-  ccmaJobState,
-  holdsCcma,
-  type CcmaOutputChoice,
-  constanciaMismatch,
-  constanciaStatus,
   ENQUEUE_FAILED_CODE,
   ENQUEUE_FAILED_MESSAGE,
   failureAdvice,

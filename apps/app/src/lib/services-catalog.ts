@@ -1,16 +1,9 @@
 // Pure catalog metadata, client readiness counting, and pin-partition rules for /servicios.
 // Keep free of @arquita/arca imports so client components can import it safely.
+import { gestionMeta } from "../gestiones/metas.ts";
+import type { ServiceCard } from "../gestiones/types.ts";
 import { blockReason } from "./gestion-form.ts";
-import {
-  CCMA_OPERATION_ID,
-  CONSTANCIA_OPERATION_ID,
-  DATOS_REGISTRALES_OPERATION_ID,
-  isRegistralOperation,
-  operationTitle,
-  type LauncherClient,
-} from "./gestion-states.ts";
-
-export type ServiceIconName = "sheet" | "file" | "grid";
+import type { LauncherClient } from "./gestion-states.ts";
 
 export interface PublicOperationSummary {
   id: string;
@@ -18,85 +11,25 @@ export interface PublicOperationSummary {
   description: string;
 }
 
-export interface ServiceCatalogItem {
+export interface ServiceCatalogItem extends ServiceCard {
   id: string;
   title: string;
   description: string;
-  eyebrow: string;
-  category: string;
-  output: string;
-  icon: ServiceIconName;
   readyClients: number;
 }
 
-interface ServiceMeta {
-  title?: string;
-  eyebrow: string;
-  category: string;
-  output: string;
-  icon: ServiceIconName;
-}
-
-const SERVICE_META: Record<string, ServiceMeta> = {
-  "mis-comprobantes": {
-    title: "Mis Comprobantes",
-    eyebrow: "Mis Comprobantes",
-    category: "Comprobantes",
-    output: "CSV y Excel",
-    icon: "sheet",
-  },
-  [CONSTANCIA_OPERATION_ID]: {
-    title: "Constancia de inscripción",
-    eyebrow: "Sistema registral",
-    category: "Padrón",
-    output: "PDF oficial",
-    icon: "file",
-  },
-  [DATOS_REGISTRALES_OPERATION_ID]: {
-    title: "Datos registrales",
-    eyebrow: "Sistema registral",
-    category: "Padrón",
-    output: "PDF oficial",
-    icon: "file",
-  },
-  [CCMA_OPERATION_ID]: {
-    title: "CCMA",
-    eyebrow: "Cuenta corriente",
-    category: "Cuenta corriente",
-    output: "Excel y PDF de ARCA",
-    icon: "sheet",
-  },
-};
-
-const DEFAULT_META: ServiceMeta = {
-  eyebrow: "Servicio ARCA",
-  category: "Otros",
-  output: "Archivos de ARCA",
-  icon: "grid",
-};
-
-/** Metadata for a public operation, with safe defaults for future operations. */
-export function serviceMetaFor(operationId: string): ServiceMeta {
-  return SERVICE_META[operationId] ?? DEFAULT_META;
+/** The catalog card of a public operation, with safe defaults for future operations. */
+export function serviceMetaFor(operationId: string): ServiceCard {
+  return gestionMeta(operationId).card;
 }
 
 /** Concise service name for /servicios cards and headers. */
 export function serviceDisplayTitle(operationId: string, label: string): string {
-  return SERVICE_META[operationId]?.title ?? operationTitle(operationId, label);
+  return gestionMeta(operationId, label).title;
 }
 
 function isRunnableForOperation(client: LauncherClient, operationId: string): boolean {
-  if (blockReason(client) !== null) return false;
-  if (isRegistralOperation(operationId)) {
-    return client.persons.some((person) => person.registral);
-  }
-  if (operationId === CCMA_OPERATION_ID) {
-    return client.persons.some((person) => person.ccma);
-  }
-  if (operationId === "mis-comprobantes") {
-    return client.persons.some((person) => person.hasService);
-  }
-  return client.persons.length > 0;
+  return blockReason(client) === null && client.persons.some(gestionMeta(operationId).canUse);
 }
 
 /** Builds the /servicios catalog from the registered public operations and the user's clients. */

@@ -20,9 +20,6 @@ import {
 import { GestionLive } from "@/components/gestion-live";
 import { GestionRetry } from "@/components/gestion-retry";
 import { OverallBadge, PhaseBadge, ProgressBar, progressTone } from "@/components/gestion-status";
-import { formatDateTime } from "@/lib/client-labels";
-import { clientEditHref } from "@/lib/client-origin";
-import { estimateSeconds, formatEstimate } from "@/lib/gestion-form";
 import {
   CCMA_OUTPUT_LABELS,
   CCMA_STATE_LABELS,
@@ -32,21 +29,17 @@ import {
   ccmaMonthsText,
   ccmaOutputsLabel,
   ccmaPeriodText,
-  CONSTANCIA_OPERATION_ID,
-  countByPhase,
   countCcmaStates,
   NO_CCMA_NOTE,
-  DATOS_REGISTRALES_OPERATION_ID,
-  estimateConstanciaSeconds,
-  estimateDatosRegistralesSeconds,
-  isoToDisplay,
-  jobMessage,
-  kindsLabel,
-  operationTitle,
-  PHASES,
-  phaseLabel,
-  type Phase,
-} from "@/lib/gestion-states";
+} from "@/gestiones/ccma/run";
+import { CONSTANCIA_OPERATION_ID } from "@/gestiones/constancia-inscripcion/meta";
+import { DATOS_REGISTRALES_OPERATION_ID } from "@/gestiones/datos-registrales/meta";
+import { gestionMeta, operationTitle, phaseLabel } from "@/gestiones/metas";
+import { kindsLabel } from "@/gestiones/mis-comprobantes/meta";
+import { formatDateTime } from "@/lib/client-labels";
+import { clientEditHref } from "@/lib/client-origin";
+import { formatEstimate } from "@/lib/gestion-form";
+import { countByPhase, isoToDisplay, jobMessage, PHASES, type Phase } from "@/lib/gestion-states";
 import {
   getGestion,
   type GestionCcmaFileView,
@@ -143,11 +136,7 @@ export default async function GestionPage({ params, searchParams }: PageProps<"/
     persons: waiting.length,
     kinds: detail.kinds.length || 1,
   };
-  const remainingEstimate = constancia
-    ? estimateConstanciaSeconds(remaining)
-    : datos || ccma
-      ? estimateDatosRegistralesSeconds(remaining)
-      : estimateSeconds(remaining);
+  const remainingEstimate = gestionMeta(detail.operationId).estimate(remaining);
 
   const help =
     active > 0

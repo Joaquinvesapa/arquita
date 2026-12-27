@@ -93,15 +93,9 @@ export interface RunArtifactFile {
   path: string;
 }
 
-/** File name of "Descargar todo (ZIP)": the operation's name and the run's last 8 characters. */
+/** File name of "Descargar todo (ZIP)": the operation's id and the run's last 8 characters. */
 export function runZipName(operationType: string, runId: string): string {
-  const prefix =
-    operationType === "constancia-inscripcion" ||
-    operationType === "datos-registrales" ||
-    operationType === "ccma"
-      ? operationType
-      : "mis-comprobantes";
-  return `${prefix}_${runId.slice(-8)}.zip`;
+  return `${operationType}_${runId.slice(-8)}.zip`;
 }
 
 /** The operation of a gestión of the accountant, or null when it is not theirs. */

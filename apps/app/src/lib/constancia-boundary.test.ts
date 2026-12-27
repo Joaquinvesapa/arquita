@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { constanciaStatus } from "../gestiones/constancia-inscripcion/vigencia.ts";
 import { constanciaState } from "./constancias.ts";
-import { constanciaStatus } from "./gestion-states.ts";
 
 const MAP = {
   ok: "vigente",

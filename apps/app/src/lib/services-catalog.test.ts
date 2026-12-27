@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { makeClient } from "../test/launcher-client.ts";
 import type { LauncherClient } from "./gestion-states.ts";
 import {
   buildServiceCatalog,
@@ -14,33 +15,6 @@ import {
   writePinnedServices,
   type ServiceCatalogItem,
 } from "./services-catalog.ts";
-
-function makeClient(over: Partial<LauncherClient> = {}): LauncherClient {
-  return {
-    id: "c1",
-    name: "Alimentos del Sur S.A.",
-    cuit: "30714829104",
-    active: true,
-    hasCredential: true,
-    credentialStatus: "saved",
-    hasRelations: false,
-    relationsSyncedAt: null,
-    persons: [
-      {
-        cuit: "30714829104",
-        name: "Alimentos del Sur S.A.",
-        own: true,
-        hasService: true,
-        registral: true,
-        ccma: true,
-        monotributista: false,
-        monotributistaWhy: null,
-        constancia: { status: "never", validUntil: null, daysLeft: null },
-      },
-    ],
-    ...over,
-  };
-}
 
 describe("buildServiceCatalog", () => {
   it("maps known public operations with metadata and counts runnable clients per service", () => {
@@ -126,34 +100,6 @@ describe("buildServiceCatalog", () => {
         category: "Otros",
         output: "Archivos de ARCA",
         icon: "grid",
-        readyClients: 1,
-      },
-    ]);
-  });
-});
-
-describe("buildServiceCatalog for CCMA (design/ccma)", () => {
-  it("has its own card: «CCMA», cuenta corriente, Excel y PDF de ARCA", () => {
-    const catalog = buildServiceCatalog(
-      [
-        {
-          id: "ccma",
-          label: "CCMA: cuenta corriente de monotributistas y autónomos",
-          description: "Bajá la deuda de ARCA de un período.",
-        },
-      ],
-      [makeClient({ id: "c1" }), makeClient({ id: "c2", active: false })],
-    );
-
-    expect(catalog).toEqual([
-      {
-        id: "ccma",
-        title: "CCMA",
-        description: "Bajá la deuda de ARCA de un período.",
-        eyebrow: "Cuenta corriente",
-        category: "Cuenta corriente",
-        output: "Excel y PDF de ARCA",
-        icon: "sheet",
         readyClients: 1,
       },
     ]);
@@ -299,36 +245,5 @@ describe("pinned storage helpers", () => {
     expect(isPinnedStorageKey("gestion-arca:pinned-services:u1")).toBe(true);
     expect(isPinnedStorageKey("theme")).toBe(false);
     expect(isPinnedStorageKey(null)).toBe(true);
-  });
-});
-
-describe("Datos registrales in the catalog", () => {
-  it("shows it under Sistema registral with a PDF and counts clients with a registral person", () => {
-    const person = makeClient().persons[0]!;
-    const catalog = buildServiceCatalog(
-      [
-        {
-          id: "datos-registrales",
-          label: "Descargar datos registrales",
-          description: "Reporte de datos registrales.",
-        },
-      ],
-      [
-        makeClient({ id: "c1" }),
-        makeClient({ id: "c2", persons: [{ ...person, registral: false, hasService: true }] }),
-        makeClient({ id: "c3", active: false }),
-      ],
-    );
-    expect(catalog).toEqual([
-      expect.objectContaining({
-        id: "datos-registrales",
-        title: "Datos registrales",
-        eyebrow: "Sistema registral",
-        category: "Padrón",
-        output: "PDF oficial",
-        icon: "file",
-        readyClients: 1,
-      }),
-    ]);
   });
 });
