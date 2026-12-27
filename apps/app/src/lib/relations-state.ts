@@ -1,3 +1,4 @@
+import { misComprobantes } from "../gestiones/mis-comprobantes/meta.ts";
 import { formatDateTime } from "./client-labels.ts";
 import type { ActiveCheck, PhaseState } from "./credential-check.ts";
 
@@ -22,14 +23,12 @@ export interface RelationsPerson {
   services: string[];
 }
 
-export const MIS_COMPROBANTES_SERVICE = "Mis Comprobantes";
-
 function normalize(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 }
 
 export function hasMisComprobantes(services: readonly string[]): boolean {
-  const wanted = normalize(MIS_COMPROBANTES_SERVICE);
+  const wanted = normalize(misComprobantes.service);
   return services.some((service) => normalize(service) === wanted);
 }
 
