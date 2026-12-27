@@ -26,6 +26,7 @@ const DEFAULTS: Omit<GestionMeta, "id" | "title" | "subtitle"> = {
     output: "Archivos de ARCA",
     icon: "grid",
   },
+  service: "Servicio ARCA",
   canUse: () => true,
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {

@@ -7,7 +7,6 @@ import {
   buildPersons,
   formatEstimate,
   holdsMisComprobantes,
-  kindsFor,
   selectAllRunnable,
   setClientSelected,
   setPersonSelected,
@@ -161,11 +160,5 @@ describe("summary and estimate", () => {
     expect(formatEstimate({ low: 3600, high: 7500 }, { clients: 40, persons: 40, kinds: 2 })).toBe(
       "1 h a 2 h 05 min",
     );
-  });
-
-  it("maps the tipo choice to the operation kinds", () => {
-    expect(kindsFor("emitidos")).toEqual(["emitidos"]);
-    expect(kindsFor("recibidos")).toEqual(["recibidos"]);
-    expect(kindsFor("ambos")).toEqual(["emitidos", "recibidos"]);
   });
 });

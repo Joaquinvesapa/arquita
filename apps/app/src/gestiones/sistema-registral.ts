@@ -11,6 +11,7 @@ export const sistemaRegistral = {
     output: "PDF oficial",
     icon: "file",
   },
+  service: "Sistema registral",
   canUse: (person) => person.registral,
   workingLabel: "Generando PDF",
   describeRun: ({ clientsCount }) => ({
