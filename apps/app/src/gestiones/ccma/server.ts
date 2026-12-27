@@ -1,6 +1,8 @@
 import "server-only";
-import { ccma, CCMA_OUTPUTS } from "@arquita/arca/operations/ccma";
+import { ccma, CCMA_KINDS, CCMA_OUTPUTS } from "@arquita/arca/operations/ccma";
 import { z } from "zod";
+
+import type { GestionJobFile, GestionJobView } from "@/lib/gestiones";
 
 import type { GestionServer } from "../types.ts";
 import { holdsCcma } from "./meta.ts";
@@ -26,6 +28,29 @@ export function readParams(
   if (!parsed.success) return null;
   const { periodFrom, periodTo, outputs } = parsed.data;
   return { periodFrom, periodTo, outputs: [...outputs] };
+}
+
+const resultSchema = z.object({ calculationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+
+/** One file of a finished job (design/ccma/04-gestion-ccma.html). */
+export type CcmaFileView = GestionJobFile & { output: CcmaOutputChoice };
+
+/** The files of a finished job: Excel first, then PDF. */
+export function readFiles(job: GestionJobView): CcmaFileView[] {
+  if (job.phase !== "done") return [];
+  return (["xlsx", "pdf"] as const).flatMap((output) => {
+    const file = job.files.find(({ kind }) => kind === CCMA_KINDS[output]);
+    return file ? [{ ...file, output }] : [];
+  });
+}
+
+/** Distinct fechas de cálculo (ISO) of the finished jobs, sorted. */
+export function readCalculationDates(jobs: readonly GestionJobView[]): string[] {
+  const dates = jobs
+    .filter((job) => job.phase === "done")
+    .map((job) => resultSchema.safeParse(job.result).data?.calculationDate)
+    .filter((date) => date !== undefined);
+  return [...new Set(dates)].sort();
 }
 
 export const ccmaServer: GestionServer = {

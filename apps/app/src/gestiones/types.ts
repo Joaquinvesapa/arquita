@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { Estimate, EstimateInput } from "@/lib/gestion-form";
 import type { LauncherClient } from "@/lib/gestion-states";
+import type { GestionDetail } from "@/lib/gestiones";
 import type { FilesDeletedCallout } from "@/lib/retention-copy";
 
 export type ServiceIconName = "sheet" | "file" | "grid";
@@ -52,12 +53,20 @@ export interface LauncherProps {
   today: string;
 }
 
+export interface ResultsProps {
+  run: GestionDetail;
+  /** `?estado=`: the filter of the jobs, as the URL says it. */
+  estado: string | undefined;
+}
+
 /** What a gestión shows in its pages, for the server pages only. */
 export interface GestionScreens {
   /** Same id as its meta. */
   id: string;
   /** /servicios/<id>; it may read its own data on the server first. */
   launcher: (props: LauncherProps) => ReactNode | Promise<ReactNode>;
+  /** /gestiones/<run id> */
+  results: (props: ResultsProps) => ReactNode | Promise<ReactNode>;
 }
 
 /** What the launcher sent besides the operation and the targets, read by its gestión. */
@@ -81,6 +90,11 @@ export interface GestionServer {
   holdsService: (services: readonly string[]) => boolean;
   /** The refusal when someone chosen cannot be used. */
   badPerson: string;
+  /**
+   * Its failures are advised by their message only, not by their code. Only Mis Comprobantes,
+   * which is older than the codes.
+   */
+  adviceByMessage?: true;
   readSent: (sent: Record<string, unknown>) => SentParams;
   /** How the lists describe a run, from its stored params. */
   describeRun: (params: unknown, clientsCount: number) => RunTexts;
