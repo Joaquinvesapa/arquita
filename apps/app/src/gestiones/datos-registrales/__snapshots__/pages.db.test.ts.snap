@@ -1,0 +1,174 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Datos registrales pages (database) > shows every state of a job in the detail, and the run in the lists > detail 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} Datos registrales · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# Datos registrales
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba En curso
+[Volver a lanzar](/servicios/datos-registrales)
+## Resumen de la gestión
+Clientes
+5
+Personas (trabajos)
+6
+Se guardan
+183 días
+Desde la descarga
+1 de 6 trabajos listos Quedan 4 min a 10 min aproximados
+{progress value=1 max=6 aria-label=Avance de la gestión}
+Podés cerrar esta pantalla.
+[Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
+1 PDF
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 6](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Generando PDF 1](/gestiones/run?estado=down) [Listos 1](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail)
+Trabajos de la gestión: uno por cliente y persona
+Cliente → persona
+Estado
+Datos registrales en PDF
+Ana Suárez 20-28456123-7
+Listo
+Datos registrales [{aria-label=Descargar PDF de Datos registrales de Ana Suárez} PDF](/api/artifacts/run-job1-file1) resumen_20284561237_2026-12-27.pdf PDF · 41 KB · Se borra el 28/06/2027
+Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
+Generando PDF
+Datos registrales Generando el PDF…
+Bruno Díaz 20-33111222-5
+Ingresando a ARCA
+Datos registrales Pendiente
+Diego Sin Clave 20-12345678-6
+Esperando turno ARCA no respondió: se reintenta solo en unos minutos.
+Datos registrales Pendiente
+Fabio Sin Leer 20-11111111-2
+En cola
+Datos registrales Pendiente
+Elsa Rechazada 27-22222222-1
+Falló ARCA no está respondiendo. Probá más tarde.
+<Reintentar>
+— Sin archivos"
+`;
+
+exports[`Datos registrales pages (database) > shows every state of a job in the detail, and the run in the lists > history 1`] = `
+"[Datos registrales](/gestiones/run) 5 clientes
+27/12/2026 15:00
+Sin período
+{progress value=1 max=6 aria-label=Progreso de Datos registrales}
+1 de 6 trabajos · 1 con error
+En curso
+[Ver corrida](/gestiones/run)"
+`;
+
+exports[`Datos registrales pages (database) > shows every state of a job in the detail, and the run in the lists > running 1`] = `
+"En curso
+Datos registrales 5 clientes · PDF oficial
+{progress value=1 max=6 aria-label=Progreso de Datos registrales}
+1 / 6 trabajos
+[Ver corrida](/gestiones/run)"
+`;
+
+exports[`Datos registrales pages (database) > shows its launcher and its card > card 1`] = `
+"Sistema registral
+<{aria-label=Fijar Datos registrales aria-pressed=false title=Fijar arriba} >
+### [Datos registrales](/servicios/datos-registrales)
+El reporte de datos registrales que exporta ARCA, en PDF.
+3 clientes listos · PDF oficial Configurar"
+`;
+
+exports[`Datos registrales pages (database) > shows its launcher and its card > launcher 1`] = `
+"{nav aria-label=Ruta}
+[Servicios](/servicios)
+/ {span aria-current=page} Datos registrales
+[{aria-label=Volver a Servicios title=Volver a Servicios} ](/servicios)
+# Datos registrales <{aria-label=Más información} >
+Un PDF por persona · se guarda 183 días.
+[Historial](/gestiones?servicio=datos-registrales)
+## Clientes
+0 de 3 elegidos
+Buscar cliente
+{input search #q value= placeholder=Buscar por nombre o CUIT}
+Filtro
+<{aria-pressed=true} Todos 6> <{aria-pressed=false} Con relaciones 2> <{aria-pressed=false} No disponibles 3>
+<Elegir los 3 activos con clave>
+Clientes disponibles para la gestión
+{input checkbox aria-label=Seleccionar todos los clientes activos con clave}
+Cliente
+Clave fiscal
+Personas
+Ver personas
+{input checkbox #c-ana}
+Ana Suárez 20-28456123-7
+Clave aceptada
+2 personas representadas Leídas el 20/12/2026 <{aria-label=Más información} >
+<{aria-label=Personas de Ana Suárez} >
+{input checkbox #c-bruno}
+Bruno Díaz 20-33111222-5
+Sin probar
+Solo su persona
+{input checkbox #c-carla disabled}
+Carla Inactiva 27-33344455-9
+Cliente inactivo. Activalo desde su ficha para poder elegirlo.
+Inactivo
+—
+{input checkbox #c-diego disabled}
+Diego Sin Clave 20-12345678-6
+Cargá su clave en la ficha.
+Sin clave
+—
+{input checkbox #c-elsa disabled}
+Elsa Rechazada 27-22222222-1
+ARCA rechazó su clave fiscal. Cargá la clave nueva en su ficha.
+Clave rechazada
+—
+{input checkbox #c-fabio}
+Fabio Sin Leer 20-11111111-2
+Clave aceptada
+Relaciones sin sincronizar Relaciones sin sincronizar
+<{aria-label=Personas de Fabio Sin Leer} >
+{section aria-label=Resumen de la gestión} 0 clientes 0 personas = 0 trabajos Elegí al menos un cliente. <{disabled} Lanzar>"
+`;
+
+exports[`Datos registrales pages (database) > shows the failures and the deleted files once it finished > all 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} Datos registrales · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# Datos registrales
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba Terminó con fallas
+[Volver a lanzar](/servicios/datos-registrales)
+## Resumen de la gestión
+Clientes
+2
+Personas (trabajos)
+3
+Se guardan
+183 días
+Desde la descarga
+1 de 3 trabajos listos 2 trabajos fallaron
+{progress value=1 max=3 aria-label=Avance de la gestión}
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+<{disabled} Reintentar fallidos (0)>
+2 no se reintentan: el motivo está en la lista.
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 3](/gestiones/run) [Listos 1](/gestiones/run?estado=done) [Fallaron 2](/gestiones/run?estado=fail)
+Trabajos de la gestión: uno por cliente y persona
+Cliente → persona
+Estado
+Datos registrales en PDF
+Ana Suárez 20-28456123-7
+Listo
+Archivos eliminados
+Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
+Falló La persona no tiene habilitado el servicio Sistema Registral en ARCA [Ir a las relaciones](/clientes/ana)
+— Sin archivos
+Bruno Díaz 20-33111222-5
+Falló ARCA mostró otra persona
+— Sin archivos"
+`;
+
+exports[`Datos registrales pages (database) > shows the failures and the deleted files once it finished > history 1`] = `
+"[Datos registrales](/gestiones/run) 2 clientes
+27/12/2026 15:00
+Sin período
+{progress value=1 max=3 aria-label=Progreso de Datos registrales}
+1 de 3 trabajos · 2 con error
+Terminó con fallas
+[Ver corrida](/gestiones/run)"
+`;
