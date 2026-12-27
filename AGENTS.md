@@ -235,7 +235,9 @@ cd ../arquita-<topic> && pnpm copy:up               # its own ports, databases a
 `pnpm copy:up` leaves the worktree ready for `pnpm dev`, `pnpm check` and `pnpm test:db` (the
 database tests, which `pnpm check` skips), and prints its addresses and an account. Never use the
 database of the main checkout (port 5433), and never copy its `.env`: the copy does not need it.
-Do not launch a gestión against the real ARCA from two copies: one session at a time. Details:
+The worker of a copy is off (`ARCA_WORKER=off` in its `.env`): what you launch waits in the queue.
+Turn it on only when the user asks to use the real ARCA from that copy, and with no other worker
+running: one session at a time. Details:
 [`README.md`](README.md#several-copies-at-the-same-time).
 
 After the PR merges, remove its data and then the worktree:

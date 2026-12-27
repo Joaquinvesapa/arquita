@@ -28,6 +28,9 @@ const envSchema = z.object({
   // One ARCA session at a time by default (behavior profile, docs/arca-automation-research.md).
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(1),
   HEADLESS: booleanString.default(true),
+  // Only `pnpm copy:up` writes "off", in the .env of a worktree: the worker of a copy could open
+  // a second ARCA session. Missing (main checkout, production) means that the worker runs.
+  ARCA_WORKER: z.enum(["on", "off"]).default("on"),
 });
 
 export type WorkerEnv = z.infer<typeof envSchema>;

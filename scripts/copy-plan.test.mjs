@@ -57,6 +57,16 @@ test("generates the secrets once and keeps what somebody added", () => {
   assert.equal(n, 2);
 });
 
+test("turns the worker off once, and keeps it on for whoever turned it on", () => {
+  const first = copyEnv(null, plan, () => "x");
+  assert.match(first, /^ARCA_WORKER=off$/m);
+  const on = first.replace("ARCA_WORKER=off", "ARCA_WORKER=on");
+  assert.equal(
+    copyEnv(on, plan, () => "x"),
+    on,
+  );
+});
+
 test("leaves alone a .env it did not write", () => {
   assert.equal(
     copyEnv("DATABASE_URL=mine\n", plan, () => "x"),

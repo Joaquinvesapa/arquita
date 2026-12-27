@@ -116,8 +116,10 @@ What each copy has of its own:
   `copy:down` removes it. If port 5440 is taken: `COPIES_DB_PORT=5441 pnpm copy:up`.
 - **`db:migrate`, `db:studio` and `db:cli` work on the database of the copy.** `db:up`, `db:down`
   and `db:admin` are for the Postgres of the main checkout, so a copy refuses them.
-- **Real ARCA:** `pnpm dev` starts a worker in each copy. Only one session at a time: do not launch
-  a gestión in two copies.
+- **Its worker is off,** so that two copies never open two sessions in the real ARCA: what you launch
+  waits in the queue. To use ARCA from a copy, check that no other worker is running, set
+  `ARCA_WORKER=on` in its `.env` and run `pnpm dev` again. Without that variable (main checkout,
+  production) the worker always runs.
 
 ### Test a client's ARCA login
 

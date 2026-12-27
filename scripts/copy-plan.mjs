@@ -40,7 +40,7 @@ export function copiesFrom(rows) {
 
 /**
  * The .env of a copy. The values that depend on its number are always written; the secrets
- * are generated once, and whatever somebody added stays. Null when `current` is not ours.
+ * are generated once, and whatever somebody added or changed stays. Null when `current` is not ours.
  */
 export function copyEnv(current, plan, secret) {
   if (current !== null && !current.startsWith(ENV_MARK)) return null;
@@ -57,5 +57,7 @@ export function copyEnv(current, plan, secret) {
   for (const key of ["BETTER_AUTH_SECRET", "CREDENTIALS_ENCRYPTION_KEY"]) {
     if (at(key) === -1) set(key, secret());
   }
+  // The worker of a copy could open a second ARCA session: whoever needs it turns it on.
+  if (at("ARCA_WORKER") === -1) set("ARCA_WORKER", "off");
   return `${lines.join("\n")}\n`;
 }

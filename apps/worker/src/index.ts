@@ -18,6 +18,14 @@ const log = (message: string): void => {
   console.log(`${new Date().toISOString()} [worker] ${message}`);
 };
 
+if (env.ARCA_WORKER === "off") {
+  log(
+    "off in this copy: one ARCA session at a time. Jobs wait in the queue. To turn it on: ARCA_WORKER=on in .env, and pnpm dev again.",
+  );
+  // Not an error: the app and the landing of `pnpm dev` go on.
+  process.exit(0);
+}
+
 const abort = new AbortController();
 const inFlight = new Set<Promise<void>>();
 const boss = new PgBoss(env.DATABASE_URL);

@@ -214,7 +214,8 @@ Copy ${plan.number} is ready: ${ROOT}
   pnpm copy:down   remove it with its data
 
 Its keys are generated: claves saved in another copy cannot be read here.
-Its worker logs in to the real ARCA if you launch something: one session at a time.`);
+Its worker is off: what you launch waits in the queue, and nothing opens the real ARCA. Only one
+session at a time: to use it from here, ARCA_WORKER=on in .env, and pnpm dev again.`);
   for (const copy of listCopies()) {
     if (!existsSync(copy.folder)) {
       console.log(`\nThe folder of copy ${copy.number} is gone: pnpm copy:down ${copy.number}`);
