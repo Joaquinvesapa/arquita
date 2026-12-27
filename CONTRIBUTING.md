@@ -112,7 +112,7 @@ it with the [`release-deploy`](.agents/skills/release-deploy/SKILL.md) skill.
   reruns by itself; closing the issue afterwards does not rerun it. Tests:
   `pnpm test:github`.
 - **`ci`** (`.github/workflows/ci.yml`): format, lint, typecheck, tests, tests
-  of the `.github` scripts, and build. On every PR to `development` it runs in
+  of the `.github` and `scripts/` scripts, and build. On every PR to `development` it runs in
   full, on the code as it would look once merged. On push runs (after a merge)
   the job is named `ci (push)`: this way a push to `development` cannot satisfy
   the `ci` check of the release PR, which points to the same commit.
