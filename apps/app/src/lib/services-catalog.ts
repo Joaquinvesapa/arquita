@@ -1,6 +1,6 @@
 // Pure catalog metadata, client readiness counting, and pin-partition rules for /servicios.
 // Keep free of @arquita/arca imports so client components can import it safely.
-import { gestionMeta } from "../gestiones/metas.ts";
+import { canUse, gestionMeta } from "../gestiones/metas.ts";
 import type { ServiceCard } from "../gestiones/types.ts";
 import { blockReason } from "./gestion-form.ts";
 import type { LauncherClient } from "./gestion-states.ts";
@@ -29,7 +29,9 @@ export function serviceDisplayTitle(operationId: string, label: string): string 
 }
 
 function isRunnableForOperation(client: LauncherClient, operationId: string): boolean {
-  return blockReason(client) === null && client.persons.some(gestionMeta(operationId).canUse);
+  return (
+    blockReason(client) === null && client.persons.some((person) => canUse(person, operationId))
+  );
 }
 
 /** Builds the /servicios catalog from the registered public operations and the user's clients. */

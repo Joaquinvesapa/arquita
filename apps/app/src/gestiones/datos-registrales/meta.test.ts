@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { failureAdvice, isRetryableFailure, jobMessage } from "@/lib/gestion-states";
 import {
@@ -11,8 +11,11 @@ import { buildServiceCatalog } from "@/lib/services-catalog";
 import { makeRun } from "@/test/history-run";
 import { makeClient } from "@/test/launcher-client";
 
+vi.mock("server-only", () => ({}));
+
 import { gestionMeta, operationTitle, phaseLabel } from "../metas.ts";
 import { DATOS_REGISTRALES_OPERATION_ID, datosRegistrales } from "./meta.ts";
+import { datosRegistralesServer } from "./server.ts";
 
 describe("datos registrales (design/datos-registrales)", () => {
   it("has its operation id", () => {
@@ -84,7 +87,7 @@ describe("Datos registrales in the catalog", () => {
       ],
       [
         makeClient({ id: "c1" }),
-        makeClient({ id: "c2", persons: [{ ...person, registral: false, hasService: true }] }),
+        makeClient({ id: "c2", persons: [{ ...person, gestiones: ["mis-comprobantes"] }] }),
         makeClient({ id: "c3", active: false }),
       ],
     );
@@ -108,9 +111,7 @@ describe("history of Datos registrales", () => {
       id: "d1",
       operationId: "datos-registrales",
       operationLabel: "Descargar datos registrales",
-      dateFrom: "",
-      dateTo: "",
-      kinds: [],
+      texts: datosRegistralesServer.describeRun({}, 1),
       searchText: "Constructora Litoral S.A. 30709441238",
     }),
   ];
@@ -124,6 +125,8 @@ describe("history of Datos registrales", () => {
   });
 
   it("describes the run only by its clients", () => {
-    expect(historyDetail(makeRun({ operationId: "datos-registrales" }), 3)).toBe("3 clientes");
+    const texts = datosRegistralesServer.describeRun({}, 3);
+    expect(texts.scope).toBe("3 clientes · PDF oficial");
+    expect(historyDetail({ texts }, 3)).toBe("3 clientes");
   });
 });

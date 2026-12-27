@@ -2,8 +2,9 @@ import { publicOperations } from "@arquita/arca";
 import { describe, expect, it } from "vitest";
 
 import { PHASE_LABELS } from "@/lib/gestion-states";
+import { makeClient } from "@/test/launcher-client";
 
-import { gestionMeta, gestionMetas, phaseLabel } from "./metas.ts";
+import { canUse, gestionMeta, gestionMetas, phaseLabel } from "./metas.ts";
 
 describe("gestion metas", () => {
   it("has one meta for each public operation, and no other", () => {
@@ -32,5 +33,14 @@ describe("gestion metas", () => {
   it("keeps the common label of a phase without an operation", () => {
     expect(phaseLabel("down")).toBe("Descargando");
     expect(phaseLabel("done")).toBe(PHASE_LABELS.done);
+  });
+
+  it("uses a person only in the gestiones the server allowed", () => {
+    const person = { ...makeClient().persons[0]!, gestiones: ["ccma"] };
+    expect(gestionMetas.filter(({ id }) => canUse(person, id)).map(({ id }) => id)).toEqual([
+      "ccma",
+    ]);
+    // An operation without a meta takes anyone.
+    expect(canUse(person, "unknown")).toBe(true);
   });
 });

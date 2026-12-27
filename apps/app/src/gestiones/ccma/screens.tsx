@@ -1,12 +1,13 @@
-import { CCMA_MESSAGES, CCMA_MIN_PERIOD, ccmaPeriodPresets } from "@arquita/arca";
+import { CCMA_MESSAGES, CCMA_MIN_PERIOD, ccmaPeriodPresets } from "@arquita/arca/operations/ccma";
 
-import type { GestionScreens, LauncherProps } from "../types.ts";
+import type { GestionScreens } from "../types.ts";
 import { ccma } from "./meta.ts";
 import { CcmaSetup } from "./setup.tsx";
 
-/** The quick choices and copy come from the operation: only the server can read them. */
-function CcmaLauncher(props: LauncherProps) {
-  return (
+export const ccmaScreens: GestionScreens = {
+  id: ccma.id,
+  // The quick choices and copy come from the operation: only the server can read them.
+  launcher: (props) => (
     <CcmaSetup
       {...props}
       config={{
@@ -20,7 +21,5 @@ function CcmaLauncher(props: LauncherProps) {
         noOutputs: CCMA_MESSAGES.noOutputs,
       }}
     />
-  );
-}
-
-export const ccmaScreens: GestionScreens = { id: ccma.id, Launcher: CcmaLauncher };
+  ),
+};

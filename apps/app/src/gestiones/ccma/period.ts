@@ -3,7 +3,7 @@ import {
   ccmaMonthCount,
   validateCcmaPeriod,
   type CcmaPeriodIssue,
-} from "@arquita/arca";
+} from "@arquita/arca/operations/ccma";
 
 export interface CcmaPeriodCheck {
   issues: CcmaPeriodIssue[];

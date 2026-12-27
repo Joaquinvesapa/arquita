@@ -23,6 +23,7 @@ import { launchGestionAction } from "@/app/(app)/gestiones/actions";
 import { BackLink } from "@/components/back-link";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { CircleCheckIcon, FileIcon, SheetIcon } from "@/components/gestion-icons";
+import { canUse } from "@/gestiones/metas";
 import type { GestionMeta } from "@/gestiones/types";
 import { formatCuit } from "@/lib/cuit";
 import {
@@ -54,7 +55,7 @@ export function useLauncher(meta: GestionMeta, allClients: LauncherClient[], kin
     () =>
       allClients.map((c) => ({
         ...c,
-        persons: c.persons.map((p) => ({ ...p, hasService: meta.canUse(p) })),
+        persons: c.persons.map((p) => ({ ...p, hasService: canUse(p, meta.id) })),
       })),
     [allClients, meta],
   );

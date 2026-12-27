@@ -1,6 +1,6 @@
 // Client-safe: no imports from @arquita/arca.
 import { estimateRun } from "@/lib/gestion-form";
-import { PHASE_LABELS, type Phase } from "@/lib/gestion-states";
+import { PHASE_LABELS, type LauncherPerson, type Phase } from "@/lib/gestion-states";
 
 import { ccma } from "./ccma/meta.ts";
 import { constanciaInscripcion } from "./constancia-inscripcion/meta.ts";
@@ -27,7 +27,6 @@ const DEFAULTS: Omit<GestionMeta, "id" | "title" | "subtitle"> = {
     icon: "grid",
   },
   service: "Servicio ARCA",
-  canUse: () => true,
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
@@ -35,7 +34,6 @@ const DEFAULTS: Omit<GestionMeta, "id" | "title" | "subtitle"> = {
     link: { label: "Ir a Gestiones", href: "/gestiones" },
   },
   estimate: (input) => estimateRun(input, { low: 20, high: 60 }),
-  describeRun: () => ({ gets: null, period: null, scope: "", search: ["", ""] }),
 };
 
 /** The meta of an operation; `label` and `description` are the operation's own, for the defaults. */
@@ -48,6 +46,14 @@ export function gestionMeta(id: string, label = id, description = ""): GestionMe
       subtitle: description,
     }
   );
+}
+
+/**
+ * Whether a gestión can run on a person: who can be chosen and which clients are ready. The
+ * server decided it (lib/gestiones.ts); an operation without a meta takes anyone.
+ */
+export function canUse(person: LauncherPerson, id: string): boolean {
+  return person.gestiones.includes(id) || !gestionMetas.some((meta) => meta.id === id);
 }
 
 /** The name of a gestión in its detail. */

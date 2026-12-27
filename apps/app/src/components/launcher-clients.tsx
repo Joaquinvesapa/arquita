@@ -31,9 +31,9 @@ export interface ClientColumn {
   /** Its filter button, for the clients that need the gestión. */
   filter: { label: string; needs: (client: LauncherClient) => boolean };
   client: (client: LauncherClient) => React.ReactNode;
-  person: (person: LauncherPerson) => React.ReactNode;
+  person: (client: LauncherClient, person: LauncherPerson) => React.ReactNode;
   /** Next to the CUIT; null when there is nothing to say. */
-  badge: (person: LauncherPerson) => React.ReactNode;
+  badge: (client: LauncherClient, person: LauncherPerson) => React.ReactNode;
 }
 
 const PILL =
@@ -312,7 +312,7 @@ function ClientRows({
   const idBase = `c-${client.id}`;
   const readOn = client.relationsSyncedAt ? formatDate(new Date(client.relationsSyncedAt)) : null;
   const ownPerson = client.persons.find((p) => p.own);
-  const badge = column && ownPerson ? column.badge(ownPerson) : null;
+  const badge = column && ownPerson ? column.badge(client, ownPerson) : null;
 
   return (
     <>
@@ -411,7 +411,7 @@ function ClientRows({
                   {client.persons.map((person, index) => (
                     <PersonRow
                       key={person.cuit}
-                      clientId={client.id}
+                      client={client}
                       person={person}
                       column={column}
                       service={service}
@@ -444,7 +444,7 @@ function ClientRows({
 }
 
 function PersonRow({
-  clientId,
+  client,
   person,
   column,
   service,
@@ -452,7 +452,7 @@ function PersonRow({
   checked,
   onChange,
 }: {
-  clientId: string;
+  client: LauncherClient;
   person: LauncherPerson;
   column?: ClientColumn;
   service: string;
@@ -460,7 +460,7 @@ function PersonRow({
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const id = `p-${clientId}-${person.cuit}`;
+  const id = `p-${client.id}-${person.cuit}`;
   const off = !person.hasService;
   return (
     <li
@@ -489,9 +489,9 @@ function PersonRow({
         <span className={cn("font-semibold", off && "font-medium")}>{person.name}</span>
         <span className="font-mono text-sm tabular-nums">{formatCuit(person.cuit)}</span>
         <span className={PILL}>{person.own ? "Propia" : "Representada"}</span>
-        {column?.badge(person)}
+        {column?.badge(client, person)}
       </label>
-      {column && !off ? column.person(person) : null}
+      {column && !off ? column.person(client, person) : null}
       {off ? (
         <p
           id={`${id}-w`}

@@ -1,7 +1,6 @@
 import { estimateRun } from "@/lib/gestion-form";
 
 import type { GestionMeta } from "../types.ts";
-import { ccmaOutputsLabel, ccmaPeriodText } from "./run.ts";
 
 export const CCMA_OPERATION_ID = "ccma";
 
@@ -27,7 +26,6 @@ export const ccma: GestionMeta = {
     icon: "sheet",
   },
   service: CCMA_SERVICE,
-  canUse: (person) => person.ccma,
   workingLabel: "Calculando la deuda",
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
@@ -36,11 +34,4 @@ export const ccma: GestionMeta = {
   },
   // One calculation per person.
   estimate: (input) => estimateRun(input, { low: 20, high: 60 }),
-  describeRun: ({ ccma: params }) => {
-    // Unreadable params: nothing to say about the run.
-    if (!params) return { gets: "", period: null, scope: "", search: ["", ""] };
-    const gets = ccmaOutputsLabel(params.outputs);
-    const period = ccmaPeriodText(params.periodFrom, params.periodTo);
-    return { gets, period, scope: `${period} · ${gets}`, search: ["", `${gets} ${period}`] };
-  },
 };
