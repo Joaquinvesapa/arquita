@@ -2,8 +2,8 @@
 
 A system for accountants: each accountant registers their clients with their
 ARCA _clave fiscal_ (ARCA tax password) and runs **bulk operations**, meaning
-headless automations inside ARCA across many clients at once. The operations are
-downloading "Mis Comprobantes", printing the "Constancia de inscripción", exporting the "Datos registrales" report and reading the "CCMA" cuenta corriente (debt) for a period as Excel, ARCA's PDF or both. It includes a public landing page,
+headless automations inside ARCA across many clients at once. Each operation has
+its own page in [`docs/arca/`](docs/arca/). It includes a public landing page,
 on a separate domain, to attract accountants.
 
 > What to build and in what order: [`docs/PRD.md`](docs/PRD.md).
@@ -104,10 +104,9 @@ resolves it the same way, and with `STORAGE_DIR` unset it reads `apps/worker/sto
 `pnpm dev` works without extra setup. Use an absolute path when the two do not share a checkout. In
 production both share the `worker_storage` volume (see [`docs/deploy.md`](docs/deploy.md)).
 
-Files are not kept forever: each operation declares a retention per file kind (constancia PDFs 90
-days after their vencimiento, Mis Comprobantes Excel and CSV 6 months after the download, Datos registrales PDFs and CCMA Excel and PDF files 183 days after the download) and a
-daily worker task deletes what is due. Details: _Stored files: retention and cleanup_ in
-[`docs/deploy.md`](docs/deploy.md).
+Files are not kept forever: each operation declares how long it keeps every kind of file (the
+row _Files kept_ of its page in [`docs/arca/`](docs/arca/)) and a daily worker task deletes what
+is due. Details: _Stored files: retention and cleanup_ in [`docs/deploy.md`](docs/deploy.md).
 
 ## Scripts
 

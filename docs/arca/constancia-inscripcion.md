@@ -4,14 +4,15 @@ How the `constancia-inscripcion` operation prints a person's constancia from the
 Registral. Read before changing `packages/arca/src/operations/constancia-inscripcion/`.
 Template and rules: `.agents/skills/arca-new-service/`.
 
-| Field         | Value                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| Operation id  | `constancia-inscripcion`                                                                                 |
-| Portal card   | `a.panel[title="padron-puc-consulta-internet"]` (SISTEMA REGISTRAL)                                      |
-| Opens in      | popup `https://seti.afip.gob.ar/padron-puc-consulta-internet/AccessPointAction.do`; content in an iframe |
-| Person picker | «Elegí una persona para ingresar», links `ResponsiveIndexInternetAction.do?idPersona=<CUIT>`             |
-| Output        | one-page PDF printed like ARCA's «IMPRIMIR PANTALLA», plus vigencia and verificador                      |
-| Last verified | 2026-12-14, a monotributista that only gets the Opción (2026-12-04: the other two variants)              |
+| Field         | Value                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Operation id  | `constancia-inscripcion`                                                                                   |
+| Portal card   | `a.panel[title="padron-puc-consulta-internet"]` (SISTEMA REGISTRAL)                                        |
+| Opens in      | popup `https://seti.afip.gob.ar/padron-puc-consulta-internet/AccessPointAction.do`; content in an iframe   |
+| Person picker | «Elegí una persona para ingresar», links `ResponsiveIndexInternetAction.do?idPersona=<CUIT>`               |
+| Output        | one-page PDF printed like ARCA's «IMPRIMIR PANTALLA», plus vigencia and verificador                        |
+| Files kept    | PDFs (both kinds): 90 days after the vencimiento; 120 days after the download when ARCA showed no vigencia |
+| Last verified | 2026-12-14, a monotributista that only gets the Opción (2026-12-04: the other two variants)                |
 
 ## Flow
 

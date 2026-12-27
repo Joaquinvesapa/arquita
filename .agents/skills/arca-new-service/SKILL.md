@@ -4,7 +4,7 @@ description: "Trigger: new ARCA service, nuevo servicio, new gestión, map an AR
 license: Apache-2.0
 metadata:
   author: "joaquinvesapa"
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Activation Contract
@@ -47,8 +47,9 @@ decisions and design, implementation, live run.
    `arca/<id>-recon`.
 5. **Decide.** Ask the open product questions (output format, retention, params); design the
    launcher with gentle-design and get approval.
-6. **Implement.** Create `odd/tasks/<id>.md`; follow `references/implementation.md`; RED tests on
-   fake pages; `pnpm check`.
+6. **Implement.** Create `odd/tasks/<id>.md` with the requirement and its acceptance criteria;
+   follow `references/implementation.md`; RED tests on fake pages; `pnpm check` and the database
+   tests. README, PRD and `docs/deploy.md` do not list the operations: do not edit them.
 7. **Live run.** With the human's ok, launch one gestión for one client from the app; fix and
    update the map with what changed. Then stacked PRs per AGENTS.md.
 

@@ -11,6 +11,7 @@ public. Use placeholders like `<CUIT>`.
 | Opens in      | popup / same tab / iframe `<src>`                            |
 | Person picker | how the represented person is chosen (always by CUIT)        |
 | Output        | files (kind, format) and data we store                       |
+| Files kept    | per kind of file: days, and from when (`retention`)          |
 | Last verified | YYYY-MM-DD, client type used (e.g. monotributista with reps) |
 
 ## Flow

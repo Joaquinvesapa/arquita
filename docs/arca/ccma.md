@@ -14,6 +14,7 @@ amounts below such as `1,234.56` are illustrative.
 | Opens in      | popup on `servicios2.afip.gob.ar/tramites_con_clave_fiscal/ccam/`                                                                                                         |
 | Person picker | «Selecciona la CUIT a representar», `select[name=selectCuit]` (option value = CUIT digits) + «Elegir CUIT»; always by CUIT value                                          |
 | Output        | Excel (one row per período + impuesto, layout in S4) and/or PDF of «ÚLTIMA DEUDA CALCULADA» printed with all períodos shown                                               |
+| Files kept    | Excel and PDF: 183 days after the download                                                                                                                                |
 | Last verified | 2026-12-12, a monotributista / autónomo client with represented persons                                                                                                   |
 
 Card description (exact): «Exhibe información de Monotributistas y Autónomos detallando

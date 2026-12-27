@@ -23,10 +23,8 @@ live in the linked docs; this file is the entry point.
 
 A system for accountants in Argentina. Each accountant registers their clients with the
 client's _clave fiscal_ (ARCA tax password) and runs **bulk operations**: headless automations
-inside ARCA (Argentina's tax agency) over many clients at once. The operations are
-downloading "Mis Comprobantes", printing the "Constancia de inscripción", exporting the
-"Datos registrales" and the CCMA cuenta corriente (Excel and PDF). A public landing page, on a separate domain, attracts new
-accountants.
+inside ARCA (Argentina's tax agency) over many clients at once. Each operation has its own page in
+[`docs/arca/`](docs/arca/). A public landing page, on a separate domain, attracts new accountants.
 
 **Goal:** an accountant runs one ARCA operation over many clients with a single action, with no
 manual work per client; each accountant only sees their own account, clients and runs; and new
@@ -100,9 +98,14 @@ Full setup and every script: [`README.md`](README.md).
 
 - Branch prefixes: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` (see
   [`CONTRIBUTING.md`](CONTRIBUTING.md)).
-- New ARCA operation: `packages/arca/src/operations/<id>/` with
-  `defineOperation({ id, label, description, paramsSchema, run })`, registered in
-  `packages/arca/src/registry.ts`.
+- New ARCA operation, one folder on each side, with the same id:
+  - `packages/arca/src/operations/<id>/`: what it does in ARCA, with
+    `defineOperation({ id, label, description, paramsSchema, retention, run })`. List:
+    `packages/arca/src/registry.ts`.
+  - `apps/app/src/gestiones/<id>/`: how the app shows, launches and reads it. Lists: `metas.ts`,
+    `servers.ts` and `screens.ts` in `apps/app/src/gestiones/`.
+- Outside those folders and lists, no code decides by operation: no `if` by id. What two
+  gestiones share is a piece that both use (`gestiones/sistema-registral*.ts`).
 - Before building one, follow the project skill
   [`.agents/skills/arca-new-service`](.agents/skills/arca-new-service/SKILL.md): read-only
   reconnaissance in ARCA under the safety rules, a screen map in `docs/arca/<id>.md`, then

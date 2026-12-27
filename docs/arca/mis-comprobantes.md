@@ -11,6 +11,7 @@ changing `packages/arca/src/operations/mis-comprobantes/`. Template and rules:
 | Opens in      | popup `https://fes.afip.gob.ar/mcmp/jsp/index.do`                           |
 | Person picker | `form[name="seleccionaEmpresaForm"]`, cards `a.hoverazul` matched by CUIT   |
 | Output        | ARCA's CSV (always) and our `.xlsx` (see [Our Excel](#our-excel)), per kind |
+| Files kept    | Excel and CSV: 6 months (183 days) after the download                       |
 | Last verified | 2026-12-03, monotributista with represented persons                         |
 
 ## Flow
