@@ -3,7 +3,6 @@ import { TriangleAlert } from "@arquita/ui/components/icons";
 import { InfoPopover } from "@arquita/ui/components/popover";
 import Link from "next/link";
 
-import { MonotributistaPill } from "@/components/constancia-status";
 import {
   chosenFilter,
   JobsTable,
@@ -22,6 +21,7 @@ import type { GestionJobView } from "@/lib/gestiones";
 
 import { PendingPdf } from "../sistema-registral-results.tsx";
 import type { ResultsProps } from "../types.ts";
+import { MonotributistaPill } from "./constancia-status.tsx";
 import { loadConstancias, type ConstanciaJob, type DocumentView } from "./server.ts";
 
 /** The detail of the constancia: its PDFs, with vigencia and verificador, and the notices. */

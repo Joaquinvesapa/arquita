@@ -1,12 +1,12 @@
 "use client";
 
-import { ConstanciaStatus, MonotributistaPill } from "@/components/constancia-status";
 import type { ClientColumn } from "@/components/launcher-clients";
 import { canUse } from "@/gestiones/metas";
 import type { LauncherClient, LauncherPerson } from "@/lib/gestion-states";
 
 import { SistemaRegistralSetup } from "../sistema-registral-setup.tsx";
 import type { LauncherProps } from "../types.ts";
+import { ConstanciaStatus, MonotributistaPill } from "./constancia-status.tsx";
 import type { LauncherFacts } from "./launcher-facts.ts";
 import { constanciaInscripcion } from "./meta.ts";
 import { worstConstancia } from "./vigencia.ts";
