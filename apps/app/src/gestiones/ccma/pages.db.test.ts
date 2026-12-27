@@ -92,4 +92,13 @@ describe.skipIf(!pagesEnabled)("CCMA pages (database)", () => {
     expect(await pages.detailPage(run, "sin-ccma")).toMatchSnapshot("without ccma");
     expect(await pages.historyRow(run)).toMatchSnapshot("history");
   });
+
+  it("estimates one person like the launcher does", async () => {
+    const run = await pages.seedRun({
+      operation: "ccma",
+      params,
+      jobs: [{ client: "bruno" }],
+    });
+    expect(await pages.detailPage(run)).toContain("Queda 1 min aproximado\n");
+  });
 });

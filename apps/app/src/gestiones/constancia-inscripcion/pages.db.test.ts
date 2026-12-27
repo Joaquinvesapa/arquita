@@ -108,4 +108,12 @@ describe.skipIf(!pagesEnabled)("Constancia de inscripción pages (database)", ()
     expect(await pages.detailPage(run)).toMatchSnapshot("all");
     expect(await pages.historyRow(run)).toMatchSnapshot("history");
   });
+
+  it("estimates one person like the launcher does", async () => {
+    const run = await pages.seedRun({
+      operation: "constancia-inscripcion",
+      jobs: [{ client: "bruno" }],
+    });
+    expect(await pages.detailPage(run)).toContain("Quedan 1 min a 2 min aproximados\n");
+  });
 });

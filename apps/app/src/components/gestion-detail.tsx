@@ -107,12 +107,12 @@ export function PeopleItems({ run }: { run: GestionDetail }) {
 /** The card at the top: the figures of the gestión (`children`) and the progress. */
 export function RunSummary({
   run,
-  kinds = 1,
+  kinds = 2,
   excused = NOBODY,
   children,
 }: {
   run: GestionDetail;
-  /** Downloads per person, for the estimate. */
+  /** Downloads per person, for the estimate; the same default as `useLauncher`. */
   kinds?: number;
   excused?: Excused;
   children: React.ReactNode;
@@ -129,7 +129,7 @@ export function RunSummary({
   const help =
     active > 0
       ? estimate
-        ? `Quedan ${formatEstimate(estimate, remaining)} aproximados`
+        ? remainingText(formatEstimate(estimate, remaining))
         : ""
       : failures > 0
         ? `${failures} ${failures === 1 ? "trabajo falló" : "trabajos fallaron"}`
@@ -163,6 +163,11 @@ export function RunSummary({
       ) : null}
     </section>
   );
+}
+
+/** «Quedan 1 min a 2 min aproximados», «Queda 1 min aproximado». */
+function remainingText(estimate: string): string {
+  return estimate === "1 min" ? `Queda ${estimate} aproximado` : `Quedan ${estimate} aproximados`;
 }
 
 function realFailures(run: GestionDetail, excused: Excused): number {

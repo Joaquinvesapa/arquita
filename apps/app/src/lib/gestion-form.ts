@@ -172,5 +172,6 @@ export function formatEstimate(
   input: EstimateInput,
 ): string {
   if (input.clients === 1 && input.persons === 1 && input.kinds === 1) return "menos de 1 minuto";
-  return `${formatDuration(estimate.low)} a ${formatDuration(estimate.high)}`;
+  const [low, high] = [formatDuration(estimate.low), formatDuration(estimate.high)];
+  return low === high ? low : `${low} a ${high}`;
 }
