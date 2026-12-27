@@ -1,0 +1,294 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CCMA pages (database) > separates the persons without CCMA from the failures once it finished > all 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} CCMA · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# CCMA
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba Terminó con fallas
+[Volver a lanzar](/servicios/ccma)
+## Resumen de la gestión
+Período
+01/2026 a 01/2026
+1 mes
+Fecha de cálculo
+26/12/2026 a 27/12/2026
+El día en que corrió
+Salida
+PDF de ARCA
+Uno por persona
+Trabajos
+5
+2 completados · 2 fallidos · 1 sin CCMA
+2 de 5 trabajos listos 2 trabajos fallaron
+{progress value=2 max=5 aria-label=Avance de la gestión}
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+[Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
+1 archivo
+<{disabled} Reintentar fallidos (0)>
+2 no se reintentan: corregí su clave o sus relaciones.
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 5](/gestiones/run) [Completados 2](/gestiones/run?estado=done) [Fallidos 2](/gestiones/run?estado=fail) [Sin CCMA 1](/gestiones/run?estado=sin-ccma)
+Resultado por persona
+Persona
+Estado
+Archivos
+Ana Suárez 20-28456123-7
+Completado
+CCMA_20284561237_2026-01_2026-12.pdf [{aria-label=Descargar CCMA_20284561237_2026-01_2026-12.pdf} Descargar](/api/artifacts/run-job1-file1) PDF de ARCA · 1,4 MB · se borra el 28/06/2027
+Bruno Díaz 20-33111222-5
+Completado
+Archivos eliminados
+Elsa Rechazada 27-22222222-1
+Fallido
+ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
+Fideicomiso Los Aromos 30-71598432-6 representada por Ana Suárez
+Fallido
+La persona no tiene habilitado el servicio CCMA en ARCA [Ir a las relaciones](/clientes/ana)
+Fabio Sin Leer 20-11111111-2
+Sin CCMA
+ARCA no le muestra cuenta corriente: no es monotributista ni autónomo en el período elegido. No hay archivos que bajar."
+`;
+
+exports[`CCMA pages (database) > separates the persons without CCMA from the failures once it finished > failures 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} CCMA · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# CCMA
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba Terminó con fallas
+[Volver a lanzar](/servicios/ccma)
+## Resumen de la gestión
+Período
+01/2026 a 01/2026
+1 mes
+Fecha de cálculo
+26/12/2026 a 27/12/2026
+El día en que corrió
+Salida
+PDF de ARCA
+Uno por persona
+Trabajos
+5
+2 completados · 2 fallidos · 1 sin CCMA
+2 de 5 trabajos listos 2 trabajos fallaron
+{progress value=2 max=5 aria-label=Avance de la gestión}
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+[Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
+1 archivo
+<{disabled} Reintentar fallidos (0)>
+2 no se reintentan: corregí su clave o sus relaciones.
+{nav aria-label=Filtrar trabajos por estado} [Todos 5](/gestiones/run) [Completados 2](/gestiones/run?estado=done) [{aria-current=true} Fallidos 2](/gestiones/run?estado=fail) [Sin CCMA 1](/gestiones/run?estado=sin-ccma)
+Resultado por persona
+Persona
+Estado
+Archivos
+Elsa Rechazada 27-22222222-1
+Fallido
+ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
+Fideicomiso Los Aromos 30-71598432-6 representada por Ana Suárez
+Fallido
+La persona no tiene habilitado el servicio CCMA en ARCA [Ir a las relaciones](/clientes/ana)"
+`;
+
+exports[`CCMA pages (database) > separates the persons without CCMA from the failures once it finished > history 1`] = `
+"[CCMA](/gestiones/run) PDF de ARCA · 4 clientes
+27/12/2026 15:00
+01/2026 a 01/2026
+{progress value=2 max=5 aria-label=Progreso de CCMA}
+2 de 5 trabajos · 3 con error
+Terminó con fallas
+[Ver corrida](/gestiones/run)"
+`;
+
+exports[`CCMA pages (database) > separates the persons without CCMA from the failures once it finished > without ccma 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} CCMA · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# CCMA
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba Terminó con fallas
+[Volver a lanzar](/servicios/ccma)
+## Resumen de la gestión
+Período
+01/2026 a 01/2026
+1 mes
+Fecha de cálculo
+26/12/2026 a 27/12/2026
+El día en que corrió
+Salida
+PDF de ARCA
+Uno por persona
+Trabajos
+5
+2 completados · 2 fallidos · 1 sin CCMA
+2 de 5 trabajos listos 2 trabajos fallaron
+{progress value=2 max=5 aria-label=Avance de la gestión}
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+[Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
+1 archivo
+<{disabled} Reintentar fallidos (0)>
+2 no se reintentan: corregí su clave o sus relaciones.
+{nav aria-label=Filtrar trabajos por estado} [Todos 5](/gestiones/run) [Completados 2](/gestiones/run?estado=done) [Fallidos 2](/gestiones/run?estado=fail) [{aria-current=true} Sin CCMA 1](/gestiones/run?estado=sin-ccma)
+Resultado por persona
+Persona
+Estado
+Archivos
+Fabio Sin Leer 20-11111111-2
+Sin CCMA
+ARCA no le muestra cuenta corriente: no es monotributista ni autónomo en el período elegido. No hay archivos que bajar."
+`;
+
+exports[`CCMA pages (database) > shows every state of a job in the detail, and the run in the lists > detail 1`] = `
+"{nav aria-label=Ruta}
+[Gestiones](/gestiones)
+/ {span aria-current=page} CCMA · 27/12/2026
+[{aria-label=Volver a Gestiones title=Volver a Gestiones} ](/gestiones)
+# CCMA
+Lanzada el 27/12/2026 a las 15:00 por Estudio Prueba En curso
+[Volver a lanzar](/servicios/ccma)
+## Resumen de la gestión
+Período
+01/2026 a 12/2026
+12 meses
+Fecha de cálculo
+27/12/2026
+El día en que corrió
+Salida
+Excel + PDF de ARCA
+Uno de cada por persona
+Trabajos
+7
+1 completado · 1 fallido · 1 sin CCMA · 4 en curso
+1 de 7 trabajos listos Quedan 4 min a 10 min aproximados
+{progress value=1 max=7 aria-label=Avance de la gestión}
+Podés cerrar esta pantalla.
+[Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
+2 archivos
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 7](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Calculando la deuda 1](/gestiones/run?estado=down) [Completados 1](/gestiones/run?estado=done) [Fallidos 1](/gestiones/run?estado=fail) [Sin CCMA 1](/gestiones/run?estado=sin-ccma)
+Resultado por persona
+Persona
+Estado
+Archivos
+Ana Suárez 20-28456123-7
+Completado
+CCMA_20284561237_2026-01_2026-12.xlsx [{aria-label=Descargar CCMA_20284561237_2026-01_2026-12.xlsx} Descargar](/api/artifacts/run-job1-file2) Excel · 18 KB · se borra el 28/06/2027
+CCMA_20284561237_2026-01_2026-12.pdf [{aria-label=Descargar CCMA_20284561237_2026-01_2026-12.pdf} Descargar](/api/artifacts/run-job1-file1) PDF de ARCA · 96 KB · se borra el 28/06/2027
+Fideicomiso Los Aromos 30-71598432-6 representada por Ana Suárez
+Calculando la deuda
+Calculando la deuda…
+Bruno Díaz 20-33111222-5
+Ingresando a ARCA
+Pendiente
+Carla Inactiva 27-33344455-9
+Esperando turno ARCA no respondió: se reintenta solo en unos minutos.
+Pendiente
+Diego Sin Clave 20-12345678-6
+En cola
+Pendiente
+Elsa Rechazada 27-22222222-1
+Fallido
+ARCA no está respondiendo. Probá más tarde. <Reintentar>
+Fabio Sin Leer 20-11111111-2
+Sin CCMA
+ARCA no le muestra cuenta corriente: no es monotributista ni autónomo en el período elegido. No hay archivos que bajar."
+`;
+
+exports[`CCMA pages (database) > shows every state of a job in the detail, and the run in the lists > history 1`] = `
+"[CCMA](/gestiones/run) Excel + PDF de ARCA · 6 clientes
+27/12/2026 15:00
+01/2026 a 12/2026
+{progress value=1 max=7 aria-label=Progreso de CCMA}
+1 de 7 trabajos · 2 con error
+En curso
+[Ver corrida](/gestiones/run)"
+`;
+
+exports[`CCMA pages (database) > shows every state of a job in the detail, and the run in the lists > running 1`] = `
+"En curso
+CCMA 01/2026 a 12/2026 · Excel + PDF de ARCA
+{progress value=1 max=7 aria-label=Progreso de CCMA}
+1 / 7 trabajos
+[Ver corrida](/gestiones/run)"
+`;
+
+exports[`CCMA pages (database) > shows its launcher and its card > card 1`] = `
+"Cuenta corriente
+<{aria-label=Fijar CCMA aria-pressed=false title=Fijar arriba} >
+### [CCMA](/servicios/ccma)
+Bajá la deuda de ARCA de un período, en Excel, en el PDF de ARCA o en los dos, para cada cliente y las personas que representa.
+3 clientes listos · Excel y PDF de ARCA Configurar"
+`;
+
+exports[`CCMA pages (database) > shows its launcher and its card > launcher 1`] = `
+"{nav aria-label=Ruta}
+[Servicios](/servicios)
+/ {span aria-current=page} CCMA
+[{aria-label=Volver a Servicios title=Volver a Servicios} ](/servicios)
+# CCMA
+Cuenta corriente de monotributistas y autónomos.
+[Historial](/gestiones?servicio=ccma)
+{section aria-label=Período y salida}
+Período <{aria-label=Más información} >
+Atajos de período
+<{aria-pressed=true} Últimos 12 meses> <{aria-pressed=true} Este año> <{aria-pressed=false} Año anterior> <{aria-pressed=false} Últimos 48 meses>
+Desde
+Mes
+{select #from-m aria-invalid=false} |*01 |02 |03 |04 |05 |06 |07 |08 |09 |10 |11 |12
+Año
+{select #from-y aria-invalid=false} |*2026 |2025 |2024 |2023 |2022 |2021 |2020 |2019 |2018 |2017 |2016 |2015 |2014 |2013 |2012 |2011 |2010 |2009 |2008 |2007 |2006 |2005 |2004 |2003 |2002 |2001 |2000
+→
+Hasta
+Mes
+{select #to-m aria-invalid=false} |01 |02 |03 |04 |05 |06 |07 |08 |09 |10 |11 |*12
+Año
+{select #to-y aria-invalid=false} |*2026 |2025 |2024 |2023 |2022 |2021 |2020 |2019 |2018 |2017 |2016 |2015 |2014 |2013 |2012 |2011 |2010 |2009 |2008 |2007 |2006 |2005 |2004 |2003 |2002 |2001 |2000
+Qué querés obtener
+{label aria-label=Excel}
+{input checkbox #out-xlsx value=xlsx checked} Excel <{aria-label=Más información} > Una fila por período e impuesto, con su saldo. {label aria-label=PDF de ARCA}
+{input checkbox #out-pdf value=pdf} PDF de ARCA Página «Última deuda calculada»
+La deuda se calcula al día en que corre la gestión: los intereses cambian día a día.
+## Clientes
+0 de 3 elegidos
+Buscar cliente
+{input search #q value= placeholder=Buscar por nombre o CUIT}
+Filtro
+<{aria-pressed=true} Todos 6> <{aria-pressed=false} Con relaciones 2> <{aria-pressed=false} No disponibles 3>
+<Elegir los 3 activos con clave>
+Clientes disponibles para la gestión
+{input checkbox aria-label=Seleccionar todos los clientes activos con clave}
+Cliente
+Clave fiscal
+Personas
+Ver personas
+{input checkbox #c-ana}
+Ana Suárez 20-28456123-7
+Clave aceptada
+2 personas representadas Leídas el 20/12/2026 <{aria-label=Más información} >
+<{aria-label=Personas de Ana Suárez} >
+{input checkbox #c-bruno}
+Bruno Díaz 20-33111222-5
+Sin probar
+Solo su persona
+{input checkbox #c-carla disabled}
+Carla Inactiva 27-33344455-9
+Cliente inactivo. Activalo desde su ficha para poder elegirlo.
+Inactivo
+—
+{input checkbox #c-diego disabled}
+Diego Sin Clave 20-12345678-6
+Cargá su clave en la ficha.
+Sin clave
+—
+{input checkbox #c-elsa disabled}
+Elsa Rechazada 27-22222222-1
+ARCA rechazó su clave fiscal. Cargá la clave nueva en su ficha.
+Clave rechazada
+—
+{input checkbox #c-fabio}
+Fabio Sin Leer 20-11111111-2
+Clave aceptada
+Relaciones sin sincronizar Relaciones sin sincronizar
+<{aria-label=Personas de Fabio Sin Leer} >
+{section aria-label=Resumen de la gestión} 0 clientes 0 personas = 0 trabajos — Excel Elegí al menos un cliente. <{disabled} Lanzar>"
+`;
