@@ -79,6 +79,18 @@ describe.skipIf(!pagesEnabled)("Constancia de inscripción pages (database)", ()
     );
   });
 
+  it("shows only the jobs with a notice after choosing «Con aviso»", async () => {
+    const run = await pages.seedRun({
+      operation: "constancia-inscripcion",
+      jobs: [unmarked, { client: "fabio", status: "QUEUED" }],
+    });
+    const estado = /Con aviso 1\]\(\S+\?estado=(\S+)\)/.exec(await pages.detailPage(run))?.[1];
+    const chosen = await pages.detailPage(run, estado);
+    expect(chosen).toContain("[{aria-current=true} Con aviso 1]");
+    expect(chosen).toContain("Bruno Díaz");
+    expect(chosen).not.toContain("Fabio Sin Leer");
+  });
+
   it("shows the failures and the deleted files once it finished", async () => {
     const run = await pages.seedRun({
       operation: "constancia-inscripcion",

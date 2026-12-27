@@ -20,7 +20,7 @@ Personas (trabajos)
 Podés cerrar esta pantalla.
 [Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
 3 PDF
-{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 7](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Generando PDF 1](/gestiones/run?estado=down) [Listos 2](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [Con aviso 2](/gestiones/run?estado=warn)
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 7](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Generando PDF 1](/gestiones/run?estado=down) [Listos 2](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [Con aviso 2](/gestiones/run?estado=aviso)
 Trabajos de la gestión: uno por cliente y persona
 Cliente → persona
 Estado
@@ -142,7 +142,7 @@ Personas (trabajos)
 Podés cerrar esta pantalla.
 [Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
 3 PDF
-{nav aria-label=Filtrar trabajos por estado} [Todos 7](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Generando PDF 1](/gestiones/run?estado=down) [Listos 2](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [{aria-current=true} Con aviso 2](/gestiones/run?estado=warn)
+{nav aria-label=Filtrar trabajos por estado} [Todos 7](/gestiones/run) [En cola 1](/gestiones/run?estado=queue) [Esperando turno 1](/gestiones/run?estado=turn) [Ingresando a ARCA 1](/gestiones/run?estado=login) [Generando PDF 1](/gestiones/run?estado=down) [Listos 2](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [{aria-current=true} Con aviso 2](/gestiones/run?estado=aviso)
 Trabajos de la gestión: uno por cliente y persona
 Cliente → persona
 Estado
@@ -254,7 +254,7 @@ Personas (trabajos)
 Los PDF de esta gestión ya se eliminaron Pedí una nueva desde la ficha del cliente. [Ir a Clientes](/clientes)
 <{disabled} Reintentar fallidos (0)>
 1 no se reintenta: corregí su clave o sus relaciones.
-{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 2](/gestiones/run) [Listos 1](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [Con aviso 1](/gestiones/run?estado=warn)
+{nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 2](/gestiones/run) [Listos 1](/gestiones/run?estado=done) [Fallaron 1](/gestiones/run?estado=fail) [Con aviso 1](/gestiones/run?estado=aviso)
 Trabajos de la gestión: uno por cliente y persona
 Cliente → persona
 Estado

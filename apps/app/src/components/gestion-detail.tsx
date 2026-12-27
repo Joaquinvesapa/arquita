@@ -248,11 +248,10 @@ export function RunFiles({
 }
 
 export interface JobFilter {
+  /** As the URL says it: `?estado=<value>`. */
   value: string;
   label: string;
   test: (job: GestionJobView) => boolean;
-  /** What the URL has to say to choose it, when it is not `value`. */
-  param?: string;
 }
 
 /** Every job, and the jobs of each state. */
@@ -274,7 +273,7 @@ export function phaseFilters(
 
 /** The filter the URL asks for; every job when it asks for none of them. */
 export function chosenFilter(filters: readonly JobFilter[], estado: string | undefined): JobFilter {
-  return filters.find(({ value, param = value }) => param === estado) ?? filters[0]!;
+  return filters.find(({ value }) => value === estado) ?? filters[0]!;
 }
 
 export function RunFilters({
