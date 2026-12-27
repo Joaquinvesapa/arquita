@@ -42,8 +42,7 @@ does not need a line.
   by id.
 - In its page and launch tests, `gestionPages({ services: ["<service>"] })` gives its service to a
   represented person.
-- The database tests are skipped without `CLIENTS_DB_TEST=1` and `DATABASE_URL` (a scratch
-  database, never the dev one).
+- `pnpm check` skips the database tests: run `pnpm test:db`, in a worktree with `pnpm copy:up`.
 
 ## Docs
 

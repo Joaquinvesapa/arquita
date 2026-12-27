@@ -1,0 +1,28 @@
+# One Postgres for every copy of the repository (git worktrees), apart from the development
+# database of docker/compose.dev.yml. `pnpm copy:up` starts it and gives each copy its own
+# databases; `pnpm copy:down` in the last copy removes it with its volume.
+name: arquita-copies
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # Each running copy can open up to about 40 connections (app, worker and their queues).
+    command: postgres -c max_connections=300
+    environment:
+      POSTGRES_USER: arquita
+      POSTGRES_PASSWORD: arquita
+      POSTGRES_DB: arquita
+    ports:
+      # Localhost only, like the development database.
+      - "127.0.0.1:${COPIES_DB_PORT:-5440}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arquita -d arquita"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

@@ -77,6 +77,50 @@ to its owner at `/api/avatar/<id>`.
 The root `.env` is read by all apps and packages. If port 5433 is taken:
 `DB_PORT=5434 pnpm db:up`, then adjust `DATABASE_URL`.
 
+### Several copies at the same time
+
+Everything above is for the main checkout. To run another copy next to it (another branch, another
+person, an agent), use a git worktree with its own environment:
+
+```bash
+git worktree add ../arquita-<topic> -b <prefix>/<topic> origin/development
+cd ../arquita-<topic>
+pnpm copy:up                        # ready to run and to test; prints its addresses and its account
+pnpm dev
+pnpm copy:down                      # when you finish: removes its data
+git worktree remove ../arquita-<topic>
+```
+
+| Command          | What it does                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm copy:up`   | Installs, generates the Prisma client, creates and migrates the databases of the copy, and prints its addresses. Safe to repeat: same ports, account and data |
+| `pnpm copy:down` | Removes its databases, its `.env` and its downloaded files. Stop `pnpm dev` first. With a number, removes a copy whose folder is gone                         |
+| `pnpm copy:list` | The copies there are, with their address and folder                                                                                                           |
+| `pnpm test:db`   | The database tests of the app and the worker, in the test database of the copy                                                                                |
+
+What each copy has of its own:
+
+|          | Main checkout                 | Copy _n_                                            |
+| -------- | ----------------------------- | --------------------------------------------------- |
+| App      | `http://localhost:3001`       | `http://copy-<n>.localhost:` 3101, 3111, 3121…      |
+| Landing  | `http://localhost:3000`       | `http://copy-<n>.localhost:` 3100, 3110, 3120…      |
+| Database | `arquita` on `localhost:5433` | `copy_<n>` and `copy_<n>_test`, on `localhost:5440` |
+| `.env`   | yours                         | written by `copy:up`, with generated values         |
+
+- **Use the address it prints,** not `localhost`: the session cookie is shared by all the ports of
+  a host, so each copy has its own host name.
+- **Its keys are generated,** not yours: a copy starts empty and cannot read claves saved in another
+  one. `copy:up` never opens the `.env` of the main checkout. You can add variables to the `.env`
+  of the copy: they stay when you repeat it.
+- **All the copies share one Postgres** (`docker/compose.copies.yml`), apart from yours. The last
+  `copy:down` removes it. If port 5440 is taken: `COPIES_DB_PORT=5441 pnpm copy:up`.
+- **`db:migrate`, `db:studio` and `db:cli` work on the database of the copy.** `db:up`, `db:down`
+  and `db:admin` are for the Postgres of the main checkout, so a copy refuses them.
+- **Its worker is off,** so that two copies never open two sessions in the real ARCA: what you launch
+  waits in the queue. To use ARCA from a copy, check that no other worker is running, set
+  `ARCA_WORKER=on` in its `.env` and run `pnpm dev` again. Without that variable (main checkout,
+  production) the worker always runs.
+
 ### Test a client's ARCA login
 
 ```bash
@@ -110,16 +154,17 @@ is due. Details: _Stored files: retention and cleanup_ in [`docs/deploy.md`](doc
 
 ## Scripts
 
-| Command                       | What it does                                 |
-| ----------------------------- | -------------------------------------------- |
-| `pnpm dev`                    | Starts landing, app and worker in watch mode |
-| `pnpm build`                  | Production build of everything (Turborepo)   |
-| `pnpm typecheck`              | `tsc` (TypeScript 7) in each package         |
-| `pnpm test`                   | Vitest in each package                       |
-| `pnpm lint` / `pnpm lint:fix` | oxlint with type-aware rules                 |
-| `pnpm fmt` / `pnpm fmt:check` | oxfmt, which also sorts Tailwind classes     |
-| `pnpm check`                  | fmt:check + lint + typecheck + test          |
-| `pnpm db:*`                   | Database: see [Database](#database)          |
+| Command                       | What it does                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                    | Starts landing, app and worker in watch mode                                          |
+| `pnpm build`                  | Production build of everything (Turborepo)                                            |
+| `pnpm typecheck`              | `tsc` (TypeScript 7) in each package                                                  |
+| `pnpm test`                   | Vitest in each package                                                                |
+| `pnpm lint` / `pnpm lint:fix` | oxlint with type-aware rules                                                          |
+| `pnpm fmt` / `pnpm fmt:check` | oxfmt, which also sorts Tailwind classes                                              |
+| `pnpm check`                  | fmt:check + lint + typecheck + test                                                   |
+| `pnpm db:*`                   | Database: see [Database](#database)                                                   |
+| `pnpm copy:*`, `pnpm test:db` | Another copy: see [Several copies at the same time](#several-copies-at-the-same-time) |
 
 ## Database
 

@@ -17,7 +17,7 @@ live in the linked docs; this file is the entry point.
 | UI text         | Less text: labels, values, states, actions. Help text only if it prevents a mistake, one line.        |
 | Workflow        | Issue → branch → PR to `development`. Any change to this workflow updates this file in the same PR.   |
 | Chained PRs     | Native stacked PRs with `gh stack`: one issue per feature, `Refs` below the top, `Closes` on top.     |
-| Parallel agents | Never touch another agent's checkout: work in your own `git worktree`.                                |
+| Parallel agents | Never touch another agent's checkout: work in your own `git worktree`, with `pnpm copy:up`.           |
 
 ## What this project is
 
@@ -47,6 +47,7 @@ packages/
   config/    shared tsconfig
 docker/      dev Postgres, production images and compose, Caddy, backups
 docs/        PRD, deploy, infra roadmap, design system
+scripts/     environment of a worktree (copy:up, copy:down)
 design/      design directions and the design system board
 odd/tasks/   task tracking for larger features
 ```
@@ -69,7 +70,9 @@ Playwright · Vitest · Zod.
 | ----------------- | --------------------------------------------------- |
 | `pnpm dev`        | landing, app and worker in watch mode               |
 | `pnpm check`      | fmt:check + lint + typecheck + test (run before PR) |
-| `pnpm db:up`      | dev Postgres on `localhost:5433`                    |
+| `pnpm db:up`      | dev Postgres on `localhost:5433` (main checkout)    |
+| `pnpm copy:up`    | own ports, databases and `.env` for a worktree      |
+| `pnpm test:db`    | database tests, in a worktree with `copy:up`        |
 | `pnpm db:migrate` | apply or create Prisma migrations                   |
 
 Full setup and every script: [`README.md`](README.md).
@@ -226,9 +229,23 @@ in a checkout another agent is using. Start your own worktree from `development`
 git fetch origin
 git worktree add ../arquita-<topic> -b <prefix>/<topic> origin/development
 git -C ../arquita-<topic> branch --unset-upstream   # avoid pushing to development by mistake
+cd ../arquita-<topic> && pnpm copy:up               # its own ports, databases and .env
 ```
 
-Remove it after the PR merges: `git worktree remove ../arquita-<topic>`.
+`pnpm copy:up` leaves the worktree ready for `pnpm dev`, `pnpm check` and `pnpm test:db` (the
+database tests, which `pnpm check` skips), and prints its addresses and an account. Never use the
+database of the main checkout (port 5433), and never copy its `.env`: the copy does not need it.
+The worker of a copy is off (`ARCA_WORKER=off` in its `.env`): what you launch waits in the queue.
+Turn it on only when the user asks to use the real ARCA from that copy, and with no other worker
+running: one session at a time. Details:
+[`README.md`](README.md#several-copies-at-the-same-time).
+
+After the PR merges, remove its data and then the worktree:
+
+```bash
+pnpm copy:down
+git worktree remove ../arquita-<topic>
+```
 
 ## Security
 
