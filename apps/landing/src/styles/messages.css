@@ -938,6 +938,27 @@
     height: calc(100svh - 172px);
   }
 }
+/* Shorter still, a small phone with the bars of its browser: the same, tighter. */
+@container stage (max-height: 599px) {
+  .rounds {
+    top: 76px;
+    height: calc(100svh - 156px);
+  }
+  .messages-title {
+    --top: 14px;
+  }
+  .chat-who {
+    height: 44px;
+  }
+  .chat-messages {
+    gap: 4px;
+    padding-top: 8px;
+  }
+  .bubble,
+  .chat-file {
+    padding-block: 6px;
+  }
+}
 @container stage (min-height: 800px) {
   .messages-title {
     --top: 34px;

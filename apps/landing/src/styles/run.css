@@ -8,8 +8,8 @@
     --col-state: 160px;
   }
   @media (min-width: 64rem) and (max-width: 74rem) {
-    --col-name: 214px;
-    --col-state: 140px;
+    --col-name: 222px;
+    --col-state: 134px;
   }
 }
 .run {

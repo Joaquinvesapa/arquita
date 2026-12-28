@@ -181,6 +181,8 @@
     min-height: calc(100vh - 97px);
     padding: 56px 0;
     view-timeline: --end;
+    /* Over the chats, like the claves: in a very tall window they are still behind. */
+    z-index: 1;
 
     & > h2 {
       animation: show 1s linear both;
