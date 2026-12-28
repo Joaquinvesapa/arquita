@@ -25,7 +25,7 @@
       line-height: 1.08;
     }
     @variant compact {
-      font-size: 46px;
+      font-size: 44px;
     }
   }
 }
@@ -169,5 +169,57 @@
     border-radius: 22px;
     outline: 3px solid var(--primary);
     outline-offset: 3px;
+  }
+}
+
+/* ===== The journey: the card comes back the way every sheet came ===== */
+.end {
+  @variant journey-wide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 97px);
+    padding: 56px 0;
+    view-timeline: --end;
+
+    & > h2 {
+      animation: show 1s linear both;
+      animation-timeline: --end;
+      animation-range: entry 62% entry 78%;
+    }
+    & > .end-actions {
+      animation: show 1s linear both;
+      animation-timeline: --end;
+      animation-range: entry 74% entry 90%;
+    }
+    & > .end-sheet {
+      animation: sheet-arrives 1s linear both;
+      animation-timeline: --end;
+      animation-range: entry 25% entry 60%;
+    }
+    & .way-box-end > .way {
+      top: calc(50% - 0.5px);
+    }
+  }
+  @variant journey-tall {
+    & > h2 {
+      font-size: 60px;
+    }
+    & .number {
+      font-size: 128px;
+    }
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* With the footer (99px), one screen with bars. */
+    height: calc(100svh - 99px);
+    padding: 10px 0 0;
+  }
+}
+.footer {
+  @variant journey-phone {
+    height: calc(99px + 100lvh - 100svh);
   }
 }

@@ -4,6 +4,10 @@
     /* Half of what the title and a chat take. */
     --half: 288px;
   }
+  @variant journey-tall {
+    /* The three chats fit one under the other. */
+    --half: 860px;
+  }
 }
 .messages {
   @variant max-lg {
@@ -11,7 +15,6 @@
   }
 }
 .messages-stage {
-  position: relative;
   padding-bottom: 72px;
 
   @variant lg {
@@ -309,7 +312,6 @@
   }
   & > .row-head {
     @variant lg {
-      height: 37px;
       border-bottom: 1px solid var(--border);
     }
   }
@@ -532,7 +534,236 @@
     line-height: 18px;
   }
 }
+
+/* ===== The journey =====
+   The frame of the chat stays and what changes is the conversation. In px from --round:
+   wide   they write (0-180) · the operation (190-310) · its file goes into the chat (380-470) · the
+          answer (490-680) · the next one (950)
+   phone  they write (0-150) · the operation comes up as a sheet (160-300) · it goes and leaves its
+          file in the chat (410-520) · the answer (530-670) · the next one (810) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes send {
+  from {
+    opacity: 0;
+    transform: translateX(64px);
+  }
+}
+@keyframes send-up {
+  from {
+    opacity: 0;
+    transform: translateY(110px);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(calc(100% + 100px));
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+}
+@keyframes sheet-out {
+  99% {
+    visibility: visible;
+  }
+  to {
+    transform: translateY(calc(100% + 100px));
+    visibility: hidden;
+  }
+}
+@keyframes to-the-row {
+  from {
+    transform: translateY(var(--from-row));
+  }
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(36px 0 calc(100% - 89px) 0 round 4px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 12px);
+  }
+}
+
+.messages {
+  @variant journey-wide {
+    pointer-events: none;
+  }
+  @variant journey-phone {
+    height: calc(100lvh + 2500px);
+    padding: 0;
+  }
+}
+.messages-stage {
+  @variant journey-wide {
+    padding: calc(50vh - var(--half)) 0 0;
+    overflow: clip;
+  }
+  @variant journey-phone {
+    --top: 22px;
+    padding: 0;
+    container: stage / size;
+
+    & > .way {
+      top: 50svh;
+      bottom: auto;
+    }
+  }
+}
+.messages-title {
+  @variant journey-wide {
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 3680px) calc(var(--app) + 3780px);
+  }
+  @variant journey-phone {
+    position: absolute;
+    top: var(--top);
+    left: calc(50% - 148px);
+    margin: 0;
+  }
+}
+.rounds {
+  @variant journey-wide {
+    gap: 0;
+  }
+  @variant journey-tall {
+    gap: 72px;
+  }
+  @variant journey-phone {
+    position: absolute;
+    top: 94px;
+    right: 0;
+    left: 0;
+    display: block;
+    height: calc(100svh - 184px);
+  }
+}
+.round {
+  @variant journey-wide {
+    --round: calc(var(--app) + 3790px);
+    grid-area: 1 / 1;
+
+    &:nth-child(2) {
+      --round: calc(var(--app) + 4740px);
+    }
+    &:nth-child(3) {
+      --round: calc(var(--app) + 5690px);
+    }
+  }
+  @variant journey-tall {
+    grid-area: auto;
+  }
+  @variant journey-phone {
+    --round: calc(var(--chats) + 60px);
+    position: absolute;
+    inset: 0;
+
+    &:nth-child(2) {
+      --round: calc(var(--chats) + 870px);
+    }
+    &:nth-child(3) {
+      --round: calc(var(--chats) + 1680px);
+    }
+  }
+}
+.chat {
+  @variant journey-wide {
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 3680px) calc(var(--app) + 3780px);
+
+    .round ~ .round > & {
+      border-color: transparent;
+      background: none;
+      animation: none;
+
+      & > .chat-write {
+        visibility: hidden;
+      }
+    }
+  }
+  @variant journey-tall {
+    .round ~ .round > & {
+      border-color: var(--border-strong);
+      background: var(--card);
+      animation: show 1s linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--round) - 100px) var(--round);
+
+      & > .chat-write {
+        visibility: visible;
+      }
+    }
+  }
+  @variant journey-phone {
+    height: 100%;
+
+    & > .chat-write {
+      display: flex;
+    }
+    .round ~ .round > & {
+      border-color: transparent;
+      background: none;
+
+      & > .chat-write {
+        visibility: hidden;
+      }
+    }
+  }
+}
 /* The first one is already there; the last one stays. */
+.chat-talk {
+  @variant journey-wide {
+    animation:
+      show 1s linear both,
+      hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--round) - 15px) calc(var(--round) + 40px),
+      calc(var(--round) + 860px) calc(var(--round) + 930px);
+
+    .round:first-child & {
+      animation-name: none, hide;
+    }
+    .round:last-child & {
+      animation-name: show, none;
+    }
+  }
+  @variant journey-tall {
+    .round & {
+      animation-name: show, none;
+    }
+    .round:first-child & {
+      animation-name: none;
+    }
+  }
+  @variant journey-phone {
+    animation:
+      show 1s linear both,
+      hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--round) - 15px) calc(var(--round) + 25px),
+      calc(var(--round) + 750px) calc(var(--round) + 795px);
+
+    .round:first-child & {
+      animation-name: none, hide;
+    }
+    .round:last-child & {
+      animation-name: show, none;
+    }
+  }
+}
 .bubble {
   --wait: 0px;
 
@@ -553,8 +784,197 @@
   .chat-file + & + & {
     --wait: 600px;
   }
+  @variant journey-wide {
+    animation: rise 1s ease-out both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--round) + var(--wait)) calc(var(--round) + var(--wait) + 80px);
+  }
+  @variant journey-phone {
+    animation: rise 1s ease-out both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--round) + var(--wait)) calc(var(--round) + var(--wait) + 70px);
+  }
+}
+.chat-file {
+  @variant journey-wide {
+    animation: send 1s ease-out both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--round) + 380px) calc(var(--round) + 460px);
+  }
+  @variant journey-phone {
+    animation: send-up 1s ease-out both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--round) + 420px) calc(var(--round) + 520px);
+  }
+}
+.answer {
+  @variant journey-wide {
+    animation:
+      rise 1s linear both,
+      hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--round) + 190px) calc(var(--round) + 310px),
+      calc(var(--round) + 860px) calc(var(--round) + 930px);
+
+    .round:first-child > & {
+      animation-name: none, hide;
+    }
+    .round:last-child > & {
+      animation-name: rise, none;
+    }
+  }
+  @variant journey-tall {
+    .round > & {
+      animation-name: rise, none;
+    }
+    .round:first-child > & {
+      animation-name: none;
+    }
+  }
+  @variant journey-phone {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    left: -1px;
+    margin: 0;
+    border-color: var(--input);
+    border-radius: 18px;
+    box-shadow: 0 -14px 34px -18px #241f4a55;
+    animation:
+      sheet-in 1s cubic-bezier(0.2, 0.7, 0.3, 1) both,
+      sheet-out 1s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--round) + 160px) calc(var(--round) + 300px),
+      calc(var(--round) + 410px) calc(var(--round) + 520px);
+  }
 }
 /* The file of the first one is a row of the list that goes up and opens. */
+.round:first-child > .answer > :is(h3, p) {
+  @variant journey-wide {
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 3680px) calc(var(--app) + 3780px);
+  }
+}
+.panel-receipts {
+  @variant journey-wide {
+    /* From its place to the row, which is the fifth from the end of the list. */
+    --from-row: calc(var(--window-h) / 2 - 455px + var(--half));
+    animation:
+      show 1s linear both,
+      to-the-row 1s cubic-bezier(0.45, 0, 0.2, 1) both,
+      unfold 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--app) + 2700px) calc(var(--app) + 2701px),
+      calc(var(--app) + 2830px) calc(var(--app) + 3310px),
+      calc(var(--app) + 3170px) calc(var(--app) + 3490px);
+  }
+}
+
+.arrow-chat-1,
+.arrow-chat-2,
+.arrow-chat-3 {
+  @variant journey-wide {
+    --y: calc(50vh + 244px);
+    margin-left: calc(var(--left) + var(--chat) + var(--gap));
+    pointer-events: auto;
+    animation-range:
+      calc(var(--round) + 690px) calc(var(--round) + 755px),
+      calc(var(--round) + 850px) calc(var(--round) + 900px);
+  }
+  @variant journey-phone {
+    animation-range:
+      calc(var(--round) + 655px) calc(var(--round) + 705px),
+      calc(var(--round) + 745px) calc(var(--round) + 785px);
+  }
+}
+.arrow-chat-1 {
+  @variant journey-wide {
+    --round: calc(var(--app) + 3790px);
+  }
+  @variant journey-tall {
+    --y: calc(50vh - 328px);
+  }
+  @variant journey-phone {
+    --round: calc(var(--chats) + 60px);
+  }
+}
+.arrow-chat-2 {
+  @variant journey-wide {
+    --round: calc(var(--app) + 4740px);
+  }
+  @variant journey-phone {
+    --round: calc(var(--chats) + 870px);
+  }
+}
+.arrow-chat-3 {
+  @variant journey-wide {
+    --round: calc(var(--app) + 5690px);
+    animation-name: arrive, none;
+  }
+  @variant journey-tall {
+    --y: calc(50vh + 816px);
+  }
+  @variant journey-phone {
+    --round: calc(var(--chats) + 1680px);
+    animation-range:
+      calc(var(--round) + 655px) calc(var(--round) + 705px),
+      calc(var(--chats) + 2500px) calc(var(--chats) + 2500px + 12lvh);
+  }
+}
 
 /* What a short phone can do without, and the air of the others. */
+@container stage (max-height: 719px) {
+  .chat-day,
+  .answer > p,
+  .chat > .chat-write {
+    display: none;
+  }
+  .rounds {
+    top: 88px;
+    height: calc(100svh - 172px);
+  }
+}
+@container stage (min-height: 800px) {
+  .messages-title {
+    --top: 34px;
+  }
+  .rounds {
+    top: 110px;
+    height: calc(100svh - 200px);
+  }
+}
 /* Tall: the chat and what answers it fit one under the other, with the line between them. */
+@container stage (min-height: 1080px) {
+  .messages-title {
+    --top: 44px;
+    font-size: 28px;
+    line-height: 33px;
+  }
+  .rounds {
+    top: 158px;
+    height: 520px;
+  }
+  .messages-stage > .way {
+    top: 706px;
+  }
+  .answer {
+    top: calc(100% + 56px);
+    bottom: auto;
+    border-color: var(--border-strong);
+    border-radius: 16px;
+    box-shadow: none;
+    animation-name: rise, hide;
+    animation-timing-function: ease-out, linear;
+    animation-range:
+      calc(var(--round) + 220px) calc(var(--round) + 320px),
+      calc(var(--round) + 750px) calc(var(--round) + 795px);
+
+    .round:last-child > & {
+      animation-name: rise, none;
+    }
+  }
+}

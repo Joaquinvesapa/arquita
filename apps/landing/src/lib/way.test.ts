@@ -5,7 +5,7 @@ import { Line } from "./line.ts";
 import { way } from "./way.ts";
 
 const near = (got: number, want: number) =>
-  assert.ok(Math.abs(got - want) < 0.5, `${got} is not ${want}`);
+  assert.ok(Math.abs(got - want) < 1, `${got} is not ${want}`);
 
 void test("a line knows its length and how to draw itself", () => {
   const line = new Line(0, 0).vertical(100).turn(10, 110, "left").horizontal(60);

@@ -84,6 +84,11 @@
 
 /* The arrows: in a phone all of them are in one place, low and in the middle; in the wide layout
    each one is under what it follows, pinned with its scene. */
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
 .arrow {
   @apply font-serif;
   align-items: center;
@@ -121,5 +126,133 @@
   }
   &.arrived .icon {
     animation: nudge 1.3s 0.2s ease-in-out 2;
+  }
+
+  @variant journey-wide {
+    display: flex;
+    z-index: 5;
+    position: sticky;
+    top: var(--y);
+    align-self: start;
+    margin-block: var(--y) calc(100vh - var(--y) - 44px);
+    animation:
+      arrive 1s linear both,
+      depart 1s linear forwards;
+    animation-timeline: scroll(root);
+  }
+  @variant journey-phone {
+    display: flex;
+    position: fixed;
+    z-index: 5;
+    top: calc(100svh - 74px);
+    left: 50%;
+    gap: 12px;
+    height: 48px;
+    translate: -50% 0;
+    font-size: 17px;
+    animation:
+      arrive 1s linear both,
+      depart 1s linear forwards;
+    animation-timeline: scroll(root);
+
+    & > i {
+      background: var(--card);
+    }
+    & .icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+.arrow-inicio {
+  @variant journey-wide {
+    position: absolute;
+    top: calc(50vh + 219px);
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    animation-name: depart;
+    animation-fill-mode: forwards;
+    animation-range: 10vh 70vh;
+  }
+  @variant journey-tall {
+    top: calc(50vh + 418px);
+  }
+  @variant journey-phone {
+    animation-name: depart;
+    animation-fill-mode: forwards;
+    animation-range: 18lvh 38lvh;
+  }
+  &:not(.arrived) .icon {
+    @variant journey-wide {
+      animation: nudge 1.3s 1.2s ease-in-out 2;
+    }
+    @variant journey-phone {
+      animation: nudge 1.3s 1.2s ease-in-out 2;
+    }
+  }
+}
+
+.hero {
+  @variant journey-wide {
+    height: 100vh;
+    padding: 0 0 max(112px, 10vh);
+
+    & > :is(.hero-mark, .hero-text) {
+      animation: hide 1s linear forwards;
+      animation-timeline: scroll(root);
+      animation-range: 10vh 70vh;
+    }
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100lvh;
+    /* Centered in the screen with bars. */
+    padding: 0 0 calc(46px + 100lvh - 100svh);
+  }
+  @variant journey-tall {
+    gap: 88px;
+
+    & h1 {
+      font-size: 150px;
+    }
+    & .hero-mark {
+      width: 386px;
+      height: 334px;
+
+      & > svg {
+        --mark: 500px;
+        margin: -83px -57px;
+      }
+    }
+    & .hero-lead {
+      max-width: 640px;
+      margin: 22px 0 44px;
+      font-size: 30px;
+    }
+  }
+}
+.hero {
+  @variant journey-phone {
+    @media (min-height: 1080px) {
+      & h1 {
+        font-size: 76px;
+      }
+      & .hero-lead {
+        font-size: 20px;
+      }
+      & .hero-mark {
+        width: 174px;
+        height: 151px;
+        margin-bottom: 30px;
+
+        & > svg {
+          --mark: 222px;
+          margin: -34px -24px;
+        }
+      }
+    }
   }
 }

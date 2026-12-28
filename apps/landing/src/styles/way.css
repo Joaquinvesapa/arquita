@@ -61,9 +61,25 @@
   @variant compact {
     display: none;
   }
+  @variant journey-tall {
+    display: none;
+  }
 }
 [data-shape="compact"] {
   @variant compact {
+    display: block;
+  }
+}
+[data-shape="tall"] {
+  @variant journey-tall {
+    display: block;
+  }
+}
+@container stage (min-height: 1080px) {
+  .way[data-shape="phone"] {
+    display: none;
+  }
+  .way[data-shape="phone-tall"] {
     display: block;
   }
 }
@@ -164,13 +180,122 @@
     display: none;
   }
 }
+
+/* ===== The journey ===== */
+@keyframes ink-1 {
+  from {
+    stroke-dashoffset: calc(9999px - var(--ink-0));
+  }
+  to {
+    stroke-dashoffset: calc(9999px - var(--ink-1));
+  }
+}
+@keyframes ink-2 {
+  from {
+    stroke-dashoffset: calc(9999px - var(--ink-1));
+  }
+  to {
+    stroke-dashoffset: calc(9999px - var(--ink-2));
+  }
+}
+@keyframes ink-3 {
+  from {
+    stroke-dashoffset: calc(9999px - var(--ink-2));
+  }
+  to {
+    stroke-dashoffset: calc(9999px - var(--ink-3));
+  }
+}
+@keyframes ink-4 {
+  from {
+    stroke-dashoffset: calc(9999px - var(--ink-3));
+  }
+  to {
+    stroke-dashoffset: calc(9999px - var(--ink-4));
+  }
+}
+@keyframes reach {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pan {
+  to {
+    transform: translateY(-100vh);
+  }
+}
+
+.way-ink {
+  @variant journey-wide {
+    stroke-dasharray: 9999px;
+    animation: ink-1 1s linear both;
+    animation-timeline: scroll(root);
+  }
+  @variant journey-phone {
+    stroke-dasharray: 9999px;
+    animation: ink-1 1s linear both;
+    animation-timeline: scroll(root);
+  }
+}
 /* While the 40 are counted the line gets to the stop of each one: the first 20 at one side, then
    it goes behind the pile and comes out at the other. --shut (pile.css) takes the stops into it. */
 .way-pile .way-ink-in {
   --left-to-come: max(0, 19 - var(--sheets));
   --behind: clamp(0, var(--sheets) - 19, 1);
+
+  @variant journey-wide {
+    stroke-dashoffset: calc(
+      9999px - var(--ink-2) + var(--left-to-come) * var(--stop-gap) - var(--behind) *
+        (var(--ink-3) - var(--ink-2))
+    );
+    animation-fill-mode: backwards;
+    animation-range: calc(var(--hoy) - 60vh) var(--hoy);
+  }
+  @variant journey-phone {
+    stroke-dashoffset: calc(
+      9999px - var(--ink-2) + var(--left-to-come) * var(--stop-gap) - var(--behind) *
+        (var(--ink-3) - var(--ink-2))
+    );
+    animation-fill-mode: backwards;
+    animation-range: 40lvh var(--hoy);
+  }
+}
+.way-pile .way-ink-out {
+  @variant journey-wide {
+    stroke-dashoffset: calc(9999px - var(--ink-1) + min(20, 39 - var(--sheets)) * var(--stop-gap));
+    animation-name: ink-2;
+    animation-fill-mode: forwards;
+    animation-range: calc(var(--app) - 100vh - 200px) calc(var(--app) - 55vh);
+  }
+  @variant journey-phone {
+    stroke-dashoffset: calc(9999px - var(--ink-1) + min(20, 39 - var(--sheets)) * var(--stop-gap));
+    animation-name: ink-2;
+    animation-fill-mode: forwards;
+    animation-range: calc(var(--app) - 100lvh - 150px) calc(var(--app) - 20lvh);
+  }
+}
+.way-stops {
+  @variant journey-wide {
+    --from: calc(var(--stop-from) * (1 - var(--shut)));
+    --gap: calc(var(--stop-gap) * (1 - var(--shut)));
+  }
+  @variant journey-phone {
+    --from: calc(var(--stop-from) * (1 - var(--shut)));
+    --gap: calc(var(--stop-gap) * (1 - var(--shut)));
+  }
 }
 .way-stops-full {
+  @variant journey-wide {
+    display: block;
+  }
+  @variant journey-phone {
+    display: block;
+  }
   & > .way-stops-first {
     stroke-dashoffset: calc(var(--from) - max(0, 19 - var(--sheets)) * var(--gap));
   }
@@ -180,5 +305,202 @@
 }
 
 /* The wide pieces are as tall as the window and are drawn from its center. */
+.way-box {
+  @variant journey-wide {
+    inset: 0 0 auto;
+    height: calc(100vh + 1px);
+
+    & > .way {
+      top: 50vh;
+      bottom: auto;
+    }
+  }
+}
+.way-hero .way-ink {
+  @variant journey-wide {
+    animation-name: ink-1, ink-2;
+    animation-fill-mode: both, forwards;
+    animation-range:
+      0px 40vh,
+      40vh var(--hoy);
+  }
+  @variant journey-phone {
+    animation-name: ink-1, ink-2;
+    animation-fill-mode: both, forwards;
+    animation-range:
+      0px 40lvh,
+      40lvh var(--hoy);
+  }
+}
+.way-box-pile {
+  @variant journey-wide {
+    position: sticky;
+    top: 0;
+    grid-area: 1 / 1;
+    margin-bottom: -1px;
+  }
+}
 /* The app and the chats: when the app has gone, the way goes up one window. */
+.way-pan {
+  @variant journey-wide {
+    animation: pan 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 2760px) calc(var(--app) + 3400px);
+
+    & > .way-box-chat {
+      display: block;
+      top: 100vh;
+    }
+  }
+}
+.messages .way-box-chat {
+  @variant journey-wide {
+    display: none;
+  }
+}
+.way-app .way-ink {
+  @variant journey-wide {
+    animation-name: ink-1, ink-2, ink-3, ink-4;
+    animation-fill-mode: both, forwards, forwards, forwards;
+    animation-range:
+      calc(var(--app) - 100vh - 200px) calc(var(--app) - 55vh),
+      calc(var(--app) - 55vh) calc(var(--app) + 120px),
+      calc(var(--app) + 212px) calc(var(--app) + 2292px),
+      calc(var(--app) + 2760px) calc(var(--app) + 3400px);
+  }
+  @variant journey-phone {
+    animation-name: ink-1, ink-2, ink-3, ink-4;
+    animation-fill-mode: both, forwards, forwards, forwards;
+    animation-range:
+      calc(var(--app) - 100lvh - 150px) calc(var(--app) - 20lvh),
+      calc(var(--app) - 20lvh) calc(var(--app) + 130px),
+      calc(var(--app) + 130px) calc(var(--app) + 1490px),
+      calc(var(--app) + 1960px) var(--chats);
+  }
+}
+.way-chat .way-ink {
+  @variant journey-phone {
+    animation-name: ink-1, ink-2, ink-3;
+    animation-fill-mode: both, forwards, forwards;
+    animation-range:
+      calc(var(--app) + 1960px) var(--chats),
+      calc(var(--chats) + 210px) calc(var(--chats) + 290px),
+      calc(var(--chats) + 2440px) calc(var(--chats) + 2500px + 70lvh);
+  }
+}
+.way-chat .way-ink-to {
+  @variant journey-wide {
+    animation-range: calc(var(--app) + 2760px) calc(var(--app) + 3400px);
+  }
+}
+.way-chat .way-ink-off {
+  @variant journey-wide {
+    animation-range: calc(var(--app) + 6470px) calc(var(--app) + 6560px);
+  }
+}
+.way-link {
+  @variant journey-wide {
+    animation:
+      reach 1s linear both,
+      hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--round) + 310px) calc(var(--round) + 385px),
+      calc(var(--round) + 860px) calc(var(--round) + 930px);
+
+    .round:last-child > & {
+      animation-name: reach, none;
+    }
+  }
+}
+.way-link-ask {
+  @variant journey-wide {
+    animation-range:
+      calc(var(--round) + 130px) calc(var(--round) + 215px),
+      calc(var(--round) + 860px) calc(var(--round) + 930px);
+  }
+}
 /* All the chats stay in a tall window, and so does what joins them. */
+.way-link {
+  @variant journey-tall {
+    animation-name: reach, none;
+  }
+}
+.way-link-down {
+  @variant journey-tall {
+    display: block;
+    left: 340px;
+    top: 500px;
+    width: 2.5px;
+    height: 72px;
+    transform-origin: 0 0;
+    animation-name: drop, none;
+    animation-range: calc(var(--round) + 700px) calc(var(--round) + 850px);
+
+    .round:last-child > & {
+      display: none;
+    }
+  }
+}
+.way-box-keys {
+  @variant journey-wide {
+    height: 641px;
+    overflow: visible;
+
+    & > .way {
+      top: 0;
+    }
+  }
+}
+.way-keys .way-ink {
+  @variant journey-wide {
+    animation-name: ink-1, ink-2;
+    animation-fill-mode: both, forwards;
+    animation-range:
+      calc(var(--app) + 6560px) calc(var(--app) + 6950px + 50vh),
+      calc(var(--app) + 6950px + 50vh) calc(var(--app) + 7150px + 50vh);
+  }
+  @variant journey-phone {
+    animation-name: ink-1, ink-2, ink-3;
+    animation-fill-mode: both, forwards, forwards;
+    animation-range:
+      calc(var(--chats) + 2440px) calc(var(--chats) + 2500px + 70lvh),
+      calc(var(--chats) + 2500px + 70lvh) var(--claves),
+      var(--claves) calc(var(--final) - 15lvh);
+  }
+}
+.way-box-end {
+  @variant journey-wide {
+    inset: 0 0 -1px;
+    height: auto;
+
+    & > .way {
+      top: calc(50% - 0.5px);
+    }
+  }
+}
+.way-end .way-ink-to {
+  @variant journey-wide {
+    animation-range: calc(var(--app) + 7150px + 50vh) calc(var(--app) + 7200px + 60vh);
+  }
+  @variant journey-phone {
+    animation-name: ink-1, ink-2;
+    animation-fill-mode: both, forwards;
+    animation-range:
+      var(--claves) calc(var(--final) - 15lvh),
+      calc(var(--final) - 15lvh) calc(var(--final) - 11lvh);
+  }
+}
+.way-end .way-ink-off {
+  @variant journey-wide {
+    animation-range: calc(var(--app) + 7200px + 60vh) calc(var(--app) + 7200px + 98vh);
+  }
+  @variant journey-phone {
+    animation-range: calc(var(--final) - 11lvh) calc(var(--final) - 6lvh);
+  }
+}
+.way-button .way-ink {
+  @variant journey-phone {
+    animation-range: calc(var(--final) - 7lvh) calc(var(--final) - 1lvh);
+  }
+}

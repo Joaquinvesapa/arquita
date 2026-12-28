@@ -31,7 +31,8 @@ const stops = (first: Line, last: Line, before: number): Stops => ({
   first: first.d,
   last: last.d,
   before,
-  gap: Math.round(((first.length - before) / 19) * 100) / 100,
+  // Half a px less than what fits: a dot at the very end of a path is not drawn.
+  gap: Math.round(((first.length - 0.5 - before) / 19) * 100) / 100,
 });
 
 const ink = (part: string, line: Line, ...drawn: Ink["drawn"]): Ink => ({

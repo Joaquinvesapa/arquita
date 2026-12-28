@@ -1,6 +1,6 @@
 import { Button } from "@arquita/ui/components/button";
 
-import { ARRIVALS } from "../lib/pile-motion";
+import { ARRIVALS, pileKeyframes } from "../lib/pile-motion";
 import { bigButton } from "./actions";
 import { Arrow } from "./arrow";
 import { Stop } from "./stop";
@@ -10,6 +10,7 @@ import { Way } from "./way";
 export function Pile() {
   return (
     <section className="pile-scene">
+      <style>{pileKeyframes}</style>
       <Stop name="hoy" />
       <Way piece="pile" layout="wide" />
       <div className="pile-stage">

@@ -66,6 +66,54 @@ main > section,
 
 /* A scene that stays in the window while the page scrolls. What goes over it (arrows, the
    question, the chats over the app) shares its cell of the grid. */
+.pile-scene,
+.story,
+.story > section {
+  @variant journey-wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > :not(.stop, .way-box, style) {
+      grid-area: 1 / 1;
+    }
+  }
+}
+.story > section,
+.pile-scene {
+  @variant journey-phone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > :not(.stop, .way-box, style) {
+      grid-area: 1 / 1;
+    }
+  }
+}
+.stage,
+.pile-stage,
+.question {
+  position: relative;
+
+  /* The bars of the browser come and go while one scrolls. A scene is 100lvh tall (the screen
+     without bars) so its background always covers; what one reads is in the first 100svh (the
+     screen with them), so it is always in view and never moves. */
+  @variant journey-phone {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100svh;
+    margin-bottom: calc(100lvh - 100svh);
+  }
+}
+.stage,
+.question {
+  @variant journey-wide {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+  }
+}
 
 .icon {
   flex: none;
@@ -103,6 +151,10 @@ main > section,
     font-size: 14px;
     line-height: 21px;
   }
+  @variant journey-tall {
+    font-size: 17px;
+    line-height: 26px;
+  }
 }
 .sheet-line {
   @apply font-serif;
@@ -113,6 +165,9 @@ main > section,
 
   @variant lg {
     font-size: 24px;
+  }
+  @variant journey-tall {
+    font-size: 32px;
   }
 }
 /* "1 de 40" */
@@ -229,6 +284,32 @@ main > section,
   background: var(--status-success-bg);
   color: var(--status-success);
 }
+
+/* Only in the journey: in the still page what they ask about is right below. */
 .arrow {
   display: none;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hide {
+  to {
+    opacity: 0;
+  }
+}
+/* The same, for what can be pressed. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

@@ -30,8 +30,9 @@
     padding: 128px 0;
   }
   @variant compact {
-    grid-template-columns: 1fr auto;
-    gap: 40px;
+    /* The line passes between the two, 20px after the center. */
+    grid-template-columns: calc(50vw - 44px) 1fr;
+    gap: 60px;
   }
 }
 .keys-text {
@@ -138,4 +139,61 @@
     }
   }
 }
+
+/* ===== The journey ===== */
+.keys {
+  @variant journey-wide {
+    z-index: 1;
+    margin-top: calc(-1 * max(0px, 50vh - var(--half)));
+  }
+  @variant journey-phone {
+    height: calc(100lvh + 110px);
+    padding: 0;
+  }
+}
+.keys-more {
+  @variant journey-wide {
+    height: 140px;
+    padding-top: 112px;
+  }
+  @variant journey-phone {
+    height: 90px;
+    margin: 0;
+    padding-top: 40px;
+  }
+}
+.keys-stage {
+  @variant journey-wide {
+    height: 500px;
+    padding: 0;
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    padding: 20px 0 56px;
+    container: stage / size;
+  }
+}
 /* In a phone every scene has its arrow; here the next one is already in view. */
+.arrow-claves {
+  @variant journey-wide {
+    display: none;
+  }
+  @variant journey-phone {
+    animation-range:
+      calc(var(--claves) - 14lvh) calc(var(--claves) - 4lvh),
+      calc(var(--claves) + 10lvh) calc(var(--claves) + 28lvh);
+  }
+}
+@container stage (max-height: 719px) {
+  .keys-hook {
+    height: 70px;
+  }
+}
+@container stage (min-height: 1080px) {
+  .keys-text h2 {
+    font-size: 33px;
+  }
+}
