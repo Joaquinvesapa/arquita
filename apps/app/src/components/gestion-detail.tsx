@@ -10,6 +10,7 @@ import { ArchiveIcon, ArrowRightIcon } from "@/components/gestion-icons";
 import { GestionLive } from "@/components/gestion-live";
 import { GestionRetry } from "@/components/gestion-retry";
 import { OverallBadge, PhaseBadge, ProgressBar, progressTone } from "@/components/gestion-status";
+import { Table, TableBody, TableCell, TableHead, TableRow, TableTitle } from "@/components/table";
 import { gestionMeta, operationTitle, phaseLabel } from "@/gestiones/metas";
 import { formatDateTime } from "@/lib/client-labels";
 import { clientEditHref } from "@/lib/client-origin";
@@ -325,9 +326,6 @@ export function RunFilters({
   );
 }
 
-/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
-   a browser can take the role of a table from an element that is not displayed as one. */
-
 /**
  * The table of a detail, with a ResultsRow per job. Where its columns do not fit, each row is a
  * block: who on the left, the state on the right, and the rest below.
@@ -345,38 +343,28 @@ export function ResultsTable({
   children: React.ReactNode;
 }) {
   return (
-    <table
-      role="table"
+    <Table
       className={cn(
         "mt-3.5 w-full table-fixed border-collapse border border-border bg-card @max-4xl:block",
         THUMB,
       )}
     >
       <caption className="sr-only">{caption}</caption>
-      <thead role="rowgroup" className="@max-4xl:block">
-        <tr
-          role="row"
+      <TableHead className="@max-4xl:block">
+        <TableRow
           className={cn(
             "bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase",
             "@max-4xl:border-b @max-4xl:border-border @max-4xl:py-2.5",
             BLOCK,
           )}
         >
-          <th role="columnheader" scope="col" className={cn(TH, "w-[30%]")}>
-            {who}
-          </th>
-          <th role="columnheader" scope="col" className={cn(TH, stateWidth)}>
-            {state}
-          </th>
-          <th role="columnheader" scope="col" className={cn(TH, "@max-4xl:col-span-2")}>
-            {results}
-          </th>
-        </tr>
-      </thead>
-      <tbody role="rowgroup" className="@max-4xl:block">
-        {children}
-      </tbody>
-    </table>
+          <TableTitle className={cn(TH, "w-[30%]")}>{who}</TableTitle>
+          <TableTitle className={cn(TH, stateWidth)}>{state}</TableTitle>
+          <TableTitle className={cn(TH, "@max-4xl:col-span-2")}>{results}</TableTitle>
+        </TableRow>
+      </TableHead>
+      <TableBody className="@max-4xl:block">{children}</TableBody>
+    </Table>
   );
 }
 
@@ -401,29 +389,21 @@ export function ResultsRow({
   results: React.ReactNode;
 }) {
   return (
-    <tr
-      role="row"
+    <TableRow
       className={cn("border-b border-border align-top last:border-b-0 @max-4xl:py-3.5", BLOCK)}
     >
-      <td role="cell" className={TD}>
-        {who}
-      </td>
+      <TableCell className={TD}>{who}</TableCell>
       {/* `contents`: the badge goes next to who, and the note below them, over the whole width. */}
-      <td role="cell" className={cn(TD, "@max-4xl:contents")}>
+      <TableCell className={cn(TD, "@max-4xl:contents")}>
         <div>{state}</div>
         <div className="@max-4xl:col-span-2">{note}</div>
-      </td>
-      <td
-        role="cell"
-        className={cn(TD, "@max-4xl:col-span-2 @max-4xl:not-has-[>[data-none]]:mt-3")}
-      >
+      </TableCell>
+      <TableCell className={cn(TD, "@max-4xl:col-span-2 @max-4xl:not-has-[>[data-none]]:mt-3")}>
         {results}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
-
-/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
 /** One row per client and person: who, the state and the results of the gestión. */
 export function JobsTable({

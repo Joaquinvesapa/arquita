@@ -108,7 +108,7 @@ export function ClientListFilters({
               scroll={false}
               aria-current={current ? "true" : undefined}
               className={cn(
-                "min-h-[34px] rounded-[4px] px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "min-h-[34px] rounded-[4px] px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 @max-[51rem]:content-center",
                 current && "bg-accent font-semibold text-foreground",
               )}
             >
