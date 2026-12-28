@@ -569,7 +569,8 @@
     left: calc(18px + var(--col-name));
     width: auto;
   }
-  & span:has(> .pill) {
+  &.states-queued > span,
+  & > div > span {
     display: grid;
     align-items: start;
     justify-items: end;

@@ -20,7 +20,8 @@ export function Actions({ at }: { at: StopName }) {
             Quiero probarlo
           </a>
         ) : (
-          <span>Quiero probarlo</span>
+          // No link yet: it does not take the mouse, nor the focus.
+          <span className="pointer-events-none">Quiero probarlo</span>
         )}
       </Button>
     </div>

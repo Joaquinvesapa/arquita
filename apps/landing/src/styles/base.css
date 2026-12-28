@@ -232,10 +232,6 @@ main > section,
   @variant lg {
     gap: 12px;
   }
-  /* "Quiero probarlo" while it goes nowhere. */
-  & > span {
-    cursor: default;
-  }
 }
 
 .overlap {

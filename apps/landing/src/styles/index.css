@@ -8,15 +8,16 @@
   right: 8px;
   translate: 0 -50%;
 
+  padding: 8px 0;
+  border-radius: 18px;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+
   @variant journey-wide {
     display: block;
   }
   & > ul {
-    padding: 8px 0;
-    border-radius: 18px;
-    transition:
-      background-color 0.2s,
-      box-shadow 0.2s;
     touch-action: none;
     user-select: none;
   }
@@ -52,10 +53,9 @@
       background-color 0.2s;
   }
   &:is(:hover, :active, :has(:focus-visible)) {
-    & > ul {
-      background: var(--card);
-      box-shadow: 0 0 0 1px var(--border);
-    }
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+
     & li > a > span {
       width: auto;
       padding: 0 12px 0 18px;

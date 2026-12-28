@@ -32,7 +32,6 @@
   width: 134px;
   height: 116px;
   margin: 0 auto 22px;
-  overflow: clip;
   color: var(--primary);
 
   @variant lg {
