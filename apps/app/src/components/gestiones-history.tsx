@@ -41,7 +41,8 @@ export interface ServiceOption {
 /*
  * `@max-4xl:` is where the columns do not fit (896px of content, not of window: the sidebar takes
  * its part). There each run is a block, with its state on the right and its progress below, and
- * what is touched is at least 44px. From there to 1024px, the dates take two lines so that the
+ * what is touched is at least 44px; below `lg`, where there is no sidebar, the titles of the columns
+ * are only for a screen reader. From 896px to 1024px, the dates take two lines so that the
  * table fits.
  */
 const THUMB =
@@ -221,7 +222,7 @@ export function GestionesHistory({
             <div className="mt-2.5 overflow-x-auto rounded-[10px] border border-border">
               <Table className={cn("w-full border-collapse @max-4xl:block", THUMB)}>
                 <caption className="sr-only">Historial de corridas lanzadas</caption>
-                <TableHead className="@max-4xl:block">
+                <TableHead className="@max-4xl:block max-lg:@max-4xl:sr-only">
                   <TableRow
                     className={cn(
                       "bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase @max-4xl:py-2.5",
@@ -246,7 +247,7 @@ export function GestionesHistory({
                       <TableRow
                         key={g.id}
                         className={cn(
-                          "border-t border-border align-middle hover:bg-secondary/60 @max-4xl:pt-1 @max-4xl:pb-3",
+                          "border-t border-border align-middle hover:bg-secondary/60 @max-4xl:pt-1 @max-4xl:pb-3 max-lg:@max-4xl:first:border-t-0",
                           BLOCK,
                         )}
                       >

@@ -21,7 +21,8 @@ import { requireUser } from "@/lib/session";
 /*
  * `@max-[51rem]:` is where the columns do not fit (816px of content, not of window: the sidebar
  * takes its part). There each client is a block, with the state of the clave on the right, and
- * what is touched is at least 44px.
+ * what is touched is at least 44px. Below `lg`, where there is no sidebar, the titles of the columns
+ * are only for a screen reader.
  */
 const THUMB =
   "@max-[51rem]:[&_:is(a,button,input,select)]:min-h-11 @max-[51rem]:[&_:is(a,button)]:min-w-11";
@@ -110,7 +111,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
               )}
             >
               <caption className="sr-only">Tus clientes</caption>
-              <TableHead className="@max-[51rem]:block">
+              <TableHead className="@max-[51rem]:block max-lg:@max-[51rem]:sr-only">
                 <TableRow
                   className={cn(
                     "bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase",
