@@ -150,6 +150,12 @@ describe("summary and estimate", () => {
     expect(summary).toEqual({ clients: 2, persons: 3 });
   });
 
+  it("says one duration when both ends are the same", () => {
+    const one = { clients: 1, persons: 1, kinds: 2 };
+    expect(formatEstimate({ low: 20, high: 60 }, one)).toBe("1 min");
+    expect(formatEstimate({ low: 20, high: 120 }, one)).toBe("1 min a 2 min");
+  });
+
   it("formats the estimate in minutes and hours", () => {
     expect(formatEstimate({ low: 20, high: 50 }, { clients: 1, persons: 1, kinds: 1 })).toBe(
       "menos de 1 minuto",

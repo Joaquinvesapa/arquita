@@ -12,6 +12,7 @@ export const datosRegistrales: GestionMeta = {
   subtitle: "Un PDF por persona · se guarda 183 días.",
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
+    someTitle: "Algunos archivos de esta gestión ya se eliminaron",
     body: "Volvé a lanzar la gestión desde Servicios.",
     link: { label: "Ir a Servicios", href: "/servicios" },
   },

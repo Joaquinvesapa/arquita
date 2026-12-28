@@ -43,7 +43,10 @@ export interface GestionMeta {
   /** The state of a job while it works in ARCA. */
   workingLabel: string;
   /** Shown in the detail when the retention cleanup deleted files of the run. */
-  filesDeleted: FilesDeletedCallout;
+  filesDeleted: FilesDeletedCallout & {
+    /** In place of the title while other files of the run are still there. */
+    someTitle: string;
+  };
   estimate: (input: EstimateInput) => Estimate;
 }
 
@@ -90,11 +93,6 @@ export interface GestionServer {
   holdsService: (services: readonly string[]) => boolean;
   /** The refusal when someone chosen cannot be used. */
   badPerson: string;
-  /**
-   * Its failures are advised by their message only, not by their code. Only Mis Comprobantes,
-   * which is older than the codes.
-   */
-  adviceByMessage?: true;
   readSent: (sent: Record<string, unknown>) => SentParams;
   /** How the lists describe a run, from its stored params. */
   describeRun: (params: unknown, clientsCount: number) => RunTexts;

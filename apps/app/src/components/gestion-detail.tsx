@@ -107,12 +107,12 @@ export function PeopleItems({ run }: { run: GestionDetail }) {
 /** The card at the top: the figures of the gestión (`children`) and the progress. */
 export function RunSummary({
   run,
-  kinds = 1,
+  kinds = 2,
   excused = NOBODY,
   children,
 }: {
   run: GestionDetail;
-  /** Downloads per person, for the estimate. */
+  /** Downloads per person, for the estimate; the same default as `useLauncher`. */
   kinds?: number;
   excused?: Excused;
   children: React.ReactNode;
@@ -129,7 +129,7 @@ export function RunSummary({
   const help =
     active > 0
       ? estimate
-        ? `Quedan ${formatEstimate(estimate, remaining)} aproximados`
+        ? remainingText(formatEstimate(estimate, remaining))
         : ""
       : failures > 0
         ? `${failures} ${failures === 1 ? "trabajo falló" : "trabajos fallaron"}`
@@ -163,6 +163,11 @@ export function RunSummary({
       ) : null}
     </section>
   );
+}
+
+/** «Quedan 1 min a 2 min aproximados», «Queda 1 min aproximado». */
+function remainingText(estimate: string): string {
+  return estimate === "1 min" ? `Queda ${estimate} aproximado` : `Quedan ${estimate} aproximados`;
 }
 
 function realFailures(run: GestionDetail, excused: Excused): number {
@@ -203,7 +208,9 @@ export function RunFiles({
   const note = blockedNote(run, excused);
   return (
     <>
-      {run.filesDeletedJobs > 0 ? <FilesDeletedCallout operationId={run.operationId} /> : null}
+      {run.filesDeletedJobs > 0 ? (
+        <FilesDeletedCallout operationId={run.operationId} onlySome={files > 0} />
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         {/* Nothing left to zip after the cleanup: no button, the callout says why. */}
@@ -248,11 +255,10 @@ export function RunFiles({
 }
 
 export interface JobFilter {
+  /** As the URL says it: `?estado=<value>`. */
   value: string;
   label: string;
   test: (job: GestionJobView) => boolean;
-  /** What the URL has to say to choose it, when it is not `value`. */
-  param?: string;
 }
 
 /** Every job, and the jobs of each state. */
@@ -274,7 +280,7 @@ export function phaseFilters(
 
 /** The filter the URL asks for; every job when it asks for none of them. */
 export function chosenFilter(filters: readonly JobFilter[], estado: string | undefined): JobFilter {
-  return filters.find(({ value, param = value }) => param === estado) ?? filters[0]!;
+  return filters.find(({ value }) => value === estado) ?? filters[0]!;
 }
 
 export function RunFilters({
@@ -438,8 +444,14 @@ export function RetryJob({ run, job }: { run: GestionDetail; job: GestionJobView
   );
 }
 
-function FilesDeletedCallout({ operationId }: { operationId: string }) {
-  const callout = filesDeletedCallout(operationId);
+function FilesDeletedCallout({
+  operationId,
+  onlySome,
+}: {
+  operationId: string;
+  onlySome: boolean;
+}) {
+  const callout = filesDeletedCallout(operationId, onlySome);
   return (
     <div className="mt-4 flex gap-3 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5">
       <Info className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />

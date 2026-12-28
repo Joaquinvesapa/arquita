@@ -86,4 +86,45 @@ describe.skipIf(!pagesEnabled)("Mis Comprobantes pages (database)", () => {
     expect(await pages.detailPage(run, "fail")).toMatchSnapshot("failures");
     expect(await pages.historyRow(run)).toMatchSnapshot("history");
   });
+
+  it("sends a person without the service to the relations, like the other gestiones", async () => {
+    const run = await pages.seedRun({
+      operation: "mis-comprobantes",
+      params,
+      jobs: [
+        {
+          client: "bruno",
+          status: "FAILED",
+          error: "La persona no tiene habilitado el servicio en ARCA",
+          errorCode: "SERVICE_NOT_ENABLED",
+        },
+      ],
+    });
+    const detail = await pages.detailPage(run);
+    expect(detail).toContain("[Ir a las relaciones](/clientes/bruno)");
+    expect(detail).toContain("1 no se reintenta: corregí su clave o sus relaciones.");
+  });
+
+  it("says that only some files were deleted while others are still there", async () => {
+    const deleted: JobSeed = { client: "fabio", status: "SUCCEEDED", filesDeleted: true };
+    const seed = { operation: "mis-comprobantes", params, jobs: [deleted] };
+    const all = await pages.detailPage(await pages.seedRun(seed));
+    expect(all).toContain("Los archivos de esta gestión ya se eliminaron");
+    const some = await pages.detailPage(
+      await pages.seedRun({
+        ...seed,
+        jobs: [
+          {
+            client: "ana",
+            status: "SUCCEEDED",
+            result: { kinds: { emitidos: { count: 1 } } },
+            files: [{ kind: "mis-comprobantes-emitidos-csv", fileName: "emitidos.csv" }],
+          },
+          deleted,
+        ],
+      }),
+    );
+    expect(some).toContain("Algunos archivos de esta gestión ya se eliminaron");
+    expect(some).not.toContain("Los archivos de esta gestión");
+  });
 });

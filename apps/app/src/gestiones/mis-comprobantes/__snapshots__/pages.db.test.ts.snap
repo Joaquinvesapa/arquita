@@ -204,9 +204,9 @@ Personas (trabajos)
 4
 1 de 4 trabajos listos 3 trabajos fallaron
 {progress value=1 max=4 aria-label=Avance de la gestión}
-Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Gestiones. [Ir a Gestiones](/gestiones)
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
 <Reintentar fallidos (1)>
-2 no se reintentan: el motivo está en la lista.
+2 no se reintentan: corregí su clave o sus relaciones.
 {nav aria-label=Filtrar trabajos por estado} [{aria-current=true} Todos 4](/gestiones/run) [Listos 1](/gestiones/run?estado=done) [Fallaron 3](/gestiones/run?estado=fail)
 Trabajos de la gestión: uno por cliente y persona
 Cliente → persona
@@ -219,7 +219,7 @@ Elsa Rechazada 27-22222222-1
 Falló ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
 — Sin archivos
 Bruno Díaz 20-33111222-5
-Falló La persona no tiene habilitado el servicio en ARCA
+Falló La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
 — Sin archivos
 Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
 Falló El navegador se cerró inesperadamente
@@ -247,9 +247,9 @@ Personas (trabajos)
 4
 1 de 4 trabajos listos 3 trabajos fallaron
 {progress value=1 max=4 aria-label=Avance de la gestión}
-Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Gestiones. [Ir a Gestiones](/gestiones)
+Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
 <Reintentar fallidos (1)>
-2 no se reintentan: el motivo está en la lista.
+2 no se reintentan: corregí su clave o sus relaciones.
 {nav aria-label=Filtrar trabajos por estado} [Todos 4](/gestiones/run) [Listos 1](/gestiones/run?estado=done) [{aria-current=true} Fallaron 3](/gestiones/run?estado=fail)
 Trabajos de la gestión: uno por cliente y persona
 Cliente → persona
@@ -259,7 +259,7 @@ Elsa Rechazada 27-22222222-1
 Falló ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
 — Sin archivos
 Bruno Díaz 20-33111222-5
-Falló La persona no tiene habilitado el servicio en ARCA
+Falló La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
 — Sin archivos
 Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
 Falló El navegador se cerró inesperadamente

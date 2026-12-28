@@ -34,11 +34,9 @@ export async function constanciaResults({ run, estado }: ResultsProps) {
   const filters = [
     ...phaseFilters(run),
     {
-      value: "warn",
+      value: "aviso",
       label: "Con aviso",
       test: (job: GestionJobView) => of(job).notice !== null,
-      // The link says `warn` and the page only understands `aviso`: known, not fixed yet.
-      param: "aviso",
     },
   ];
   const chosen = chosenFilter(filters, estado);

@@ -20,6 +20,7 @@ export interface FilesDeletedCallout {
 }
 
 /** Run-level callout of a gestión that has jobs with deleted files. */
-export function filesDeletedCallout(operationId: string): FilesDeletedCallout {
-  return gestionMeta(operationId).filesDeleted;
+export function filesDeletedCallout(operationId: string, onlySome = false): FilesDeletedCallout {
+  const { someTitle, title, ...callout } = gestionMeta(operationId).filesDeleted;
+  return { ...callout, title: onlySome ? someTitle : title };
 }

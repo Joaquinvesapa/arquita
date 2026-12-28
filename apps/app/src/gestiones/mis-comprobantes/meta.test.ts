@@ -40,11 +40,11 @@ describe("Mis Comprobantes meta", () => {
     expect(misComprobantes.estimate({ clients: 0, persons: 0, kinds: 2 })).toBeNull();
   });
 
-  it("sends Mis Comprobantes back to Gestiones to relaunch", () => {
+  it("sends back to Servicios to relaunch", () => {
     expect(filesDeletedCallout("mis-comprobantes")).toEqual({
       title: "Los archivos de esta gestión ya se eliminaron",
-      body: "Volvé a lanzar la gestión desde Gestiones.",
-      link: { label: "Ir a Gestiones", href: "/gestiones" },
+      body: "Volvé a lanzar la gestión desde Servicios.",
+      link: { label: "Ir a Servicios", href: "/servicios" },
     });
   });
 });

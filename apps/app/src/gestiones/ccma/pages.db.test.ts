@@ -92,4 +92,36 @@ describe.skipIf(!pagesEnabled)("CCMA pages (database)", () => {
     expect(await pages.detailPage(run, "sin-ccma")).toMatchSnapshot("without ccma");
     expect(await pages.historyRow(run)).toMatchSnapshot("history");
   });
+
+  it("estimates one person like the launcher does", async () => {
+    const run = await pages.seedRun({
+      operation: "ccma",
+      params,
+      jobs: [{ client: "bruno" }],
+    });
+    expect(await pages.detailPage(run)).toContain("Queda 1 min aproximado\n");
+  });
+
+  it("says that only some files were deleted while others are still there", async () => {
+    const deleted: JobSeed = { client: "fabio", status: "SUCCEEDED", filesDeleted: true };
+    const seed = { operation: "ccma", params, jobs: [deleted] };
+    const all = await pages.detailPage(await pages.seedRun(seed));
+    expect(all).toContain("Los archivos de esta gestión ya se eliminaron");
+    const some = await pages.detailPage(
+      await pages.seedRun({
+        ...seed,
+        jobs: [
+          {
+            client: "ana",
+            status: "SUCCEEDED",
+            result: {},
+            files: [{ kind: "ccma-pdf", fileName: "CCMA.pdf" }],
+          },
+          deleted,
+        ],
+      }),
+    );
+    expect(some).toContain("Algunos archivos de esta gestión ya se eliminaron");
+    expect(some).not.toContain("Los archivos de esta gestión");
+  });
 });
