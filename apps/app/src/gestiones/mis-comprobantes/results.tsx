@@ -95,7 +95,7 @@ function KindResult({ job, kind }: { job: GestionJobView; kind: KindView }) {
             ? "Listo"
             : `${kind.count} comprobantes`}
       </span>
-      <span className="flex flex-wrap gap-1">
+      <span className="flex flex-wrap gap-1 @max-md:-ml-2.5">
         {kind.csvId ? (
           <DownloadLink
             id={kind.csvId}

@@ -29,6 +29,7 @@ export const ccma: GestionMeta = {
   workingLabel: "Calculando la deuda",
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
+    someTitle: "Algunos archivos de esta gestión ya se eliminaron",
     body: "Volvé a lanzar la gestión desde Servicios.",
     link: { label: "Ir a Servicios", href: "/servicios" },
   },

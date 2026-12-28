@@ -13,6 +13,7 @@ import {
   RunPage,
   RunSummary,
   SummaryItem,
+  TEXT_LINK,
 } from "@/components/gestion-detail";
 import { DownloadIcon, FileIcon } from "@/components/gestion-icons";
 import { clientEditHref } from "@/lib/client-origin";
@@ -34,11 +35,9 @@ export async function constanciaResults({ run, estado }: ResultsProps) {
   const filters = [
     ...phaseFilters(run),
     {
-      value: "warn",
+      value: "aviso",
       label: "Con aviso",
       test: (job: GestionJobView) => of(job).notice !== null,
-      // The link says `warn` and the page only understands `aviso`: known, not fixed yet.
-      param: "aviso",
     },
   ];
   const chosen = chosenFilter(filters, estado);
@@ -110,10 +109,7 @@ function Notice({ job, notice: kind }: { job: GestionJobView; notice: Constancia
       <div>
         <b className="block font-semibold">{notice.title}</b>
         {notice.body}{" "}
-        <Link
-          href={clientEditHref(job.clientId, "ficha")}
-          className="font-semibold text-primary underline-offset-2 hover:underline"
-        >
+        <Link href={clientEditHref(job.clientId, "ficha")} className={TEXT_LINK}>
           Editar cliente
         </Link>
       </div>

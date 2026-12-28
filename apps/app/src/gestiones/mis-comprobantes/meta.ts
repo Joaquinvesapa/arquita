@@ -30,8 +30,9 @@ export const misComprobantes: GestionMeta = {
   workingLabel: PHASE_LABELS.down,
   filesDeleted: {
     title: "Los archivos de esta gestión ya se eliminaron",
-    body: "Volvé a lanzar la gestión desde Gestiones.",
-    link: { label: "Ir a Gestiones", href: "/gestiones" },
+    someTitle: "Algunos archivos de esta gestión ya se eliminaron",
+    body: "Volvé a lanzar la gestión desde Servicios.",
+    link: { label: "Ir a Servicios", href: "/servicios" },
   },
   // odd/tasks/mis-comprobantes.md (L9): 15-40 s per person per tipo.
   estimate: (input) => estimateRun(input, { low: input.kinds * 15, high: input.kinds * 40 }),

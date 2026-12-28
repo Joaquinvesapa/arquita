@@ -2,7 +2,6 @@ import { ccmaMonthCount } from "@arquita/arca/operations/ccma";
 import { Badge } from "@arquita/ui/components/badge";
 import { buttonVariants } from "@arquita/ui/components/button";
 import { CircleX, Info, LoaderCircle } from "@arquita/ui/components/icons";
-import { cn } from "@arquita/ui/lib/utils";
 
 import {
   chosenFilter,
@@ -10,13 +9,14 @@ import {
   formatSize,
   JobNote,
   phaseFilters,
+  ResultsRow,
+  ResultsTable,
   RetryJob,
   RunFiles,
   RunFilters,
   RunPage,
   RunSummary,
   SummaryItem,
-  TH,
 } from "@/components/gestion-detail";
 import { CircleCheckIcon, DownloadIcon, FileIcon, SheetIcon } from "@/components/gestion-icons";
 import { PhaseBadge } from "@/components/gestion-status";
@@ -94,27 +94,18 @@ function CcmaItems({ run }: { run: GestionDetail }) {
 /** One row per person: who, the state and the files (design/ccma/04-gestion-ccma.html). */
 function CcmaTable({ run, jobs }: { run: GestionDetail; jobs: readonly GestionJobView[] }) {
   return (
-    <table className="mt-3.5 w-full table-fixed border-collapse border border-border bg-card">
-      <caption className="sr-only">Resultado por persona</caption>
-      <thead>
-        <tr className="bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase">
-          <th scope="col" className={cn(TH, "w-[30%]")}>
-            Persona
-          </th>
-          <th scope="col" className={cn(TH, "w-[18%]")}>
-            Estado
-          </th>
-          <th scope="col" className={TH}>
-            Archivos
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {jobs.map((job) => {
-          const state = ccmaJobState(job);
-          return (
-            <tr key={job.id} className="border-b border-border align-top last:border-b-0">
-              <td className="px-5 py-3.5">
+    <ResultsTable
+      caption="Resultado por persona"
+      titles={["Persona", "Estado", "Archivos"]}
+      stateWidth="w-[18%]"
+    >
+      {jobs.map((job) => {
+        const state = ccmaJobState(job);
+        return (
+          <ResultsRow
+            key={job.id}
+            who={
+              <>
                 <b className="block font-semibold [overflow-wrap:anywhere]">{job.personName}</b>
                 <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
                   {job.cuit}
@@ -124,50 +115,54 @@ function CcmaTable({ run, jobs }: { run: GestionDetail; jobs: readonly GestionJo
                     representada por {job.clientName}
                   </small>
                 )}
-              </td>
-              <td className="px-5 py-3.5">
-                {state === "done" ? (
-                  <Badge variant="success">
-                    <CircleCheckIcon aria-hidden="true" />
-                    {CCMA_STATE_LABELS.done}
-                  </Badge>
-                ) : state === "fail" ? (
-                  <Badge variant="failed">
-                    <CircleX aria-hidden="true" />
-                    {CCMA_STATE_LABELS.fail}
-                  </Badge>
-                ) : state === "no-ccma" ? (
-                  <Badge variant="queued">
-                    <Info aria-hidden="true" />
-                    {CCMA_STATE_LABELS["no-ccma"]}
-                  </Badge>
-                ) : (
-                  <>
-                    <PhaseBadge phase={job.phase} operation={run.operationId} />
-                    <JobNote job={job} />
-                  </>
-                )}
-              </td>
-              <td className="px-5 py-3.5">
-                <CcmaFiles run={run} job={job} state={state} />
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+              </>
+            }
+            state={<CcmaBadge run={run} job={job} state={state} />}
+            // The reason of a failure goes with the files.
+            note={state === "fail" || state === "no-ccma" ? null : <JobNote job={job} />}
+            results={<CcmaFiles run={run} job={job} state={state} />}
+          />
+        );
+      })}
+    </ResultsTable>
   );
 }
 
-function CcmaFiles({
-  run,
-  job,
-  state,
-}: {
+interface CcmaJobProps {
   run: GestionDetail;
   job: GestionJobView;
   state: ReturnType<typeof ccmaJobState>;
-}) {
+}
+
+function CcmaBadge({ run, job, state }: CcmaJobProps) {
+  switch (state) {
+    case "done":
+      return (
+        <Badge variant="success">
+          <CircleCheckIcon aria-hidden="true" />
+          {CCMA_STATE_LABELS.done}
+        </Badge>
+      );
+    case "fail":
+      return (
+        <Badge variant="failed">
+          <CircleX aria-hidden="true" />
+          {CCMA_STATE_LABELS.fail}
+        </Badge>
+      );
+    case "no-ccma":
+      return (
+        <Badge variant="queued">
+          <Info aria-hidden="true" />
+          {CCMA_STATE_LABELS["no-ccma"]}
+        </Badge>
+      );
+    default:
+      return <PhaseBadge phase={job.phase} operation={run.operationId} />;
+  }
+}
+
+function CcmaFiles({ run, job, state }: CcmaJobProps) {
   if (state === "no-ccma") {
     return <p className="text-[13px] text-muted-foreground">{NO_CCMA_NOTE}</p>;
   }
@@ -216,7 +211,7 @@ function CcmaFileCard({ file }: { file: CcmaFileView }) {
       <b className="font-mono text-[13px] font-semibold [overflow-wrap:anywhere]">
         {file.fileName}
       </b>
-      <span className="col-start-3 row-span-2 row-start-1 self-center">
+      <span className="col-start-3 row-span-2 row-start-1 self-center @max-md:col-start-2 @max-md:row-span-1 @max-md:row-start-3 @max-md:mt-1.5">
         <a
           href={`/api/artifacts/${file.id}`}
           download

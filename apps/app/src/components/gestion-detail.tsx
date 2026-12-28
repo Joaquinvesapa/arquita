@@ -21,10 +21,18 @@ import { FILES_DELETED_LABEL, filesDeletedCallout } from "@/lib/retention-copy";
 /*
  * The shared parts of a gestión's detail (/gestiones/[id]). Each gestión composes them in its
  * results.tsx: RunPage around RunSummary, RunFiles, RunFilters and its table (JobsTable, or its
- * own).
+ * own rows in a ResultsTable).
+ *
+ * RunPage is the container of the `@max-4xl:` classes: below 896px of content the columns of the
+ * table do not fit, so each row is a block and what is touched is at least 44px. It is the width
+ * of the content and not of the window, because the sidebar takes its part from 1024px up.
  */
 
-export const TH = "border-b border-border px-5 py-3 font-semibold";
+/** Makes the links and buttons inside an element big enough for a thumb. */
+const THUMB = "@max-4xl:[&_:is(a,button)]:min-h-11 @max-4xl:[&_:is(a,button)]:min-w-11";
+/** A link in a text; where it is touched, it has its own line. */
+export const TEXT_LINK =
+  "font-semibold text-primary underline-offset-2 hover:underline @max-4xl:flex @max-4xl:w-fit @max-4xl:items-center";
 const PILL =
   "inline-flex items-center rounded-full border border-border-strong bg-secondary px-2 py-px text-xs font-semibold whitespace-nowrap text-muted-foreground";
 
@@ -37,7 +45,7 @@ export function RunPage({ run, children }: { run: GestionDetail; children: React
   const title = operationTitle(run.operationId, run.operationLabel);
   const [launchedDate = "", launchedTime = ""] = formatDateTime(run.createdAt).split(" ");
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col pb-10">
+    <div className="@container mx-auto flex max-w-[1180px] flex-col pb-10">
       <GestionLive active={run.progress.active > 0} />
       <Breadcrumb
         items={[
@@ -45,7 +53,7 @@ export function RunPage({ run, children }: { run: GestionDetail; children: React
           { label: `${title} · ${launchedDate}` },
         ]}
       />
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className={cn("flex flex-wrap items-end justify-between gap-4", THUMB)}>
         <div className="flex min-w-0 items-start gap-3">
           <BackLink href="/gestiones" label="Volver a Gestiones" />
           <div>
@@ -107,12 +115,12 @@ export function PeopleItems({ run }: { run: GestionDetail }) {
 /** The card at the top: the figures of the gestión (`children`) and the progress. */
 export function RunSummary({
   run,
-  kinds = 1,
+  kinds = 2,
   excused = NOBODY,
   children,
 }: {
   run: GestionDetail;
-  /** Downloads per person, for the estimate. */
+  /** Downloads per person, for the estimate; the same default as `useLauncher`. */
   kinds?: number;
   excused?: Excused;
   children: React.ReactNode;
@@ -129,7 +137,7 @@ export function RunSummary({
   const help =
     active > 0
       ? estimate
-        ? `Quedan ${formatEstimate(estimate, remaining)} aproximados`
+        ? remainingText(formatEstimate(estimate, remaining))
         : ""
       : failures > 0
         ? `${failures} ${failures === 1 ? "trabajo falló" : "trabajos fallaron"}`
@@ -163,6 +171,11 @@ export function RunSummary({
       ) : null}
     </section>
   );
+}
+
+/** «Quedan 1 min a 2 min aproximados», «Queda 1 min aproximado». */
+function remainingText(estimate: string): string {
+  return estimate === "1 min" ? `Queda ${estimate} aproximado` : `Quedan ${estimate} aproximados`;
 }
 
 function realFailures(run: GestionDetail, excused: Excused): number {
@@ -203,9 +216,11 @@ export function RunFiles({
   const note = blockedNote(run, excused);
   return (
     <>
-      {run.filesDeletedJobs > 0 ? <FilesDeletedCallout operationId={run.operationId} /> : null}
+      {run.filesDeletedJobs > 0 ? (
+        <FilesDeletedCallout operationId={run.operationId} onlySome={files > 0} />
+      ) : null}
 
-      <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+      <div className={cn("mt-6 flex flex-wrap items-start justify-between gap-4", THUMB)}>
         {/* Nothing left to zip after the cleanup: no button, the callout says why. */}
         {files === 0 && run.filesDeletedJobs > 0 ? null : (
           <div>
@@ -248,11 +263,10 @@ export function RunFiles({
 }
 
 export interface JobFilter {
+  /** As the URL says it: `?estado=<value>`. */
   value: string;
   label: string;
   test: (job: GestionJobView) => boolean;
-  /** What the URL has to say to choose it, when it is not `value`. */
-  param?: string;
 }
 
 /** Every job, and the jobs of each state. */
@@ -274,7 +288,7 @@ export function phaseFilters(
 
 /** The filter the URL asks for; every job when it asks for none of them. */
 export function chosenFilter(filters: readonly JobFilter[], estado: string | undefined): JobFilter {
-  return filters.find(({ value, param = value }) => param === estado) ?? filters[0]!;
+  return filters.find(({ value }) => value === estado) ?? filters[0]!;
 }
 
 export function RunFilters({
@@ -290,7 +304,10 @@ export function RunFilters({
     .map((filter) => ({ ...filter, count: run.jobs.filter(filter.test).length }))
     .filter(({ value, count }) => value === "all" || count > 0 || value === chosen.value);
   return (
-    <nav aria-label="Filtrar trabajos por estado" className="mt-4.5 flex flex-wrap gap-2">
+    <nav
+      aria-label="Filtrar trabajos por estado"
+      className={cn("mt-4.5 flex flex-wrap gap-2", THUMB)}
+    >
       {shown.map(({ value, label, count }) => (
         <Link
           key={value}
@@ -307,6 +324,106 @@ export function RunFilters({
     </nav>
   );
 }
+
+/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
+   a browser can take the role of a table from an element that is not displayed as one. */
+
+/**
+ * The table of a detail, with a ResultsRow per job. Where its columns do not fit, each row is a
+ * block: who on the left, the state on the right, and the rest below.
+ */
+export function ResultsTable({
+  caption,
+  titles: [who, state, results],
+  stateWidth,
+  children,
+}: {
+  caption: string;
+  titles: [who: React.ReactNode, state: React.ReactNode, results: React.ReactNode];
+  /** Class with the width of the state column. */
+  stateWidth: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <table
+      role="table"
+      className={cn(
+        "mt-3.5 w-full table-fixed border-collapse border border-border bg-card @max-4xl:block",
+        THUMB,
+      )}
+    >
+      <caption className="sr-only">{caption}</caption>
+      <thead role="rowgroup" className="@max-4xl:block">
+        <tr
+          role="row"
+          className={cn(
+            "bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase",
+            "@max-4xl:border-b @max-4xl:border-border @max-4xl:py-2.5",
+            BLOCK,
+          )}
+        >
+          <th role="columnheader" scope="col" className={cn(TH, "w-[30%]")}>
+            {who}
+          </th>
+          <th role="columnheader" scope="col" className={cn(TH, stateWidth)}>
+            {state}
+          </th>
+          <th role="columnheader" scope="col" className={cn(TH, "@max-4xl:col-span-2")}>
+            {results}
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup" className="@max-4xl:block">
+        {children}
+      </tbody>
+    </table>
+  );
+}
+
+const TH =
+  "border-b border-border px-5 py-3 font-semibold @max-4xl:w-auto @max-4xl:border-0 @max-4xl:p-0";
+const TD = "px-5 py-3.5 @max-4xl:p-0";
+/** A row as a block: two columns, the second as wide as the state. */
+const BLOCK =
+  "@max-4xl:grid @max-4xl:grid-cols-[minmax(0,1fr)_auto] @max-4xl:gap-x-3 @max-4xl:px-4";
+
+export function ResultsRow({
+  who,
+  state,
+  note,
+  results,
+}: {
+  who: React.ReactNode;
+  /** The badge. */
+  state: React.ReactNode;
+  /** Under the state. */
+  note?: React.ReactNode;
+  results: React.ReactNode;
+}) {
+  return (
+    <tr
+      role="row"
+      className={cn("border-b border-border align-top last:border-b-0 @max-4xl:py-3.5", BLOCK)}
+    >
+      <td role="cell" className={TD}>
+        {who}
+      </td>
+      {/* `contents`: the badge goes next to who, and the note below them, over the whole width. */}
+      <td role="cell" className={cn(TD, "@max-4xl:contents")}>
+        <div>{state}</div>
+        <div className="@max-4xl:col-span-2">{note}</div>
+      </td>
+      <td
+        role="cell"
+        className={cn(TD, "@max-4xl:col-span-2 @max-4xl:not-has-[>[data-none]]:mt-3")}
+      >
+        {results}
+      </td>
+    </tr>
+  );
+}
+
+/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
 /** One row per client and person: who, the state and the results of the gestión. */
 export function JobsTable({
@@ -329,43 +446,30 @@ export function JobsTable({
   results: (job: GestionJobView) => React.ReactNode;
 }) {
   return (
-    <table className="mt-3.5 w-full table-fixed border-collapse border border-border bg-card">
-      <caption className="sr-only">Trabajos de la gestión: uno por cliente y persona</caption>
-      <thead>
-        <tr className="bg-secondary text-left text-xs tracking-wider text-muted-foreground uppercase">
-          <th scope="col" className={cn(TH, "w-[30%]")}>
-            Cliente → persona
-          </th>
-          <th scope="col" className={cn(TH, "w-[30%]")}>
-            Estado
-          </th>
-          <th scope="col" className={TH}>
-            {title}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {jobs.map((job) => (
-          <tr key={job.id} className="border-b border-border align-top last:border-b-0">
-            <td className="px-5 py-3.5">
-              <Who job={job} pill={pill?.(job)} />
-            </td>
-            <td className="px-5 py-3.5">
-              <PhaseBadge phase={job.phase} operation={run.operationId} />
+    <ResultsTable
+      caption="Trabajos de la gestión: uno por cliente y persona"
+      titles={["Cliente → persona", "Estado", title]}
+      stateWidth="w-[30%]"
+    >
+      {jobs.map((job) => (
+        <ResultsRow
+          key={job.id}
+          who={<Who job={job} pill={pill?.(job)} />}
+          state={<PhaseBadge phase={job.phase} operation={run.operationId} />}
+          note={
+            <>
               <JobNote job={job} notice={notice?.(job)} />
               {job.retryable ? (
                 <div className="mt-2">
                   <RetryJob run={run} job={job} />
                 </div>
               ) : null}
-            </td>
-            <td className="px-5 py-3.5">
-              <Results job={job} results={results} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            </>
+          }
+          results={<Results job={job} results={results} />}
+        />
+      ))}
+    </ResultsTable>
   );
 }
 
@@ -382,9 +486,10 @@ function Who({ job, pill }: { job: GestionJobView; pill?: React.ReactNode }) {
   return (
     <div>
       <b className="block font-semibold [overflow-wrap:anywhere]">{job.clientName}</b>
-      <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-        <span>{job.personName}</span>
+      {/* Where the name takes more than a line it is a text, so that the arrow stays with it. */}
+      <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground @max-4xl:block @max-4xl:[overflow-wrap:anywhere]">
+        <ArrowRightIcon className="size-3.5 @max-4xl:mr-1.5 @max-4xl:inline" aria-hidden="true" />
+        <span className="@max-4xl:mr-1.5">{job.personName}</span>
         <span className={PILL}>Representada</span>
       </span>
       <span className="font-mono text-[13px] text-muted-foreground tabular-nums">{job.cuit}</span>
@@ -415,7 +520,7 @@ export function JobNote({ job, notice = null }: { job: GestionJobView; notice?: 
                   ? clientEditHref(job.clientId, "ficha")
                   : `/clientes/${job.clientId}`
               }
-              className="font-semibold text-primary underline-offset-2 hover:underline"
+              className={TEXT_LINK}
             >
               {job.advice === "clave" ? "Ir a la ficha" : "Ir a las relaciones"}
             </Link>
@@ -438,19 +543,27 @@ export function RetryJob({ run, job }: { run: GestionDetail; job: GestionJobView
   );
 }
 
-function FilesDeletedCallout({ operationId }: { operationId: string }) {
-  const callout = filesDeletedCallout(operationId);
+function FilesDeletedCallout({
+  operationId,
+  onlySome,
+}: {
+  operationId: string;
+  onlySome: boolean;
+}) {
+  const callout = filesDeletedCallout(operationId, onlySome);
   return (
-    <div className="mt-4 flex gap-3 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5">
+    <div
+      className={cn(
+        "mt-4 flex gap-3 rounded-[10px] border border-border-strong bg-accent px-4 py-3.5",
+        THUMB,
+      )}
+    >
       <Info className="mt-0.5 size-5 flex-none text-primary" aria-hidden="true" />
       <div>
         <b className="block font-semibold">{callout.title}</b>
         <span className="text-sm text-muted-foreground">
           {callout.body}{" "}
-          <Link
-            href={callout.link.href}
-            className="font-semibold text-primary underline-offset-2 hover:underline"
-          >
+          <Link href={callout.link.href} className={TEXT_LINK}>
             {callout.link.label}
           </Link>
         </span>
@@ -468,8 +581,11 @@ function Results({
 }) {
   if (job.phase === "fail") {
     return (
-      <span className="text-muted-foreground">
-        <span aria-hidden="true">—</span>
+      // The dash fills an empty column: without columns there is nothing to fill.
+      <span data-none className="text-muted-foreground">
+        <span className="@max-4xl:hidden" aria-hidden="true">
+          —
+        </span>
         <span className="sr-only">Sin archivos</span>
       </span>
     );

@@ -84,7 +84,6 @@ export const misComprobantesServer: GestionServer = {
   id: misComprobantes.id,
   holdsService: holdsMisComprobantes,
   badPerson: "Alguna de las personas elegidas no se puede usar para Mis Comprobantes.",
-  adviceByMessage: true,
   // Any other key is ignored.
   readSent: (sent) => {
     const shape = sentSchema.safeParse(sent);

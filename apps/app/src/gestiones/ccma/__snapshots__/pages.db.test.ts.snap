@@ -23,7 +23,7 @@ Trabajos
 2 completados · 2 fallidos · 1 sin CCMA
 2 de 5 trabajos listos 2 trabajos fallaron
 {progress value=2 max=5 aria-label=Avance de la gestión}
-Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+Algunos archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
 [Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
 1 archivo
 <{disabled} Reintentar fallidos (0)>
@@ -73,7 +73,7 @@ Trabajos
 2 completados · 2 fallidos · 1 sin CCMA
 2 de 5 trabajos listos 2 trabajos fallaron
 {progress value=2 max=5 aria-label=Avance de la gestión}
-Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+Algunos archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
 [Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
 1 archivo
 <{disabled} Reintentar fallidos (0)>
@@ -124,7 +124,7 @@ Trabajos
 2 completados · 2 fallidos · 1 sin CCMA
 2 de 5 trabajos listos 2 trabajos fallaron
 {progress value=2 max=5 aria-label=Avance de la gestión}
-Los archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
+Algunos archivos de esta gestión ya se eliminaron Volvé a lanzar la gestión desde Servicios. [Ir a Servicios](/servicios)
 [Descargar todo (ZIP)](/api/artifacts/runs/run/zip)
 1 archivo
 <{disabled} Reintentar fallidos (0)>
@@ -181,7 +181,8 @@ Bruno Díaz 20-33111222-5
 Ingresando a ARCA
 Pendiente
 Carla Inactiva 27-33344455-9
-Esperando turno ARCA no respondió: se reintenta solo en unos minutos.
+Esperando turno
+ARCA no respondió: se reintenta solo en unos minutos.
 Pendiente
 Diego Sin Clave 20-12345678-6
 En cola
