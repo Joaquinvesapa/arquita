@@ -45,7 +45,8 @@ Ingresando a ARCA
 Emitidos Pendiente
 Recibidos Pendiente
 Diego Sin Clave 20-12345678-6
-Esperando turno ARCA no respondió: se reintenta solo en unos minutos.
+Esperando turno
+ARCA no respondió: se reintenta solo en unos minutos.
 Emitidos Pendiente
 Recibidos Pendiente
 Fabio Sin Leer 20-11111111-2
@@ -53,7 +54,8 @@ En cola
 Emitidos Pendiente
 Recibidos Pendiente
 Elsa Rechazada 27-22222222-1
-Falló ARCA no está respondiendo. Probá más tarde.
+Falló
+ARCA no está respondiendo. Probá más tarde.
 <Reintentar>
 — Sin archivos"
 `;
@@ -216,13 +218,16 @@ Ana Suárez 20-28456123-7
 Listo
 Archivos eliminados
 Elsa Rechazada 27-22222222-1
-Falló ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
+Falló
+ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
 — Sin archivos
 Bruno Díaz 20-33111222-5
-Falló La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
+Falló
+La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
 — Sin archivos
 Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
-Falló El navegador se cerró inesperadamente
+Falló
+El navegador se cerró inesperadamente
 <Reintentar>
 — Sin archivos"
 `;
@@ -256,13 +261,16 @@ Cliente → persona
 Estado
 Comprobantes y archivos
 Elsa Rechazada 27-22222222-1
-Falló ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
+Falló
+ARCA rechazó el CUIT o la clave fiscal [Ir a la ficha](/clientes/elsa/editar?desde=ficha)
 — Sin archivos
 Bruno Díaz 20-33111222-5
-Falló La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
+Falló
+La persona no tiene habilitado el servicio en ARCA [Ir a las relaciones](/clientes/bruno)
 — Sin archivos
 Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
-Falló El navegador se cerró inesperadamente
+Falló
+El navegador se cerró inesperadamente
 <Reintentar>
 — Sin archivos"
 `;

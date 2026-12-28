@@ -36,13 +36,15 @@ Bruno Díaz 20-33111222-5
 Ingresando a ARCA
 Datos registrales Pendiente
 Diego Sin Clave 20-12345678-6
-Esperando turno ARCA no respondió: se reintenta solo en unos minutos.
+Esperando turno
+ARCA no respondió: se reintenta solo en unos minutos.
 Datos registrales Pendiente
 Fabio Sin Leer 20-11111111-2
 En cola
 Datos registrales Pendiente
 Elsa Rechazada 27-22222222-1
-Falló ARCA no está respondiendo. Probá más tarde.
+Falló
+ARCA no está respondiendo. Probá más tarde.
 <Reintentar>
 — Sin archivos"
 `;
@@ -156,10 +158,12 @@ Ana Suárez 20-28456123-7
 Listo
 Archivos eliminados
 Ana Suárez Fideicomiso Los Aromos Representada 30-71598432-6
-Falló La persona no tiene habilitado el servicio Sistema Registral en ARCA [Ir a las relaciones](/clientes/ana)
+Falló
+La persona no tiene habilitado el servicio Sistema Registral en ARCA [Ir a las relaciones](/clientes/ana)
 — Sin archivos
 Bruno Díaz 20-33111222-5
-Falló ARCA mostró otra persona
+Falló
+ARCA mostró otra persona
 — Sin archivos"
 `;
 
