@@ -16,26 +16,39 @@ const at = (px: number) => `${Math.round((px / COUNT) * 10000) / 100}%`;
 /** --sheets goes from 0 to 39: how many there are behind the first one. */
 const count = ARRIVALS.map((px, i) => `${at(px)}{--sheets:${i + 1}}`).join("");
 
-/** In a phone the sheets that are coming are three that take turns, not 39. */
-const TURNS = 3;
+/**
+ * The sheets that are coming are a few that take turns, not 39: once there, a sheet is one more
+ * edge of the block. The wide journey has five, so a flight never ends before its time; a phone,
+ * three.
+ */
+export const FLIGHTS = 5;
+const PHONE_FLIGHTS = 3;
 const FLIGHT = 0.055 * COUNT;
-function flight(turn: number): string {
+
+/** All the flights of one of them. `y` is where a sheet begins, under its place. */
+function flights(name: string, turn: number, turns: number, y: number, ease: string): string {
   let free = 0;
   const steps = ARRIVALS.flatMap((px, i) => {
-    if (i % TURNS !== turn) return [];
-    const y = (i + 1) * 3;
+    if (i % turns !== turn) return [];
     const from = Math.max(px - FLIGHT, free + 0.5);
     free = px;
+    const place = `var(--edge)*${i + 1}`;
     return [
-      `${at(from)}{opacity:0;transform:translateY(${y + 58}px)}`,
-      `${at(px - 0.3)}{opacity:1;transform:translateY(${y}px)}`,
-      `${at(px)}{opacity:0;transform:translateY(${y}px)}`,
+      `${at(from)}{opacity:0;transform:translateY(calc(${place} + ${y}px));${ease}}`,
+      ease && `${at(from + 0.55 * (px - from))}{opacity:1}`,
+      `${at(px - 0.3)}{opacity:1;transform:translateY(calc(${place}))}`,
+      `${at(px)}{opacity:0;transform:translateY(calc(${place}))}`,
     ];
   });
-  return `@keyframes pile-flight-${turn + 1}{0%{opacity:0}${steps.join("")}100%{opacity:0}}`;
+  return `@keyframes ${name}-${turn}{0%{opacity:0}${steps.join("")}100%{opacity:0}}`;
 }
+
+const EASE = "animation-timing-function:cubic-bezier(.3,0,.25,1)";
 
 export const pileKeyframes = [
   `@keyframes pile-count{0%{--sheets:0}${count}100%{--sheets:39}}`,
-  ...Array.from({ length: TURNS }, (_, turn) => flight(turn)),
+  ...Array.from({ length: FLIGHTS }, (_, i) => flights("pile-flight", i, FLIGHTS, 130, EASE)),
+  ...Array.from({ length: PHONE_FLIGHTS }, (_, i) =>
+    flights("pile-flight-phone", i, PHONE_FLIGHTS, 58, ""),
+  ),
 ].join("");

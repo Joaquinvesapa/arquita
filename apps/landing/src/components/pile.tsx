@@ -1,6 +1,6 @@
 import { Button } from "@arquita/ui/components/button";
 
-import { ARRIVALS, pileKeyframes } from "../lib/pile-motion";
+import { ARRIVALS, FLIGHTS, pileKeyframes } from "../lib/pile-motion";
 import { bigButton } from "./actions";
 import { Arrow } from "./arrow";
 import { Stop } from "./stop";
@@ -43,9 +43,17 @@ export function Pile() {
               <i key={px} style={{ "--n": i + 1, "--arrival": `${px}px` }} />
             ))}
           </div>
-          <i className="pile-flight" />
-          <i className="pile-flight" />
-          <i className="pile-flight" />
+          {Array.from({ length: FLIGHTS }, (_, i) => (
+            <i
+              key={i}
+              className="pile-flight"
+              style={{
+                "--turn": i,
+                "--flight": `pile-flight-${i}`,
+                "--flight-phone": i < 3 ? `pile-flight-phone-${i}` : "none",
+              }}
+            />
+          ))}
         </div>
       </div>
       <Arrow at="hoy" to="vez">

@@ -1,7 +1,10 @@
 /* One of forty: the pile, and the question that turns the 40 into one sheet. */
+/* It changes with the scroll in every frame of the count. It does not inherit, so each element that
+   uses it has the animation (pile-count, lib/pile-motion.ts) and the rest of the scene is not
+   computed again. */
 @property --sheets {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 @property --shut {
@@ -125,13 +128,6 @@
     border-top: 0;
     border-radius: 0 0 14px 14px;
     background: var(--card);
-
-    @variant lg {
-      top: calc(var(--n) * var(--edge));
-      height: var(--sheet-h);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 14px;
-    }
   }
 }
 .pile-flight {
@@ -255,11 +251,6 @@
     opacity: 1;
   }
 }
-@keyframes sheet-closes {
-  to {
-    translate: 0 calc(var(--n) * var(--edge) * -1);
-  }
-}
 /* While the number has one digit it goes a little to the left, to be in the center. */
 @keyframes number-centers {
   0%,
@@ -327,24 +318,18 @@
   @variant journey-wide {
     height: calc(100vh + 3560px);
     padding: 0;
-    animation:
-      pile-count 1s step-end both,
-      pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+    --count: var(--hoy) calc(var(--hoy) + 2700px);
+    animation: pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
     animation-timeline: scroll(root);
-    animation-range:
-      var(--hoy) calc(var(--hoy) + 2700px),
-      calc(var(--hoy) + 2720px) calc(var(--hoy) + 3060px);
+    animation-range: calc(var(--hoy) + 2720px) calc(var(--hoy) + 3060px);
   }
   @variant journey-phone {
     height: calc(100lvh + 2300px);
     padding: 0;
-    animation:
-      pile-count 1s step-end both,
-      pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+    --count: var(--hoy) calc(var(--hoy) + 1800px);
+    animation: pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
     animation-timeline: scroll(root);
-    animation-range:
-      var(--hoy) calc(var(--hoy) + 1800px),
-      calc(var(--hoy) + 1820px) calc(var(--hoy) + 2040px);
+    animation-range: calc(var(--hoy) + 1820px) calc(var(--hoy) + 2040px);
   }
 }
 .pile-stage {
@@ -401,6 +386,9 @@
     transform: translateY(
       round(calc((39 - var(--sheets) * (1 - var(--shut))) * var(--edge) / 2), 1px)
     );
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
   }
 }
 .pile-front > * {
@@ -418,6 +406,9 @@
 .pile-digits {
   @variant journey-wide {
     transform: translateY(calc(var(--sheets) * -2.5%));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
 
     & > b ~ b {
       display: block;
@@ -425,6 +416,9 @@
   }
   @variant journey-phone {
     transform: translateY(calc(var(--sheets) * -2.5%));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
 
     & > b ~ b {
       display: block;
@@ -456,36 +450,53 @@
     }
   }
 }
+/* All the edges are there, behind the front sheet: moving them by one is adding one. */
 .pile-sheets {
-  /* All the edges are there, behind the front sheet: moving them by one is adding one. */
+  will-change: transform;
+
+  @variant journey-wide {
+    transform: translateY(calc((var(--sheets) - 39) * var(--edge)));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
   @variant journey-phone {
     transform: translateY(calc((var(--sheets) * (1 - var(--shut)) - 39) * var(--edge)));
-    will-change: transform;
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
   }
+  /* In the wide journey the block closes like a fan; in a phone it goes in behind the front. */
   & > i {
     @variant journey-wide {
-      animation:
-        sheet-arrives 1s linear both,
-        sheet-closes 1s cubic-bezier(0.5, 0, 0.2, 1) both;
-      animation-timeline: scroll(root);
-      animation-range:
-        calc(var(--hoy) + var(--arrival) - 150px) calc(var(--hoy) + var(--arrival)),
-        calc(var(--hoy) + 2720px) calc(var(--hoy) + 3060px);
+      translate: 0 calc(var(--n) * var(--edge) * var(--shut) * -1);
     }
   }
 }
 .pile-flight {
+  /* The next one to arrive is over the ones that come after it. */
+  z-index: calc(-2 - mod(var(--turn) - var(--sheets), 5));
+
+  @variant journey-wide {
+    display: block;
+    animation:
+      pile-count 1s step-end both,
+      1s linear both;
+    animation-name: pile-count, var(--flight);
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
   @variant journey-phone {
     display: block;
-    animation: pile-flight-1 1s linear both;
+    animation:
+      pile-count 1s step-end both,
+      1s linear both;
+    animation-name: pile-count, var(--flight-phone);
     animation-timeline: scroll(root);
-    animation-range: var(--hoy) calc(var(--hoy) + 1800px);
+    animation-range: var(--count);
 
-    & + .pile-flight {
-      animation-name: pile-flight-2;
-    }
-    & + .pile-flight + .pile-flight {
-      animation-name: pile-flight-3;
+    &:nth-last-child(-n + 2) {
+      display: none;
     }
   }
 }

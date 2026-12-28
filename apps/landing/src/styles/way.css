@@ -253,30 +253,48 @@
       9999px - var(--ink-2) + var(--left-to-come) * var(--stop-gap) - var(--behind) *
         (var(--ink-3) - var(--ink-2))
     );
-    animation-fill-mode: backwards;
-    animation-range: calc(var(--hoy) - 60vh) var(--hoy);
+    animation:
+      pile-count 1s step-end both,
+      ink-1 1s linear backwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--count),
+      calc(var(--hoy) - 60vh) var(--hoy);
   }
   @variant journey-phone {
     stroke-dashoffset: calc(
       9999px - var(--ink-2) + var(--left-to-come) * var(--stop-gap) - var(--behind) *
         (var(--ink-3) - var(--ink-2))
     );
-    animation-fill-mode: backwards;
-    animation-range: 40lvh var(--hoy);
+    animation:
+      pile-count 1s step-end both,
+      ink-1 1s linear backwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--count),
+      40lvh var(--hoy);
   }
 }
 .way-pile .way-ink-out {
   @variant journey-wide {
     stroke-dashoffset: calc(9999px - var(--ink-1) + min(20, 39 - var(--sheets)) * var(--stop-gap));
-    animation-name: ink-2;
-    animation-fill-mode: forwards;
-    animation-range: calc(var(--app) - 100vh - 200px) calc(var(--app) - 55vh);
+    animation:
+      pile-count 1s step-end both,
+      ink-2 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--count),
+      calc(var(--app) - 100vh - 200px) calc(var(--app) - 55vh);
   }
   @variant journey-phone {
     stroke-dashoffset: calc(9999px - var(--ink-1) + min(20, 39 - var(--sheets)) * var(--stop-gap));
-    animation-name: ink-2;
-    animation-fill-mode: forwards;
-    animation-range: calc(var(--app) - 100lvh - 150px) calc(var(--app) - 20lvh);
+    animation:
+      pile-count 1s step-end both,
+      ink-2 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--count),
+      calc(var(--app) - 100lvh - 150px) calc(var(--app) - 20lvh);
   }
 }
 .way-stops {
@@ -295,6 +313,18 @@
   }
   @variant journey-phone {
     display: block;
+  }
+  & > path {
+    @variant journey-wide {
+      animation: pile-count 1s step-end both;
+      animation-timeline: scroll(root);
+      animation-range: var(--count);
+    }
+    @variant journey-phone {
+      animation: pile-count 1s step-end both;
+      animation-timeline: scroll(root);
+      animation-range: var(--count);
+    }
   }
   & > .way-stops-first {
     stroke-dashoffset: calc(var(--from) - max(0, 19 - var(--sheets)) * var(--gap));
