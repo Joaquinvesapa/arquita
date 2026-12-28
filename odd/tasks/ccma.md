@@ -19,9 +19,9 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
 - S3 Outputs. User: "2. Podamos elegir entre imprimir el PDF de la pagina o descargar el excel o ambas." The PDF is
   ARCA's «ÚLTIMA DEUDA CALCULADA» page printed (its «IMPRIMIR» runs `window.print()` on the same page) with all
   períodos shown.
-- S4 Excel layout. Requirement (meeting notes): "Judith Vesco solicitó que los reportes exportados a Excel desde el
+- S4 Excel layout. Requirement (meeting notes): "[accountant] solicitó que los reportes exportados a Excel desde el
   CCMA se organicen separando las columnas de debe y haber en función de los subconceptos, distinguiendo el capital
-  (subconcepto 19) de los intereses (subconcepto 51) (00:20:48). Joaquin Vesco Aparicio acordó estructurar las filas
+  (subconcepto 19) de los intereses (subconcepto 51) (00:20:48). [owner] acordó estructurar las filas
   de manera que se unifiquen los datos y faciliten la suma individual de capital o intereses mediante filtros
   (00:21:47)". User: "en lugar de tener varias filas para los deberes y haberes de un mismo concep, en realidad
   organicemos un a misma 'deuda' o mes en una sola linea y en la misma tenemos que tener la información del
@@ -76,14 +76,14 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
   que en lugar de tener varias filas para los deberes y haberes de un mismo concep, en realidad organicemos un a misma
   'deuda' o mes en una sola linea y en la misma tenemos que tener la información del deber/haber para cada concepto.
   Te paso las notas que tomo gemini sobre la reunion en la que tome los requerimientos que indica como se tiene que
-  armar el excel: \"Judith Vesco solicitó que los reportes exportados a Excel desde el CCMA se organicen separando
+  armar el excel: \"[accountant] solicitó que los reportes exportados a Excel desde el CCMA se organicen separando
   las columnas de debe y haber en función de los subconceptos, distinguiendo el capital (subconcepto 19) de los
-  intereses (subconcepto 51) (00:20:48). Joaquin Vesco Aparicio acordó estructurar las filas de manera que se
+  intereses (subconcepto 51) (00:20:48). [owner] acordó estructurar las filas de manera que se
   unifiquen los datos y faciliten la suma individual de capital o intereses mediante filtros (00:21:47)\". De igual
   manera quiero que: 1. Podamos setear un periodo para consultar del CCMA 2. Podamos elegir entre imprimir el PDF de
   la pagina o descargar el excel o ambas. 3. Tenemos que ponerle formato de numeros solamente como tiene el excel que
   armamos para los comprobantes, el tema de los decimales y la separacion de miles mas que nada. Vamos a hacer una
-  investigación exaustiva y testeo con el CUIT de Murias que tiene varios datos para tomar y vamos a armar bien el
+  investigación exaustiva y testeo con el CUIT de [test client] que tiene varios datos para tomar y vamos a armar bien el
   excel antes de diseñar la pantalla. Quiero que me muestres o me ejemplifiques como quedaria armado el excel"
 - L2 Evidence: live read-only recon on 2026-12-12 with a monotributista | autónomo client (memory `arca/ccma-recon`).
   01/2023–12/2026 → 48 períodos on one page (rango 48); 01/2018–12/2026 → 3 pages; 01/2005–12/2005 → totals 0.00 and
@@ -111,7 +111,7 @@ Worktree `../gestion-arca-ccma`, branch `feat/ccma`. Recon memory: `arca/ccma-re
   reads «Terminó con fallas» when a job is «Sin CCMA», h1 «CCMA» with the date in the breadcrumb. Selecting a client
   picks its own person (shared helper). Represented persons qualify when ARCA lists a service named «CCMA…»: confirm
   the exact name in T5 together with `CCMA_SERVICE_ID`. AGENTS.md and docs/deploy.md updated by the parent.
-- L10 User (live run): "Hubo un fallo y es que con murias no encontro deuda pero si hubo deudas cuando investigamos.
+- L10 User (live run): "Hubo un fallo y es que con [test client] no encontro deuda pero si hubo deudas cuando investigamos.
   Revisa la causa". Job FAILED with UNEXPECTED_PAGE «CCMA no mostró la última deuda calculada» (01/2026–12/2026).
   Live read-only replay: P04 omits `select#rango` when the range has ≤ 12 períodos (hidden `rango` only); the code
   detected P04 by that selector and always picked 48. Also «Elegir CUIT» lands on P02 and the code re-submitted it.
