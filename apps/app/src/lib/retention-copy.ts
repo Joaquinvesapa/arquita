@@ -24,3 +24,5 @@ export function filesDeletedCallout(operationId: string, onlySome = false): File
   const { someTitle, title, ...callout } = gestionMeta(operationId).filesDeleted;
   return { ...callout, title: onlySome ? someTitle : title };
 }
+
+// CI timing test, not to be merged.
