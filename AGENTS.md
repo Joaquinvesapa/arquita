@@ -197,6 +197,7 @@ Summary (full rules and required checks: [`CONTRIBUTING.md`](CONTRIBUTING.md)):
 2. Branch from an up-to-date `development` with a prefix from [Naming](#branches-and-code).
 3. Commit following [Commits](#commits).
 4. Open a PR to `development` with `Closes #<issue>`; the checks `pr-policy` and `ci` must pass.
+   `ci` runs only what the changed files need ([CI scopes](CONTRIBUTING.md#ci-scopes)).
 5. Squash merge. Releases go `development` → `main` with a merge commit and a `vX.Y.Z` tag;
    pushing the tag builds and publishes the images to GHCR and deploys them to production
    (`release.yml`, when the repository variable `AUTO_DEPLOY` is `true`). Releases and production

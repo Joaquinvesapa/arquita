@@ -190,6 +190,12 @@ describe("with git", () => {
     git(origin, "commit", "--quiet", "--message", "test");
   }
 
+  /** Commits what is staged, with docker/sub at a commit. @param {string} sha */
+  function commitSubmodule(sha) {
+    git(origin, "update-index", "--add", "--cacheinfo", `160000,${sha},docker/sub`);
+    git(origin, "commit", "--quiet", "--message", "test");
+  }
+
   /** Depth-1 checkout of a branch, as actions/checkout leaves it. @param {string} branch */
   function checkout(branch) {
     const dir = join(root, `checkout-${++checkouts}`);
@@ -236,6 +242,16 @@ describe("with git", () => {
     git(origin, "checkout", "--quiet", "-b", "moved", "development");
     renameSync(join(origin, "docker/tool.sh"), join(origin, "tool.sh"));
     commit({});
+    // A submodule that asks git to ignore its changes, and the same one at another commit.
+    git(origin, "checkout", "--quiet", "-b", "submodule", "development");
+    const ignored = '[submodule "sub"]\n\tpath = docker/sub\n\turl = ./sub\n\tignore = all\n';
+    writeFileSync(join(origin, ".gitmodules"), ignored);
+    git(origin, "add", ".gitmodules");
+    commitSubmodule("1".repeat(40));
+    git(origin, "checkout", "--quiet", "-b", "submodule-moved");
+    writeFileSync(join(origin, "README.md"), "c\n");
+    git(origin, "add", "README.md");
+    commitSubmodule("2".repeat(40));
   });
 
   after(() => rmSync(root, { recursive: true, force: true }));
@@ -251,6 +267,19 @@ describe("with git", () => {
   it("counts both places of a file that moves", () => {
     git(origin, "config", "diff.renames", "true");
     assert.deepEqual(changedFiles("development", "moved", origin), ["docker/tool.sh", "tool.sh"]);
+  });
+
+  it("counts a submodule that is added or moved, even if .gitmodules ignores it", () => {
+    git(origin, "checkout", "--quiet", "submodule-moved");
+    const added = changedFiles("development", "submodule", origin);
+    const moved = changedFiles("submodule", "submodule-moved", origin);
+    assert.deepEqual(
+      [added, moved].map((files) => ({ files, scope: scopeOf(files).scope })),
+      [
+        { files: [".gitmodules", "docker/sub"], scope: "full" },
+        { files: ["README.md", "docker/sub"], scope: "full" },
+      ],
+    );
   });
 
   it("decides from a depth-1 checkout, which does not have development", () => {

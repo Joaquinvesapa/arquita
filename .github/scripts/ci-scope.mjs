@@ -64,14 +64,24 @@ export function scopeOf(files) {
 
 /**
  * Files that differ between two commits. Without rename detection, a file that
- * moves counts in both places.
+ * moves counts in both places; a submodule counts even if .gitmodules ignores it.
  * @param {string} from
  * @param {string} to
  * @param {string} [cwd]
  * @returns {string[]}
  */
 export function changedFiles(from, to, cwd) {
-  const args = ["diff-tree", "-r", "-z", "--name-only", "--no-renames", from, to, "--"];
+  const args = [
+    "diff-tree",
+    "-r",
+    "-z",
+    "--name-only",
+    "--no-renames",
+    "--ignore-submodules=none",
+    from,
+    to,
+    "--",
+  ];
   return git(args, cwd).split("\0").filter(Boolean);
 }
 
