@@ -1,0 +1,257 @@
+/* Who it is: the mark with its name, what it does, and the two buttons. */
+.hero {
+  padding: 44px 0 90px;
+  text-align: center;
+
+  @variant lg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 68px;
+    padding: 150px 0 170px;
+    text-align: left;
+  }
+  @variant compact {
+    gap: 56px;
+  }
+
+  & h1 {
+    font-size: 64px;
+    line-height: 1;
+
+    @variant lg {
+      margin-left: -4px;
+      font-size: 104px;
+    }
+  }
+}
+/* Only the drawing: the box is as big as what is drawn, not as the square around it. */
+.hero-mark {
+  display: grid;
+  place-items: center;
+  width: 134px;
+  height: 116px;
+  margin: 0 auto 22px;
+  color: var(--primary);
+
+  @variant lg {
+    flex: none;
+    width: 273px;
+    height: 236px;
+    margin: 0;
+  }
+  & > svg {
+    --mark: 171px;
+    max-width: none;
+    margin: -26px -18.5px;
+
+    @variant lg {
+      --mark: 354px;
+      margin: -59px -40px;
+    }
+  }
+}
+.hero-lead {
+  max-width: 284px;
+  margin: 12px auto 24px;
+  color: var(--muted-foreground);
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: balance;
+
+  @variant lg {
+    max-width: 480px;
+    margin: 14px 0 32px;
+    font-size: 22px;
+  }
+}
+.hero .actions {
+  @variant lg {
+    justify-content: flex-start;
+  }
+}
+/* The line of a phone passes under the buttons. */
+.hero-hook {
+  position: relative;
+  height: 0;
+  margin-top: 46px;
+
+  @variant lg {
+    display: none;
+  }
+}
+
+/* The arrows: in a phone all of them are in one place, low and in the middle; in the wide layout
+   each one is under what it follows, pinned with its scene. */
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+.arrow {
+  @apply font-serif;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  color: var(--primary);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  & > i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  & .icon {
+    width: 20px;
+    height: 20px;
+  }
+  &:hover > i {
+    border-color: var(--input);
+    background: var(--accent);
+  }
+  &:focus-visible {
+    border-radius: 22px;
+    outline: 3px solid var(--primary);
+    outline-offset: 6px;
+  }
+  &.arrived .icon {
+    animation: nudge 1.3s 0.2s ease-in-out 2;
+  }
+
+  @variant journey-wide {
+    display: flex;
+    z-index: 5;
+    position: sticky;
+    top: var(--y);
+    align-self: start;
+    margin-block: var(--y) calc(100vh - var(--y) - 44px);
+    animation:
+      arrive 1s linear both,
+      depart 1s linear forwards;
+    animation-timeline: scroll(root);
+  }
+  @variant journey-phone {
+    display: flex;
+    position: fixed;
+    z-index: 5;
+    top: calc(100svh - 74px);
+    left: 50%;
+    gap: 12px;
+    height: 48px;
+    translate: -50% 0;
+    font-size: 17px;
+    animation:
+      arrive 1s linear both,
+      depart 1s linear forwards;
+    animation-timeline: scroll(root);
+
+    & > i {
+      background: var(--card);
+    }
+    & .icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+.arrow-inicio {
+  @variant journey-wide {
+    position: absolute;
+    top: calc(50vh + 219px);
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    animation-name: depart;
+    animation-fill-mode: forwards;
+    animation-range: 10vh 70vh;
+  }
+  @variant journey-tall {
+    top: calc(50vh + 418px);
+  }
+  @variant journey-phone {
+    animation-name: depart;
+    animation-fill-mode: forwards;
+    animation-range: 18lvh 38lvh;
+  }
+  &:not(.arrived) .icon {
+    @variant journey-wide {
+      animation: nudge 1.3s 1.2s ease-in-out 2;
+    }
+    @variant journey-phone {
+      animation: nudge 1.3s 1.2s ease-in-out 2;
+    }
+  }
+}
+
+.hero {
+  @variant journey-wide {
+    height: 100vh;
+    padding: 0 0 max(112px, 10vh);
+
+    & > :is(.hero-mark, .hero-text) {
+      animation: hide 1s linear forwards;
+      animation-timeline: scroll(root);
+      animation-range: 10vh 70vh;
+    }
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100lvh;
+    /* Centered in the screen with bars. */
+    padding: 0 0 calc(46px + 100lvh - 100svh);
+  }
+  @variant journey-tall {
+    gap: 88px;
+
+    & h1 {
+      font-size: 150px;
+    }
+    & .hero-mark {
+      width: 386px;
+      height: 334px;
+
+      & > svg {
+        --mark: 500px;
+        margin: -83px -57px;
+      }
+    }
+    & .hero-lead {
+      max-width: 640px;
+      margin: 22px 0 44px;
+      font-size: 30px;
+    }
+  }
+}
+.hero {
+  @variant journey-phone {
+    @media (min-height: 1080px) {
+      & h1 {
+        font-size: 76px;
+      }
+      & .hero-lead {
+        font-size: 20px;
+      }
+      & .hero-mark {
+        width: 174px;
+        height: 151px;
+        margin-bottom: 30px;
+
+        & > svg {
+          --mark: 222px;
+          margin: -34px -24px;
+        }
+      }
+    }
+  }
+}

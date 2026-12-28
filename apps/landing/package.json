@@ -7,6 +7,7 @@
     "dev": "next dev --port $(node ../../scripts/copy.mjs port landing)",
     "build": "next build",
     "start": "next start --port $(node ../../scripts/copy.mjs port landing)",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

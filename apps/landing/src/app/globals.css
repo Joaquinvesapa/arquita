@@ -1,3 +1,56 @@
 @import "@arquita/ui/globals.css";
+@import "../styles/base.css" layer(components);
+@import "../styles/stops.css" layer(components);
+@import "../styles/way.css" layer(components);
+@import "../styles/hero.css" layer(components);
+@import "../styles/pile.css" layer(components);
+@import "../styles/run.css" layer(components);
+@import "../styles/messages.css" layer(components);
+@import "../styles/keys.css" layer(components);
+@import "../styles/end.css" layer(components);
+@import "../styles/index.css" layer(components);
 
 @source "../";
+
+/*
+ * THE STILL PAGE AND THE JOURNEY
+ *
+ * Every scene is written first as a still page: complete, in the normal flow, with the phone
+ * first and the wide layout from `lg` (64rem). The journey is on top of it, and only where the
+ * browser can move things with the scroll, runs scripts, and the visitor did not ask for less
+ * motion. Low windows (a phone on its side) and very tall ones get the still page too.
+ *
+ * An animation that the scroll moves is written with a time (1s) that says nothing: without one the
+ * build writes 0s, and then it is over before it begins.
+ *
+ *   @variant journey-wide   from 64rem
+ *   @variant journey-phone  under 64rem
+ *   @variant journey-tall   a vertical monitor: the wide one, with everything bigger
+ */
+@custom-variant journey-wide {
+  @media (min-width: 64rem) and (min-height: 600px) and (max-height: 3000px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @slot;
+    }
+  }
+}
+@custom-variant journey-tall {
+  @media (min-width: 82.5rem) and (min-height: 1900px) and (max-height: 3000px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @slot;
+    }
+  }
+}
+@custom-variant journey-phone {
+  @media ((orientation: portrait) or (min-height: 640px)) and (max-width: 63.99rem) and (max-height: 3000px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @slot;
+    }
+  }
+}
+/* Between the phone and the width that the design was drawn for: laptops at 1280, tablets on their side. */
+@custom-variant compact {
+  @media (min-width: 64rem) and (max-width: 82.49rem) {
+    @slot;
+  }
+}

@@ -1,0 +1,199 @@
+/* How the claves are kept. */
+.keys {
+  padding: 44px 0 72px;
+
+  @variant lg {
+    padding: 0;
+  }
+}
+.keys-more {
+  margin-bottom: 64px;
+  color: var(--muted-foreground);
+  font-size: 17px;
+  text-align: center;
+
+  @variant lg {
+    height: 101px;
+    margin: 0;
+    padding-top: 0;
+    font-size: 19px;
+  }
+}
+.keys-stage {
+  @variant lg {
+    display: grid;
+    grid-template-columns: 620px 1fr;
+    gap: 80px;
+    align-items: center;
+    width: var(--total);
+    margin-left: var(--left);
+    padding: 128px 0;
+  }
+  @variant compact {
+    /* The line passes between the two, 20px after the center. */
+    grid-template-columns: calc(50vw - 44px) 1fr;
+    gap: 60px;
+  }
+}
+.keys-text {
+  width: 296px;
+  margin: 0 auto;
+
+  @variant lg {
+    width: auto;
+  }
+  & h2 {
+    font-size: 29px;
+    line-height: 1.14;
+
+    @variant lg {
+      font-size: 48px;
+      line-height: 1.12;
+    }
+    @variant compact {
+      font-size: 38px;
+    }
+  }
+  & p {
+    margin-top: 12px;
+    color: var(--muted-foreground);
+    font-size: 17px;
+    line-height: 25px;
+
+    @variant lg {
+      margin-top: 20px;
+      font-size: 19px;
+      line-height: 1.5;
+    }
+  }
+  & p + p {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 23px;
+
+    @variant lg {
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+}
+/* The line of a phone crosses between what it says and the example. */
+.keys-hook {
+  position: relative;
+  height: 84px;
+
+  @variant lg {
+    display: none;
+  }
+  & > .way {
+    top: 50%;
+  }
+}
+.cipher {
+  width: 296px;
+  margin: 0 auto;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+
+  @variant lg {
+    width: auto;
+    margin: 0;
+    padding: 28px 32px;
+    border-radius: 12px;
+  }
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    font-weight: 600;
+
+    @variant lg {
+      font-size: 13px;
+    }
+  }
+  & dd {
+    @apply font-mono;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+
+    @variant lg {
+      font-size: 22px;
+      line-height: 1.5;
+    }
+    @variant compact {
+      font-size: 20px;
+    }
+  }
+  & dd + dt {
+    margin-top: 10px;
+
+    @variant lg {
+      margin-top: 20px;
+    }
+  }
+}
+
+/* ===== The journey ===== */
+.keys {
+  @variant journey-wide {
+    z-index: 1;
+    margin-top: calc(-1 * max(0px, 50vh - var(--half)));
+  }
+  @variant journey-phone {
+    height: calc(100lvh + 110px);
+    padding: 0;
+  }
+}
+.keys-more {
+  @variant journey-wide {
+    height: 140px;
+    padding-top: 112px;
+  }
+  @variant journey-phone {
+    height: 90px;
+    margin: 0;
+    padding-top: 40px;
+  }
+}
+.keys-stage {
+  @variant journey-wide {
+    height: 500px;
+    padding: 0;
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    padding: 20px 0 56px;
+    container: stage / size;
+  }
+}
+/* In a phone every scene has its arrow; here the next one is already in view. */
+.arrow-claves {
+  @variant journey-wide {
+    display: none;
+  }
+  @variant journey-phone {
+    animation-range:
+      calc(var(--claves) - 14lvh) calc(var(--claves) - 4lvh),
+      calc(var(--claves) + 10lvh) calc(var(--claves) + 28lvh);
+  }
+}
+@container stage (max-height: 719px) {
+  .keys-hook {
+    height: 70px;
+  }
+}
+@container stage (min-height: 1080px) {
+  .keys-text h2 {
+    font-size: 33px;
+  }
+}

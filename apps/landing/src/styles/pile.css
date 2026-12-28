@@ -1,0 +1,597 @@
+/* One of forty: the pile, and the question that turns the 40 into one sheet. */
+/* It changes with the scroll in every frame of the count. It does not inherit, so each element that
+   uses it has the animation (pile-count, lib/pile-motion.ts) and the rest of the scene is not
+   computed again. */
+@property --sheets {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --shut {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+:root {
+  --sheet-w: 272px;
+  --sheet-h: 224px;
+  /* How much of each sheet is seen under the one before. */
+  --edge: 3px;
+  --pile-h: calc(var(--sheet-h) + 39 * var(--edge));
+
+  @variant lg {
+    --sheet-w: 780px;
+    --sheet-h: 286px;
+    --edge: 5px;
+  }
+  @variant compact {
+    --sheet-w: 720px;
+  }
+  @variant journey-tall {
+    --sheet-w: 1040px;
+    --sheet-h: 400px;
+    --edge: 9px;
+  }
+}
+
+.pile-scene {
+  padding: 44px 0 72px;
+
+  @variant lg {
+    padding: 64px 0 24px;
+  }
+}
+.pile-stage {
+  & > .way {
+    bottom: 170px;
+  }
+}
+.pile-title {
+  width: 296px;
+  margin: 0 auto 28px;
+  font-size: 31px;
+  line-height: 1.14;
+  text-align: center;
+
+  @variant lg {
+    width: auto;
+    margin-bottom: 44px;
+    font-size: 56px;
+    line-height: 1.08;
+  }
+  @variant compact {
+    font-size: 44px;
+  }
+}
+/* One block of paper: the front sheet holds the number, the others only show their lower edge. */
+.pile {
+  position: relative;
+  isolation: isolate;
+  width: var(--sheet-w);
+  height: var(--pile-h);
+  margin: 0 auto;
+}
+.pile-front {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sheet-h);
+  padding: 18px 14px 20px;
+
+  @variant lg {
+    padding: 26px 0 28px;
+  }
+  & .number {
+    @variant lg {
+      gap: 36px;
+      font-size: 168px;
+    }
+  }
+}
+.pile-digits b {
+  display: block;
+  height: 0.9em;
+  font-weight: 500;
+  text-align: right;
+
+  & ~ b {
+    display: none;
+  }
+}
+.pile-line {
+  display: grid;
+
+  & > span {
+    grid-area: 1 / 1;
+  }
+  & > span ~ span {
+    opacity: 0;
+
+    @variant max-lg {
+      display: none;
+    }
+  }
+}
+.pile-sheets {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  & > i {
+    position: absolute;
+    /* Only the lower part of each one: with the scroll they come out from behind the front. */
+    top: calc(var(--n) * var(--edge) + var(--sheet-h) - 36px);
+    right: 0;
+    left: 0;
+    z-index: calc(0 - var(--n));
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--card);
+  }
+}
+.pile-flight {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: var(--sheet-h);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+/* In the still page it is the next sheet; in the journey it is written on the pile. */
+.question {
+  padding-top: 134px;
+
+  @variant lg {
+    padding-top: 168px;
+  }
+}
+.question-sheet {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: var(--sheet-w);
+  margin: 0 auto;
+  padding: 22px 14px;
+  border: 1px solid var(--input);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+
+  @variant lg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--sheet-h);
+    padding: 30px 0 32px;
+  }
+  & h2 {
+    font-size: 29px;
+    line-height: 1.12;
+
+    @variant lg {
+      font-size: 52px;
+      line-height: 1.08;
+    }
+  }
+  & p {
+    color: var(--muted-foreground);
+    font-size: 16px;
+    line-height: 22px;
+
+    @variant lg {
+      max-width: 620px;
+      font-size: 17px;
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+  }
+}
+
+/* ===== The journey ===== */
+@keyframes pile-shut {
+  to {
+    --shut: 1;
+  }
+}
+@keyframes pile-title-leaves {
+  60%,
+  100% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(-60px);
+  }
+}
+/* Half of the edges still to come: keeps the block in the center while it grows. */
+@keyframes pile-lift {
+  0%,
+  7.8% {
+    transform: translateY(calc(19.5 * var(--edge)));
+  }
+  25.4% {
+    transform: translateY(calc(18 * var(--edge)));
+  }
+  39.7% {
+    transform: translateY(calc(16.5 * var(--edge)));
+  }
+  53.7% {
+    transform: translateY(calc(14.5 * var(--edge)));
+  }
+  65.2% {
+    transform: translateY(calc(12 * var(--edge)));
+  }
+  72.4% {
+    transform: translateY(calc(9.5 * var(--edge)));
+  }
+  83.6% {
+    transform: translateY(calc(4.5 * var(--edge)));
+  }
+  95.9%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes pile-settle {
+  to {
+    translate: 0 calc(19.5 * var(--edge));
+  }
+}
+@keyframes sheet-arrives {
+  0% {
+    opacity: 0;
+    transform: translateY(130px);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+/* While the number has one digit it goes a little to the left, to be in the center. */
+@keyframes number-centers {
+  0%,
+  46.4% {
+    transform: translateX(-0.265em);
+    animation-timing-function: ease-in-out;
+  }
+  50.64%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes line-usual {
+  0%,
+  25.4% {
+    opacity: 1;
+  }
+  26.6%,
+  43% {
+    opacity: 0;
+  }
+  44.2%,
+  53% {
+    opacity: 1;
+  }
+  54.2%,
+  65% {
+    opacity: 0;
+  }
+  66.2%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes line-key {
+  0%,
+  26.6% {
+    opacity: 0;
+  }
+  27.8%,
+  41.8% {
+    opacity: 1;
+  }
+  43%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes line-period {
+  0%,
+  54.2% {
+    opacity: 0;
+  }
+  55.4%,
+  63.8% {
+    opacity: 1;
+  }
+  65%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.pile-scene {
+  @variant journey-wide {
+    height: calc(100vh + 3560px);
+    padding: 0;
+    --count: var(--hoy) calc(var(--hoy) + 2700px);
+    animation: pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--hoy) + 2720px) calc(var(--hoy) + 3060px);
+  }
+  @variant journey-phone {
+    height: calc(100lvh + 2300px);
+    padding: 0;
+    --count: var(--hoy) calc(var(--hoy) + 1800px);
+    animation: pile-shut 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--hoy) + 1820px) calc(var(--hoy) + 2040px);
+  }
+}
+.pile-stage {
+  @variant journey-wide {
+    /* So the pile leaves with its piece of the way. */
+    padding-bottom: calc(50vh - var(--pile-h) / 2);
+  }
+  @variant journey-phone {
+    container: stage / size;
+
+    & > .way {
+      top: 50svh;
+      bottom: auto;
+    }
+  }
+}
+.pile-title {
+  @variant journey-wide {
+    margin: 0;
+    padding: calc(50vh - 195px) 0 44px;
+  }
+  @variant journey-tall {
+    padding: calc(50vh - 268px) 0 64px;
+    font-size: 60px;
+  }
+  @variant journey-phone {
+    position: absolute;
+    right: 0;
+    bottom: calc(50svh + 134px);
+    left: 0;
+    margin: 0 auto;
+    animation: pile-title-leaves 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--hoy) + 30px) calc(var(--hoy) + 230px);
+  }
+}
+.pile {
+  @variant journey-wide {
+    position: sticky;
+    top: calc(50vh - var(--pile-h) / 2);
+    margin-top: calc(-19.5 * var(--edge));
+    animation:
+      pile-lift 1s linear both,
+      pile-settle 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--hoy) calc(var(--hoy) + 2700px),
+      calc(var(--hoy) + 2720px) calc(var(--hoy) + 3060px);
+  }
+  @variant journey-phone {
+    position: absolute;
+    top: round(calc(50svh - var(--pile-h) / 2), 1px);
+    left: calc(50% - var(--sheet-w) / 2);
+    transform: translateY(
+      round(calc((39 - var(--sheets) * (1 - var(--shut))) * var(--edge) / 2), 1px)
+    );
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
+}
+.pile-front > * {
+  @variant journey-wide {
+    animation: hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--hoy) + 2960px) calc(var(--hoy) + 3040px);
+  }
+  @variant journey-phone {
+    animation: hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--hoy) + 1960px) calc(var(--hoy) + 2030px);
+  }
+}
+.pile-digits {
+  @variant journey-wide {
+    transform: translateY(calc(var(--sheets) * -2.5%));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+
+    & > b ~ b {
+      display: block;
+    }
+  }
+  @variant journey-phone {
+    transform: translateY(calc(var(--sheets) * -2.5%));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+
+    & > b ~ b {
+      display: block;
+    }
+  }
+}
+.pile-front .number {
+  @variant journey-wide {
+    animation:
+      number-centers 1s linear both,
+      hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range:
+      var(--hoy) calc(var(--hoy) + 2700px),
+      calc(var(--hoy) + 2960px) calc(var(--hoy) + 3040px);
+  }
+}
+.pile-line > span {
+  @variant journey-wide {
+    animation: line-usual 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--hoy) calc(var(--hoy) + 2700px);
+
+    &.pile-line-key {
+      animation-name: line-key;
+    }
+    &.pile-line-period {
+      animation-name: line-period;
+    }
+  }
+}
+/* All the edges are there, behind the front sheet: moving them by one is adding one. */
+.pile-sheets {
+  will-change: transform;
+
+  @variant journey-wide {
+    transform: translateY(calc((var(--sheets) - 39) * var(--edge)));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
+  @variant journey-phone {
+    transform: translateY(calc((var(--sheets) * (1 - var(--shut)) - 39) * var(--edge)));
+    animation: pile-count 1s step-end both;
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
+  /* In the wide journey the block closes like a fan; in a phone it goes in behind the front. */
+  & > i {
+    @variant journey-wide {
+      translate: 0 calc(var(--n) * var(--edge) * var(--shut) * -1);
+    }
+  }
+}
+.pile-flight {
+  /* The next one to arrive is over the ones that come after it. */
+  z-index: calc(-2 - mod(var(--turn) - var(--sheets), 5));
+
+  @variant journey-wide {
+    display: block;
+    animation:
+      pile-count 1s step-end both,
+      1s linear both;
+    animation-name: pile-count, var(--flight);
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+  }
+  @variant journey-phone {
+    display: block;
+    animation:
+      pile-count 1s step-end both,
+      1s linear both;
+    animation-name: pile-count, var(--flight-phone);
+    animation-timeline: scroll(root);
+    animation-range: var(--count);
+
+    &:nth-last-child(-n + 2) {
+      display: none;
+    }
+  }
+}
+.question {
+  @variant journey-wide {
+    display: grid;
+    place-content: center;
+    padding: 0;
+    pointer-events: none;
+  }
+  @variant journey-phone {
+    display: grid;
+    place-content: center;
+    padding: 0;
+    pointer-events: none;
+  }
+}
+.question-sheet {
+  @variant journey-wide {
+    padding: 26px 0 28px;
+    border-color: transparent;
+    background: none;
+  }
+  @variant journey-phone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--sheet-h);
+    padding: 20px 14px 25px;
+    border: 0;
+    background: none;
+  }
+  & > * {
+    @variant journey-wide {
+      pointer-events: auto;
+      animation: arrive 1s linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--hoy) + 3130px) calc(var(--hoy) + 3230px);
+    }
+    @variant journey-phone {
+      pointer-events: auto;
+      animation: arrive 1s linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--hoy) + 2080px) calc(var(--hoy) + 2160px);
+    }
+  }
+  & > h2 {
+    @variant journey-wide {
+      animation-range: calc(var(--hoy) + 3035px) calc(var(--hoy) + 3120px);
+    }
+    @variant journey-phone {
+      animation-range: calc(var(--hoy) + 2025px) calc(var(--hoy) + 2090px);
+    }
+  }
+}
+.arrow-hoy {
+  @variant journey-wide {
+    --y: calc(50vh + var(--sheet-h) - 47px);
+    justify-self: center;
+    animation-name: depart;
+    animation-fill-mode: forwards;
+    animation-range: calc(var(--hoy) + 30px) calc(var(--hoy) + 130px);
+  }
+  @variant journey-phone {
+    animation-range:
+      calc(var(--hoy) - 20lvh) calc(var(--hoy) - 6lvh),
+      calc(var(--hoy) + 1790px) calc(var(--hoy) + 1850px);
+  }
+}
+
+@container stage (min-height: 1080px) {
+  .pile-title {
+    font-size: 35px;
+  }
+}
+.pile-front,
+.question-sheet {
+  @variant journey-tall {
+    padding: 36px 0 40px;
+  }
+}
+.pile-front .number {
+  @variant journey-tall {
+    font-size: 240px;
+  }
+}
+.question-sheet {
+  @variant journey-tall {
+    & h2 {
+      font-size: 66px;
+    }
+    & p {
+      max-width: 800px;
+      font-size: 24px;
+    }
+  }
+}

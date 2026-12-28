@@ -1,0 +1,144 @@
+/*
+ * WHERE THE LINKS ARRIVE, and the one table of how a trip goes. In the journey a stop is a point of
+ * the scroll inside a pinned scene, in px from the top of its section:
+ *   top     where it is
+ *   --trip  how long a trip to it takes
+ *   --lead  how long before it the index says that its section is the current one
+ * The script of the trips (lib/traveler.ts) reads all of this from here.
+ */
+@property --trip {
+  syntax: "<time>";
+  inherits: false;
+  initial-value: 0s;
+}
+@property --lead {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  @variant journey-wide {
+    --journey: 1;
+    /* Where each scene begins, in px of scroll of the page. */
+    --hoy: 100vh;
+    --app: calc(200vh + 3560px);
+  }
+  @variant journey-phone {
+    --journey: 1;
+    --hoy: 100lvh;
+    --app: calc(200lvh + 2300px);
+    --chats: calc(300lvh + 4260px);
+    --claves: calc(400lvh + 6870px);
+    --final: calc(500lvh + 6870px);
+  }
+}
+
+.stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  outline: none;
+}
+#inicio {
+  --trip: 2.6s;
+}
+#hoy {
+  --lead: 50vh;
+  --trip: 2s;
+
+  @variant max-lg {
+    --trip: 1.8s;
+  }
+}
+#vez {
+  --lead: 300px;
+  --trip: 3.4s;
+
+  @variant journey-wide {
+    top: 3300px;
+  }
+  @variant journey-phone {
+    top: 2200px;
+    --trip: 3.2s;
+  }
+}
+/* Only the launch passes by here: it gets to the app first, and then the 40 run. Its --trip is
+   the whole way to #gestion. */
+#app {
+  --trip: 4.2s;
+
+  @variant max-lg {
+    --trip: 4s;
+  }
+}
+#gestion {
+  --lead: calc(2540px + 45vh);
+  --trip: 3.4s;
+
+  @variant lg {
+    top: 124px;
+  }
+  @variant journey-wide {
+    top: 2540px;
+  }
+  @variant journey-phone {
+    top: 1680px;
+  }
+}
+#chat-1 {
+  --lead: 920px;
+  --trip: 3.4s;
+
+  @variant journey-wide {
+    top: 4560px;
+  }
+  @variant journey-phone {
+    top: 785px;
+    --trip: 3s;
+  }
+}
+#chat-2 {
+  --lead: 810px;
+  --trip: 2.2s;
+
+  @variant journey-wide {
+    top: 5510px;
+  }
+  @variant journey-phone {
+    top: 1595px;
+  }
+}
+#chat-3 {
+  --lead: 810px;
+  --trip: 2.2s;
+
+  @variant journey-wide {
+    top: 6460px;
+  }
+  @variant journey-phone {
+    top: 2405px;
+  }
+}
+#claves {
+  --lead: calc(390px + 15vh);
+  --trip: 2s;
+
+  @variant journey-wide {
+    top: calc(390px - 50vh);
+  }
+  @variant journey-phone {
+    top: 110px;
+    --trip: 1.9s;
+  }
+}
+#final {
+  --lead: calc(125px + 25vh);
+  --trip: 2s;
+
+  @variant max-lg {
+    --trip: 1.9s;
+  }
+}

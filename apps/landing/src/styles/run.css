@@ -1,0 +1,1047 @@
+/* The 40 run inside the app. */
+:root {
+  --row: 58px;
+
+  @variant lg {
+    --row: 52px;
+    --col-name: 232px;
+    --col-state: 160px;
+  }
+  @media (min-width: 64rem) and (max-width: 74rem) {
+    --col-name: 222px;
+    --col-state: 134px;
+  }
+}
+.run {
+  padding: 56px 0 72px;
+
+  @variant lg {
+    padding: 0;
+  }
+}
+.run-stage {
+  & > .way {
+    bottom: 320px;
+  }
+  @variant lg {
+    display: grid;
+    grid-template-columns:
+      calc(var(--chat) + var(--gap) - var(--window-side) - 61px)
+      calc(var(--answer) + var(--window-side) + 41px);
+    gap: 40px;
+    align-items: start;
+    padding: 164px 0 0 var(--left);
+  }
+}
+.captions {
+  width: 296px;
+  margin: 0 auto;
+
+  @variant lg {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: auto;
+    margin: 0;
+    padding-top: 36px;
+  }
+  & > div {
+    margin-bottom: 24px;
+
+    @variant lg {
+      margin: 0;
+    }
+  }
+  & h2 {
+    font-size: 26px;
+    line-height: 30px;
+
+    @variant lg {
+      font-size: 28px;
+      line-height: 1.18;
+    }
+    @media (min-width: 87.5rem) {
+      font-size: 31px;
+    }
+  }
+  & p {
+    margin-top: 6px;
+    color: var(--muted-foreground);
+    font-size: 17px;
+    line-height: 25px;
+
+    @variant lg {
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+  }
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  height: 640px;
+  margin: 36px auto 0;
+  overflow: clip;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card);
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: var(--window-side) minmax(0, 1fr);
+    width: auto;
+    max-width: none;
+    height: 880px;
+    margin: 0;
+    border-radius: 14px;
+    background: var(--background);
+    box-shadow: 0 24px 60px -36px #241f4a66;
+  }
+  @variant compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.window-side {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+
+  @variant lg {
+    display: flex;
+  }
+  @variant compact {
+    display: none;
+  }
+  & > span:not(.brand) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  & > .brand {
+    padding: 0 6px 16px;
+    font-size: 17px;
+  }
+  & .stamp {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  & > .window-side-on {
+    background: var(--accent);
+    font-weight: 600;
+  }
+  & > .window-side-off {
+    color: var(--input);
+  }
+  & small {
+    padding: 18px 10px 6px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  & em {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}
+.window-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+
+  @variant lg {
+    display: none;
+  }
+}
+.window-menu {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-weight: 500;
+}
+.window-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-weight: 600;
+
+  & > i {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 12px;
+  }
+}
+.window-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 14px;
+
+  @variant lg {
+    padding: 20px 19px 0 20px;
+  }
+}
+.window-crumb {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 19.5px;
+
+  @variant lg {
+    display: block;
+  }
+}
+.window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: 8px;
+    margin: 10px 0 14px;
+    padding: 0;
+  }
+  & > b {
+    @apply font-serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+
+    @variant lg {
+      grid-column: 1 / 3;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+  }
+  & .pill {
+    justify-self: end;
+
+    @variant lg {
+      justify-self: start;
+    }
+  }
+}
+.window-launched {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+    grid-row: 2;
+  }
+}
+.window-title .overlap {
+  @variant lg {
+    grid-row: 2;
+  }
+}
+.window-again {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  justify-self: end;
+  align-self: end;
+}
+.window-summary {
+  padding: 8px 16px 12px;
+
+  @variant lg {
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+}
+.window-facts {
+  display: none;
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.7fr 1fr;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (min-width: 64rem) and (max-width: 74rem) {
+    grid-template-columns: 1.6fr 0.6fr 1fr;
+
+    & > :nth-child(2) {
+      display: none;
+    }
+  }
+  & b {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+.progress {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+
+  @variant lg {
+    margin-bottom: 8px;
+    font-size: 20px;
+    line-height: 30px;
+  }
+  & > small {
+    display: none;
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    @variant lg {
+      display: block;
+    }
+  }
+}
+.progress-count {
+  min-width: 2ch;
+  height: 1lh;
+  overflow: clip;
+  text-align: right;
+
+  & > span,
+  & i {
+    display: block;
+  }
+  & i {
+    height: 1lh;
+  }
+  & i:not(:last-child) {
+    display: none;
+  }
+}
+.progress-bar {
+  position: relative;
+  height: 10px;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--secondary);
+
+  & > i {
+    position: absolute;
+    inset: 0;
+    background: var(--status-success);
+    transform-origin: 0 0;
+  }
+}
+.window-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 14px;
+
+  @variant lg {
+    margin-top: 14px;
+    padding: 0;
+  }
+}
+.chip {
+  display: none;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+  }
+}
+.chip-on {
+  border-color: var(--primary);
+  background: var(--accent);
+  font-weight: 600;
+}
+.window-files {
+  display: none;
+  margin-right: 6px;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+  }
+}
+.window-zip {
+  flex: 1;
+
+  @variant lg {
+    flex: none;
+  }
+}
+
+/* A row, in the list of the app and at the head of the file of a chat. */
+.row {
+  height: var(--row);
+  border-bottom: 1px solid var(--border);
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: var(--col-name) var(--col-state) 1fr;
+    align-items: center;
+    padding: 0 18px;
+  }
+}
+.row-head {
+  display: none;
+
+  @variant lg {
+    display: grid;
+    flex: none;
+    height: 36px;
+    border: 0;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+.person {
+  display: block;
+  min-width: 0;
+
+  & > b {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 21px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @variant lg {
+      overflow: visible;
+      font-size: 14px;
+      line-height: 18px;
+    }
+  }
+  & > span {
+    @apply font-mono;
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+
+    @variant lg {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}
+.receipts {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: flex;
+    gap: 16px;
+  }
+  & > span {
+    min-width: 120px;
+    margin-right: -4px;
+    text-align: right;
+  }
+  & > em {
+    color: var(--primary);
+    font-weight: 500;
+
+    @media (min-width: 64rem) and (max-width: 76rem) {
+      display: none;
+    }
+  }
+}
+.window-table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+
+  @variant lg {
+    position: relative;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px 4px 0 0;
+    background: var(--card);
+  }
+}
+.window-rows {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  container-type: size;
+}
+/* The end of the list. In a phone, the row of the client who writes first stays in view. */
+.rows {
+  position: relative;
+  height: calc(40 * var(--row));
+  overflow: clip;
+  transform: translateY(max(-34 * var(--row), 100cqh - 40 * var(--row)));
+
+  @variant lg {
+    transform: translateY(min(0px, 100cqh - 40 * var(--row)));
+  }
+  & > .row {
+    @variant max-lg {
+      padding: 9px 116px 0 16px;
+
+      & .person > span {
+        line-height: 24px;
+      }
+    }
+  }
+}
+.states {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 112px;
+  height: 100%;
+  overflow: clip;
+
+  @variant lg {
+    left: calc(18px + var(--col-name));
+    width: auto;
+  }
+  &.states-queued > span,
+  & > div > span {
+    display: grid;
+    align-items: start;
+    justify-items: end;
+    height: var(--row);
+    padding: 17px 14px 0 0;
+    /* It covers the state under it, and leaves the line of the row. */
+    background: linear-gradient(var(--card), var(--card)) 0 0 / 100% calc(100% - 1px) no-repeat
+      var(--border);
+
+    @variant lg {
+      grid-template-columns: var(--col-state) 1fr;
+      align-items: center;
+      justify-items: start;
+      padding: 0 18px 0 0;
+    }
+  }
+}
+.states-queued {
+  visibility: hidden;
+}
+.states-running {
+  display: none;
+  width: 140px;
+  height: calc(2 * var(--row));
+
+  @variant lg {
+    width: auto;
+  }
+  & .pill::after {
+    content: "Descargando";
+
+    @variant lg {
+      content: "Ingresando a ARCA";
+    }
+  }
+  & span:nth-child(2n + 3) .pill::after {
+    content: "Descargando";
+  }
+}
+/* The row of the client who writes first: in a phone it is marked; in the wide layout it leaves the
+   list, because it opens into her file. */
+.rows-hers {
+  position: absolute;
+  top: calc(35 * var(--row) + 2px);
+  right: 4px;
+  left: 4px;
+  height: calc(var(--row) - 5px);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  opacity: 0;
+
+  @variant lg {
+    top: calc(35 * var(--row));
+    right: 0;
+    left: 0;
+    height: calc(var(--row) - 1px);
+    border: 0;
+    border-radius: 0;
+    background: var(--card);
+  }
+}
+.run-before {
+  opacity: 0;
+}
+
+/* ===== The journey =====
+   px of scroll from --app, where the scene is pinned.
+   wide   212-2292 the 40 run, 52 each · 2300-2700 all ready · 2702-2890 the app goes and her row
+          stays · 2830-3490 it goes up and opens (messages.css)
+   phone  130-1490 the 40 run, 34 each · 1500-1700 all ready · 1740-1960 and hers, in the list */
+@keyframes rows-scroll {
+  from {
+    transform: none;
+  }
+}
+@keyframes count-up {
+  to {
+    transform: translateY(calc(-100% * 40 / 41));
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes down-the-rows {
+  to {
+    transform: translateY(calc(40 * var(--row)));
+  }
+}
+@keyframes up-the-rows {
+  to {
+    transform: translateY(calc(-40 * var(--row)));
+  }
+}
+@keyframes from-above-the-rows {
+  from {
+    transform: translateY(calc(-40 * var(--row)));
+  }
+}
+@keyframes from-below-the-rows {
+  from {
+    transform: translateY(calc(40 * var(--row)));
+  }
+}
+
+:root {
+  @variant journey-wide {
+    --run-from: calc(var(--app) + 212px);
+    --run-to: calc(var(--app) + 2292px);
+  }
+  @variant journey-phone {
+    --run-from: calc(var(--app) + 130px);
+    --run-to: calc(var(--app) + 1490px);
+  }
+}
+.story {
+  @variant journey-wide {
+    /* --under: the free space under the chats, through which the next section comes up. */
+    --under: max(0px, 50vh - var(--half));
+    height: calc(100vh + 6560px + var(--under));
+  }
+}
+.run {
+  @variant journey-phone {
+    height: calc(100lvh + 1960px);
+    padding: 0;
+  }
+}
+.run-stage {
+  @variant journey-wide {
+    align-items: center;
+    overflow: clip;
+    padding: 0 0 0 var(--left);
+  }
+  @variant journey-phone {
+    --top: 22px;
+    --window: 148px;
+    container: stage / size;
+
+    & > .way {
+      top: 50svh;
+      bottom: auto;
+    }
+  }
+}
+.captions {
+  @variant journey-wide {
+    display: grid;
+    gap: 0;
+    padding: 0;
+  }
+  @variant journey-phone {
+    position: absolute;
+    top: var(--top);
+    left: calc(50% - 148px);
+  }
+  & > div {
+    @variant journey-wide {
+      grid-area: 1 / 1;
+      align-self: center;
+      animation:
+        show 1s linear both,
+        hide 1s linear forwards;
+      animation-timeline: scroll(root);
+    }
+    @variant journey-phone {
+      position: absolute;
+      inset: 0 0 auto;
+      margin: 0;
+      animation:
+        show 1s linear both,
+        hide 1s linear forwards;
+      animation-timeline: scroll(root);
+    }
+    &:nth-child(1) {
+      @variant journey-wide {
+        animation-name: none, hide;
+        animation-range:
+          normal,
+          calc(var(--app) + 300px) calc(var(--app) + 380px);
+      }
+      @variant journey-phone {
+        animation-name: none, hide;
+        animation-range:
+          normal,
+          calc(var(--app) + 240px) calc(var(--app) + 300px);
+      }
+    }
+    &:nth-child(2) {
+      @variant journey-wide {
+        animation-range:
+          calc(var(--app) + 390px) calc(var(--app) + 470px),
+          calc(var(--app) + 1240px) calc(var(--app) + 1320px);
+      }
+      @variant journey-phone {
+        animation-range:
+          calc(var(--app) + 300px) calc(var(--app) + 360px),
+          calc(var(--app) + 820px) calc(var(--app) + 880px);
+      }
+    }
+    &:nth-child(3) {
+      @variant journey-wide {
+        animation-range:
+          calc(var(--app) + 1330px) calc(var(--app) + 1410px),
+          calc(var(--app) + 2200px) calc(var(--app) + 2280px);
+      }
+      @variant journey-phone {
+        animation-range:
+          calc(var(--app) + 880px) calc(var(--app) + 940px),
+          calc(var(--app) + 1420px) calc(var(--app) + 1480px);
+      }
+    }
+    &:nth-child(4) {
+      @variant journey-wide {
+        animation-range:
+          calc(var(--app) + 2300px) calc(var(--app) + 2380px),
+          calc(var(--app) + 2720px) calc(var(--app) + 2800px);
+      }
+      @variant journey-phone {
+        animation-range:
+          calc(var(--app) + 1490px) calc(var(--app) + 1550px),
+          calc(var(--app) + 1730px) calc(var(--app) + 1780px);
+      }
+    }
+    &:nth-child(5) {
+      @variant journey-wide {
+        animation-range:
+          calc(var(--app) + 2900px) calc(var(--app) + 2980px),
+          calc(var(--app) + 3590px) calc(var(--app) + 3670px);
+      }
+      @variant journey-tall {
+        position: relative;
+        top: -560px;
+      }
+      @variant journey-phone {
+        animation-name: show, none;
+        animation-range:
+          calc(var(--app) + 1780px) calc(var(--app) + 1830px),
+          normal;
+      }
+    }
+  }
+}
+.arrow-gestion {
+  @variant journey-wide {
+    --y: calc(50vh + 100px);
+    margin-left: var(--left);
+    animation-range:
+      calc(var(--app) + 2430px) calc(var(--app) + 2510px),
+      calc(var(--app) + 2702px) calc(var(--app) + 2760px);
+  }
+  @variant journey-tall {
+    --y: calc(50vh + 114px);
+    font-size: 21px;
+  }
+  @variant journey-phone {
+    animation-range:
+      calc(var(--app) + 1590px) calc(var(--app) + 1650px),
+      calc(var(--app) + 1960px) calc(var(--app) + 1960px + 12lvh);
+  }
+}
+
+.window {
+  @variant journey-wide {
+    height: var(--window-h);
+    animation: hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 2702px) calc(var(--app) + 2890px);
+  }
+  @variant journey-phone {
+    position: absolute;
+    top: var(--window);
+    right: 0;
+    left: 0;
+    height: calc(100svh - 92px - var(--window));
+    margin: 0 auto;
+  }
+}
+:root {
+  @variant journey-wide {
+    --window-h: min(100vh - 56px, 1240px);
+  }
+  @variant journey-tall {
+    --window-h: min(100vh - 160px, 2400px);
+  }
+}
+.rows {
+  @variant journey-wide {
+    animation: rows-scroll 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 300px) calc(var(--app) + 2140px);
+  }
+  @variant journey-phone {
+    animation: rows-scroll 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 260px) calc(var(--app) + 1420px);
+  }
+}
+.progress-count {
+  & i:not(:last-child) {
+    @variant journey-wide {
+      display: block;
+    }
+    @variant journey-phone {
+      display: block;
+    }
+  }
+  & > span {
+    @variant journey-wide {
+      animation: count-up 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+    @variant journey-phone {
+      animation: count-up 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+  }
+}
+.progress-bar > i:first-child {
+  @variant journey-wide {
+    background: var(--primary);
+    animation: fill 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-from) var(--run-to);
+  }
+  @variant journey-phone {
+    background: var(--primary);
+    animation: fill 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-from) var(--run-to);
+  }
+}
+.run-before {
+  @variant journey-wide {
+    opacity: 1;
+    animation: hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-to) calc(var(--run-to) + 18px);
+  }
+  @variant journey-phone {
+    opacity: 1;
+    animation: hide 1s linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-to) calc(var(--run-to) + 18px);
+  }
+}
+.run-after {
+  @variant journey-wide {
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--run-to) + 18px) calc(var(--run-to) + 38px);
+  }
+  @variant journey-phone {
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--run-to) + 10px) calc(var(--run-to) + 40px);
+  }
+}
+/* The columns of states. The one that moves is a window, and what is inside goes the other way: the
+   words stay with their row, and what changes is which ones are seen. */
+.states-queued {
+  @variant journey-wide {
+    visibility: visible;
+  }
+  @variant journey-phone {
+    visibility: visible;
+  }
+}
+.states-running {
+  @variant journey-wide {
+    display: block;
+    animation:
+      show 1s step-end both,
+      down-the-rows 1s steps(40) both;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--run-from) - 52px) calc(var(--run-from) - 51px),
+      var(--run-from) var(--run-to);
+  }
+  @variant journey-phone {
+    display: block;
+    animation:
+      show 1s step-end both,
+      down-the-rows 1s steps(40) both;
+    animation-timeline: scroll(root);
+    animation-range:
+      calc(var(--run-from) - 40px) calc(var(--run-from) - 39px),
+      var(--run-from) var(--run-to);
+  }
+  & > div {
+    @variant journey-wide {
+      animation: up-the-rows 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+    @variant journey-phone {
+      animation: up-the-rows 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+  }
+}
+.states-ready {
+  @variant journey-wide {
+    animation: from-above-the-rows 1s steps(40) both;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-from) var(--run-to);
+  }
+  @variant journey-phone {
+    animation: from-above-the-rows 1s steps(40) both;
+    animation-timeline: scroll(root);
+    animation-range: var(--run-from) var(--run-to);
+  }
+  & > div {
+    @variant journey-wide {
+      animation: from-below-the-rows 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+    @variant journey-phone {
+      animation: from-below-the-rows 1s steps(40) both;
+      animation-timeline: scroll(root);
+      animation-range: var(--run-from) var(--run-to);
+    }
+  }
+}
+.rows-hers {
+  @variant journey-wide {
+    opacity: 1;
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 2701px) calc(var(--app) + 2702px);
+  }
+  @variant journey-phone {
+    opacity: 1;
+    animation: show 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--app) + 1780px) calc(var(--app) + 1830px);
+  }
+}
+.captions {
+  @variant journey-tall {
+    & h2 {
+      font-size: 38px;
+    }
+    & p {
+      font-size: 19px;
+    }
+  }
+}
+
+/* A short phone: the bar of the app leaves its place to the list. A tall one has room above. */
+@container stage (max-height: 719px) {
+  .window-bar {
+    display: none;
+  }
+}
+@container stage (min-height: 800px) {
+  .captions,
+  .window {
+    --top: 34px;
+    --window: 172px;
+  }
+}
+@container stage (min-height: 1080px) {
+  .captions,
+  .window {
+    --top: 44px;
+    --window: 196px;
+  }
+}
