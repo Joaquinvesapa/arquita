@@ -155,6 +155,11 @@ Every doc is written for two readers at once, a human and an agent:
 6. **Updated with the change:** a PR that changes behavior, a command or a flow updates its
    docs in the same PR.
 
+Two project skills carry these rules: [`write-docs`](.agents/skills/write-docs/SKILL.md) (when docs
+are updated and how an audit reports what it finds) and
+[`natural-writing`](.agents/skills/natural-writing/SKILL.md) (writing rules for docs, PRs, issues
+and messages).
+
 | Doc                                              | Owns                                     |
 | ------------------------------------------------ | ---------------------------------------- |
 | [`README.md`](README.md)                         | setup, scripts, database, conventions    |
@@ -229,6 +234,7 @@ The owner's ideas and tasks are on a private Trello board: [Arquita](https://tre
   → **Listo** (done).
 - The owner and their orchestrator keep it up to date. Any other agent does not create, move or edit
   cards unless the user asks.
+- Cards follow the project skill [`trello-cards`](.agents/skills/trello-cards/SKILL.md).
 - It does not replace the workflow above: every change still needs its issue and its PR.
 - This repository is public: do not copy private content from the board into issues, PRs or docs.
 
