@@ -1,5 +1,6 @@
 import { End, Footer } from "../components/end";
 import { Hero } from "../components/hero";
+import { Journey } from "../components/journey";
 import { Keys } from "../components/keys";
 import { Messages } from "../components/messages";
 import { Pile } from "../components/pile";
@@ -21,6 +22,7 @@ export default function HomePage() {
         <End />
       </main>
       <Footer />
+      <Journey />
     </div>
   );
 }

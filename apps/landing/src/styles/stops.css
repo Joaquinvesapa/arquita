@@ -4,7 +4,7 @@
  *   top     where it is
  *   --trip  how long a trip to it takes
  *   --lead  how long before it the index says that its section is the current one
- * The journey (components/journey.tsx) reads all of this from here.
+ * The script of the trips (lib/traveler.ts) reads all of this from here.
  */
 @property --trip {
   syntax: "<time>";
@@ -101,6 +101,7 @@
   }
 }
 #chat-2 {
+  --lead: 810px;
   --trip: 2.2s;
 
   @variant journey-wide {
@@ -111,6 +112,7 @@
   }
 }
 #chat-3 {
+  --lead: 810px;
   --trip: 2.2s;
 
   @variant journey-wide {

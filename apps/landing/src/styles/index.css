@@ -1,0 +1,114 @@
+/* The index, at the right of the wide journey: a dot for each section, the current one longer.
+   The names are seen only with the mouse near, or from the keyboard. It can be dragged. */
+.index {
+  display: none;
+  position: fixed;
+  z-index: 5;
+  top: 50vh;
+  right: 8px;
+  translate: 0 -50%;
+
+  @variant journey-wide {
+    display: block;
+  }
+  & > ul {
+    padding: 8px 0;
+    border-radius: 18px;
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+    touch-action: none;
+    user-select: none;
+  }
+  & li > a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 28px;
+    height: 30px;
+    padding-right: 11px;
+    border-radius: 15px;
+    outline: none;
+  }
+  & li > a > span {
+    width: 0;
+    overflow: clip;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  & li > a > i {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-strong);
+    transition:
+      height 0.2s,
+      background-color 0.2s;
+  }
+  &:is(:hover, :active, :has(:focus-visible)) {
+    & > ul {
+      background: var(--card);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    & li > a > span {
+      width: auto;
+      padding: 0 12px 0 18px;
+      opacity: 1;
+    }
+  }
+  & li > a:is(:hover, :focus-visible) {
+    & > span {
+      color: var(--primary);
+    }
+    & > i {
+      background: var(--input);
+    }
+  }
+  & li > a[aria-current] > i {
+    height: 22px;
+    background: var(--primary);
+  }
+  & a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -3px;
+  }
+}
+.index-next {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 28px;
+  height: 24px;
+  margin: 2px 0 0 auto;
+  padding-right: 7px;
+  border-radius: 12px;
+  color: var(--input);
+
+  &:hover {
+    color: var(--primary);
+  }
+  &[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+  & > .icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Between two far sections the page goes and comes back. The index stays. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: var(--background);
+  opacity: 0;
+  pointer-events: none;
+}

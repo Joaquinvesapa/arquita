@@ -8,6 +8,7 @@
 @import "../styles/messages.css" layer(components);
 @import "../styles/keys.css" layer(components);
 @import "../styles/end.css" layer(components);
+@import "../styles/index.css" layer(components);
 
 @source "../";
 
