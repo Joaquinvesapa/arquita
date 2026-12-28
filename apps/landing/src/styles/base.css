@@ -1,0 +1,234 @@
+/* What the scenes share: the page, the sheet of paper, the number, the stamp, the pills. */
+:root {
+  color-scheme: only light;
+  --way-tone: #eee6fb;
+  --way-line: #c6b9f5;
+  --way-full: #b9aaf2;
+  --way-hole: #f5f0fe;
+
+  @variant lg {
+    --way-full: #c0b2f4;
+    /* The app and the chats share these columns: the file of a chat is as wide, and at the same
+       place, as the list of the app, because a row of the list opens into it. */
+    --left: calc(50% - 640px);
+    --total: 1280px;
+    --chat: 460px;
+    --gap: 96px;
+    --window-side: 188px;
+    --answer: calc(var(--total) - var(--chat) - var(--gap));
+  }
+  @media (min-width: 82.5rem) and (max-width: 87.49rem) {
+    /* A little to the left, to leave the right side to the index. */
+    --left: calc(50% - 642px);
+    --total: 1240px;
+    --gap: 56px;
+  }
+  @variant compact {
+    --left: 24px;
+    --total: calc(100vw - 88px);
+    --chat: calc(var(--total) * 0.34);
+    --gap: calc(var(--total) * 0.035);
+    --window-side: 0px;
+  }
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+
+  @variant lg {
+    font-size: 15px;
+  }
+  & :is(h1, h2, h3) {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  & :is(i, em) {
+    font-style: normal;
+  }
+  & :is(s, u) {
+    text-decoration: none;
+  }
+}
+main > section,
+.story > section {
+  position: relative;
+
+  /* In the wide layout only the pieces of the way are cut: they pass from a scene to the next. */
+  @variant max-lg {
+    overflow: clip;
+  }
+}
+
+/* A scene that stays in the window while the page scrolls. What goes over it (arrows, the
+   question, the chats over the app) shares its cell of the grid. */
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  @variant lg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--input);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+}
+.sheet-note {
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 22px;
+  text-wrap: balance;
+
+  @variant lg {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+.sheet-line {
+  @apply font-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+
+  @variant lg {
+    font-size: 24px;
+  }
+}
+/* "1 de 40" */
+.number {
+  @apply font-mono;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  height: 0.9em;
+  padding: 0 0.14em 0 0.06em;
+  overflow: clip;
+  color: var(--primary);
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+
+  & s {
+    color: var(--border-strong);
+    word-spacing: -0.32em;
+  }
+}
+
+.brand {
+  @apply font-serif;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+
+  @variant lg {
+    gap: 12px;
+    font-size: 20px;
+  }
+}
+.stamp {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
+
+  @variant lg {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+
+  @variant lg {
+    gap: 12px;
+  }
+  /* "Quiero probarlo" while it goes nowhere. */
+  & > span {
+    cursor: default;
+  }
+}
+
+.overlap {
+  display: inline-grid;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+.pill {
+  --pill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  padding: 2px 10px 2px 8px;
+  border-radius: 99px;
+  background: var(--status-queued-bg);
+  color: var(--status-queued);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+
+  @variant lg {
+    gap: 6px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  &::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    mask: var(--pill-icon) center / contain no-repeat;
+  }
+}
+.pill-running {
+  --pill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.2-8.6'/%3E%3C/svg%3E");
+  background: var(--status-running-bg);
+  color: var(--status-running);
+}
+.pill-ready {
+  --pill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
+  background: var(--status-success-bg);
+  color: var(--status-success);
+}
+.arrow {
+  display: none;
+}

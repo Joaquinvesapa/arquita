@@ -1,0 +1,560 @@
+/* A chat, and at its right (under it, in a phone) the operation that answers it. */
+:root {
+  @variant lg {
+    /* Half of what the title and a chat take. */
+    --half: 288px;
+  }
+}
+.messages {
+  @variant max-lg {
+    padding-top: 56px;
+  }
+}
+.messages-stage {
+  position: relative;
+  padding-bottom: 72px;
+
+  @variant lg {
+    padding-top: 128px;
+  }
+
+  & > .way {
+    top: 240px;
+  }
+}
+.messages-title {
+  width: 296px;
+  margin: 0 auto 26px;
+  font-size: 21px;
+  line-height: 27px;
+
+  @variant lg {
+    width: auto;
+    margin: 0 0 32px var(--left);
+    font-size: 40px;
+    line-height: 44px;
+    white-space: nowrap;
+  }
+  @variant compact {
+    font-size: 33px;
+  }
+}
+.rounds {
+  display: grid;
+  gap: 52px;
+
+  @variant lg {
+    gap: 72px;
+    margin-left: var(--left);
+  }
+}
+.round {
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  margin: 0 auto;
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: var(--chat) var(--answer);
+    gap: var(--gap);
+    align-items: start;
+    width: auto;
+    max-width: none;
+    height: 500px;
+    margin: 0;
+  }
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card);
+
+  @variant lg {
+    height: 500px;
+    border-radius: 14px;
+  }
+}
+.chat-who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 54px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+
+  @variant lg {
+    gap: 12px;
+    height: 60px;
+    padding: 0 18px;
+  }
+  & > i {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  & > b {
+    font-weight: 600;
+  }
+}
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px 14px;
+
+  @variant lg {
+    padding: 14px 18px 0;
+  }
+}
+.chat-day {
+  align-self: center;
+  margin-bottom: 4px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 18px;
+
+  @variant lg {
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+}
+.bubble {
+  max-width: 280px;
+  padding: 8px 13px 9px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--secondary);
+  line-height: 22px;
+
+  @variant lg {
+    max-width: 320px;
+    border-radius: 14px 14px 14px 4px;
+    line-height: 21px;
+  }
+  & > time {
+    float: right;
+    margin: 2px 0 -3px 12px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    @variant lg {
+      font-size: 11px;
+    }
+  }
+  .chat-file ~ &:last-child {
+    margin-top: 6px;
+
+    @variant lg {
+      margin-top: 8px;
+    }
+  }
+}
+.bubble-mine {
+  align-self: flex-end;
+  border-radius: 16px 16px 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+
+  @variant lg {
+    border-radius: 14px 14px 4px;
+  }
+  & > time {
+    color: var(--sidebar-primary-foreground);
+  }
+}
+.chat-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-self: flex-end;
+  column-gap: 10px;
+  width: 280px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 9px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px 16px 4px;
+  background: var(--card);
+
+  @variant lg {
+    width: 340px;
+    margin-top: 8px;
+    border-radius: 14px 14px 4px;
+  }
+  & > .icon {
+    grid-row: 1 / 3;
+    width: 24px;
+    height: 24px;
+    color: var(--primary);
+
+    @variant lg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  & > b {
+    @apply font-mono;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @variant lg {
+      font-size: 12px;
+      line-height: 18px;
+    }
+  }
+  & > small {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+
+    @variant lg {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+  & time {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    @variant lg {
+      font-size: 11px;
+    }
+  }
+}
+.chat-write {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  margin: auto 12px 12px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--input);
+
+  @variant lg {
+    display: flex;
+    height: 40px;
+    margin: auto 14px 14px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}
+
+/* The operation. In a phone it is one card with lines; in the wide layout, a panel under its name. */
+.answer {
+  margin-top: 52px;
+  padding: 16px 16px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card);
+
+  @variant lg {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  & > h3 {
+    font-size: 23px;
+    line-height: 28px;
+
+    @variant lg {
+      font-size: 28px;
+      line-height: 32px;
+    }
+  }
+  & > p {
+    margin: 2px 0 4px;
+    color: var(--muted-foreground);
+    line-height: 23px;
+
+    @variant lg {
+      margin-bottom: 20px;
+      font-size: 17px;
+      line-height: 26px;
+    }
+    @variant compact {
+      font-size: 16px;
+    }
+  }
+}
+.panel {
+  @variant lg {
+    overflow: clip;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  & > .row-head {
+    @variant lg {
+      height: 37px;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+}
+.panel-client {
+  @variant max-lg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    padding: 9px 0 8px;
+  }
+  & > .panel-note {
+    display: none;
+    color: var(--muted-foreground);
+    font-size: 13px;
+
+    @variant lg {
+      display: block;
+    }
+  }
+}
+.panel-file {
+  @apply font-mono;
+  display: none;
+  overflow: hidden;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+  }
+}
+
+.panel table {
+  width: 100%;
+  font-size: 14px;
+
+  @variant max-lg {
+    display: block;
+    color: var(--muted-foreground);
+    line-height: 19px;
+
+    & :is(tbody, tfoot) {
+      display: block;
+    }
+    & thead {
+      @apply sr-only;
+    }
+    /* A line for each one: its date and what it is, and the amount at the right. */
+    & tr {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 9px 0 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    & :is(tbody, tfoot):last-child > tr:last-child {
+      border-bottom: 0;
+    }
+    & td:last-child {
+      @apply font-mono;
+      margin-left: auto;
+      color: var(--foreground);
+    }
+    & tbody td:nth-child(2)::before {
+      content: "\a0· ";
+    }
+  }
+  @variant lg {
+    border-collapse: collapse;
+    white-space: nowrap;
+
+    & thead th {
+      padding: 10px 20px;
+      background: var(--secondary);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 18px;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    & :is(td, tfoot th) {
+      padding: 11px 20px;
+      border-top: 1px solid var(--border);
+      line-height: 21px;
+    }
+    & td:is(:first-child, :last-child) {
+      @apply font-mono;
+      font-size: 13px;
+    }
+    & :is(th, td):last-child {
+      text-align: right;
+    }
+  }
+  @variant compact {
+    font-size: 13px;
+
+    & :is(td, thead th, tfoot th) {
+      padding-inline: 10px;
+
+      &:first-child {
+        padding-left: 18px;
+      }
+      &:last-child {
+        padding-right: 18px;
+      }
+    }
+    & td:is(:first-child, :last-child) {
+      font-size: 12px;
+    }
+  }
+  & tfoot :is(th, td) {
+    color: var(--foreground);
+    font-weight: 700;
+    text-align: left;
+  }
+}
+.receipts-table {
+  @variant max-lg {
+    /* Who it is goes first, in its own line. */
+    & td:nth-child(3) {
+      order: -1;
+      flex: 0 0 100%;
+      overflow: hidden;
+      color: var(--foreground);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 21px;
+      text-overflow: ellipsis;
+    }
+  }
+}
+.account-table {
+  @variant max-lg {
+    & tbody > tr:first-child {
+      display: none;
+    }
+    & tfoot > tr {
+      font-size: 16px;
+      line-height: 21px;
+    }
+  }
+}
+.certificate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0 8px;
+
+  @variant lg {
+    gap: 16px;
+    margin: 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  & > .icon {
+    display: none;
+    width: 28px;
+    height: 28px;
+    color: var(--primary);
+
+    @variant lg {
+      display: block;
+    }
+  }
+  & > p {
+    flex: 1;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    line-height: 19px;
+
+    @variant lg {
+      line-height: 21px;
+    }
+  }
+  & b {
+    display: block;
+    color: var(--foreground);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 21px;
+
+    @variant lg {
+      font-weight: 700;
+      line-height: 24px;
+    }
+  }
+  & strong {
+    font-weight: inherit;
+
+    @variant lg {
+      color: var(--foreground);
+      font-weight: 700;
+    }
+  }
+}
+.certificate-soon {
+  display: block;
+  width: max-content;
+  margin: 3px 0 2px;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: var(--status-running-bg);
+  color: var(--status-running);
+  font-size: 14px;
+  font-weight: 500;
+
+  @variant lg {
+    display: inline-block;
+    margin: 0 0 0 12px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+/* The first one is already there; the last one stays. */
+.bubble {
+  --wait: 0px;
+
+  & + & {
+    --wait: 90px;
+
+    @variant max-lg {
+      --wait: 75px;
+    }
+  }
+  .chat-file + & {
+    --wait: 490px;
+
+    @variant max-lg {
+      --wait: 530px;
+    }
+  }
+  .chat-file + & + & {
+    --wait: 600px;
+  }
+}
+/* The file of the first one is a row of the list that goes up and opens. */
+
+/* What a short phone can do without, and the air of the others. */
+/* Tall: the chat and what answers it fit one under the other, with the line between them. */

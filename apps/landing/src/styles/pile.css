@@ -1,0 +1,185 @@
+/* One of forty: the pile, and the question that turns the 40 into one sheet. */
+:root {
+  --sheet-w: 272px;
+  --sheet-h: 224px;
+  /* How much of each sheet is seen under the one before. */
+  --edge: 3px;
+  --pile-h: calc(var(--sheet-h) + 39 * var(--edge));
+
+  @variant lg {
+    --sheet-w: 780px;
+    --sheet-h: 286px;
+    --edge: 5px;
+  }
+  @variant compact {
+    --sheet-w: 720px;
+  }
+}
+
+.pile-scene {
+  padding: 44px 0 72px;
+
+  @variant lg {
+    padding: 64px 0 24px;
+  }
+}
+.pile-stage {
+  position: relative;
+
+  & > .way {
+    bottom: 170px;
+  }
+}
+.pile-title {
+  width: 296px;
+  margin: 0 auto 28px;
+  font-size: 31px;
+  line-height: 1.14;
+  text-align: center;
+
+  @variant lg {
+    width: auto;
+    margin-bottom: 44px;
+    font-size: 56px;
+    line-height: 1.08;
+  }
+  @variant compact {
+    font-size: 46px;
+  }
+}
+/* One block of paper: the front sheet holds the number, the others only show their lower edge. */
+.pile {
+  position: relative;
+  isolation: isolate;
+  width: var(--sheet-w);
+  height: var(--pile-h);
+  margin: 0 auto;
+}
+.pile-front {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sheet-h);
+  padding: 18px 14px 20px;
+
+  @variant lg {
+    padding: 26px 0 28px;
+  }
+  & .number {
+    @variant lg {
+      gap: 36px;
+      font-size: 168px;
+    }
+  }
+}
+.pile-digits b {
+  display: block;
+  height: 0.9em;
+  font-weight: 500;
+  text-align: right;
+
+  & ~ b {
+    display: none;
+  }
+}
+.pile-line {
+  display: grid;
+
+  & > span {
+    grid-area: 1 / 1;
+  }
+  & > span ~ span {
+    opacity: 0;
+
+    @variant max-lg {
+      display: none;
+    }
+  }
+}
+.pile-sheets {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  & > i {
+    position: absolute;
+    /* Only the lower part of each one: with the scroll they come out from behind the front. */
+    top: calc(var(--n) * var(--edge) + var(--sheet-h) - 36px);
+    right: 0;
+    left: 0;
+    z-index: calc(0 - var(--n));
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--card);
+
+    @variant lg {
+      top: calc(var(--n) * var(--edge));
+      height: var(--sheet-h);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 14px;
+    }
+  }
+}
+.pile-flight {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: var(--sheet-h);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--card);
+}
+.question {
+  position: relative;
+  padding-top: 134px;
+
+  @variant lg {
+    padding-top: 168px;
+  }
+}
+.question-sheet {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: var(--sheet-w);
+  margin: 0 auto;
+  padding: 22px 14px;
+  border: 1px solid var(--input);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+
+  @variant lg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--sheet-h);
+    padding: 30px 0 32px;
+  }
+  & h2 {
+    font-size: 29px;
+    line-height: 1.12;
+
+    @variant lg {
+      font-size: 52px;
+      line-height: 1.08;
+    }
+  }
+  & p {
+    color: var(--muted-foreground);
+    font-size: 16px;
+    line-height: 22px;
+
+    @variant lg {
+      max-width: 620px;
+      font-size: 17px;
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+  }
+}
+/* Half of the edges still to come: keeps the block in the center while it grows. */
+/* While the number has one digit it goes a little to the left, to be in the center. */

@@ -1,0 +1,15 @@
+.stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  outline: none;
+}
+/* Only the launch passes by here: it gets to the app first, and then the 40 run. Its --trip is
+   the whole way to #gestion. */
+#gestion {
+  @variant lg {
+    top: 124px;
+  }
+}

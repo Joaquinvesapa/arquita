@@ -1,0 +1,637 @@
+/* The 40 run inside the app. */
+:root {
+  --row: 58px;
+
+  @variant lg {
+    --row: 52px;
+  }
+}
+.run {
+  padding: 56px 0 72px;
+
+  @variant lg {
+    padding: 0;
+  }
+}
+.run-stage {
+  position: relative;
+
+  & > .way {
+    bottom: 320px;
+  }
+  @variant lg {
+    display: grid;
+    grid-template-columns:
+      calc(var(--chat) + var(--gap) - var(--window-side) - 61px)
+      calc(var(--answer) + var(--window-side) + 41px);
+    gap: 40px;
+    align-items: start;
+    padding: 164px 0 0 var(--left);
+  }
+}
+.captions {
+  width: 296px;
+  margin: 0 auto;
+
+  @variant lg {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: auto;
+    margin: 0;
+    padding-top: 36px;
+  }
+  & > div {
+    margin-bottom: 24px;
+
+    @variant lg {
+      margin: 0;
+    }
+  }
+  & h2 {
+    font-size: 26px;
+    line-height: 30px;
+
+    @variant lg {
+      font-size: 28px;
+      line-height: 1.18;
+    }
+    @media (min-width: 87.5rem) {
+      font-size: 31px;
+    }
+  }
+  & p {
+    margin-top: 6px;
+    color: var(--muted-foreground);
+    font-size: 17px;
+    line-height: 25px;
+
+    @variant lg {
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+  }
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  height: 640px;
+  margin: 36px auto 0;
+  overflow: clip;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card);
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: var(--window-side) minmax(0, 1fr);
+    width: auto;
+    max-width: none;
+    height: 880px;
+    margin: 0;
+    border-radius: 14px;
+    background: var(--background);
+    box-shadow: 0 24px 60px -36px #241f4a66;
+  }
+  @variant compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.window-side {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+
+  @variant lg {
+    display: flex;
+  }
+  @variant compact {
+    display: none;
+  }
+  & > span:not(.brand) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  & > .brand {
+    padding: 0 6px 16px;
+    font-size: 17px;
+  }
+  & .stamp {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  & > .window-side-on {
+    background: var(--accent);
+    font-weight: 600;
+  }
+  & > .window-side-off {
+    color: var(--input);
+  }
+  & small {
+    padding: 18px 10px 6px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  & em {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}
+.window-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+
+  @variant lg {
+    display: none;
+  }
+}
+.window-menu {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-weight: 500;
+}
+.window-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-weight: 600;
+
+  & > i {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 12px;
+  }
+}
+.window-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 14px;
+
+  @variant lg {
+    padding: 20px 19px 0 20px;
+  }
+}
+.window-crumb {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 19.5px;
+
+  @variant lg {
+    display: block;
+  }
+}
+.window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: 8px;
+    margin: 10px 0 14px;
+    padding: 0;
+  }
+  & > b {
+    @apply font-serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+
+    @variant lg {
+      grid-column: 1 / 3;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+  }
+  & .pill {
+    justify-self: end;
+
+    @variant lg {
+      justify-self: start;
+    }
+  }
+}
+.window-launched {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+    grid-row: 2;
+  }
+}
+.window-title .overlap {
+  @variant lg {
+    grid-row: 2;
+  }
+}
+.window-again {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  justify-self: end;
+  align-self: end;
+}
+.window-summary {
+  padding: 8px 16px 12px;
+
+  @variant lg {
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+}
+.window-facts {
+  display: none;
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.7fr 1fr;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (min-width: 64rem) and (max-width: 74rem) {
+    grid-template-columns: 1.6fr 0.6fr 1fr;
+
+    & > :nth-child(2) {
+      display: none;
+    }
+  }
+  & b {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+.progress {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+
+  @variant lg {
+    margin-bottom: 8px;
+    font-size: 20px;
+    line-height: 30px;
+  }
+  & > small {
+    display: none;
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    @variant lg {
+      display: block;
+    }
+  }
+}
+.progress-count {
+  min-width: 2ch;
+  height: 1lh;
+  overflow: clip;
+  text-align: right;
+
+  & > span,
+  & i {
+    display: block;
+  }
+  & i {
+    height: 1lh;
+  }
+  & i:not(:last-child) {
+    display: none;
+  }
+}
+.progress-bar {
+  position: relative;
+  height: 10px;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--secondary);
+
+  & > i {
+    position: absolute;
+    inset: 0;
+    background: var(--status-success);
+    transform-origin: 0 0;
+  }
+}
+.window-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 14px;
+
+  @variant lg {
+    margin-top: 14px;
+    padding: 0;
+  }
+}
+.chip {
+  display: none;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+  }
+}
+.chip-on {
+  border-color: var(--primary);
+  background: var(--accent);
+  font-weight: 600;
+}
+.window-files {
+  display: none;
+  margin-right: 6px;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: block;
+  }
+}
+.window-zip {
+  flex: 1;
+
+  @variant lg {
+    flex: none;
+  }
+}
+
+/* A row, in the list of the app and at the head of the file of a chat. */
+.row {
+  height: var(--row);
+  border-bottom: 1px solid var(--border);
+
+  @variant lg {
+    display: grid;
+    grid-template-columns: 232px 160px 1fr;
+    align-items: center;
+    padding: 0 18px;
+  }
+}
+.row-head {
+  display: none;
+
+  @variant lg {
+    display: grid;
+    flex: none;
+    height: 36px;
+    border: 0;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+.person {
+  display: block;
+  min-width: 0;
+
+  & > b {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 21px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @variant lg {
+      overflow: visible;
+      font-size: 14px;
+      line-height: 18px;
+    }
+  }
+  & > span {
+    @apply font-mono;
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+
+    @variant lg {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}
+.receipts {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  white-space: nowrap;
+
+  @variant lg {
+    display: flex;
+    gap: 16px;
+  }
+  & > span {
+    min-width: 120px;
+    margin-right: -4px;
+    text-align: right;
+  }
+  & > em {
+    color: var(--primary);
+    font-weight: 500;
+
+    @media (min-width: 64rem) and (max-width: 76rem) {
+      display: none;
+    }
+  }
+}
+.window-table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+
+  @variant lg {
+    position: relative;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--card);
+  }
+}
+.window-rows {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  container-type: size;
+}
+/* The end of the list. In a phone, the row of the client who writes first stays in view. */
+.rows {
+  position: relative;
+  height: calc(40 * var(--row));
+  overflow: clip;
+  transform: translateY(max(-34 * var(--row), 100cqh - 40 * var(--row)));
+
+  @variant lg {
+    transform: translateY(min(0px, 100cqh - 40 * var(--row)));
+  }
+  & > .row {
+    @variant max-lg {
+      padding: 9px 116px 0 16px;
+
+      & .person > span {
+        line-height: 24px;
+      }
+    }
+  }
+}
+.states {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 112px;
+  height: 100%;
+  overflow: clip;
+
+  @variant lg {
+    left: 250px;
+    width: auto;
+  }
+  & span:has(> .pill) {
+    display: grid;
+    align-items: start;
+    justify-items: end;
+    height: var(--row);
+    padding: 17px 14px 0 0;
+    /* It covers the state under it, and leaves the line of the row. */
+    background: linear-gradient(var(--card), var(--card)) 0 0 / 100% calc(100% - 1px) no-repeat
+      var(--border);
+
+    @variant lg {
+      grid-template-columns: 160px 1fr;
+      align-items: center;
+      justify-items: start;
+      padding: 0 18px 0 0;
+    }
+  }
+}
+.states-queued {
+  visibility: hidden;
+}
+.states-running {
+  display: none;
+  width: 140px;
+  height: calc(2 * var(--row));
+
+  @variant lg {
+    width: auto;
+  }
+  & .pill::after {
+    content: "Descargando";
+
+    @variant lg {
+      content: "Ingresando a ARCA";
+    }
+  }
+  & span:nth-child(2n + 3) .pill::after {
+    content: "Descargando";
+  }
+}
+/* The row of the client who writes first: in a phone it is marked; in the wide layout it leaves the
+   list, because it opens into her file. */
+.rows-hers {
+  position: absolute;
+  top: calc(35 * var(--row) + 2px);
+  right: 4px;
+  left: 4px;
+  height: calc(var(--row) - 5px);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  opacity: 0;
+
+  @variant lg {
+    top: calc(35 * var(--row));
+    right: 0;
+    left: 0;
+    height: calc(var(--row) - 1px);
+    border: 0;
+    border-radius: 0;
+    background: var(--card);
+  }
+}
+.run-before {
+  opacity: 0;
+}
+/* The columns of states. The one that moves is a window, and what is inside goes the other way: the
+   words stay with their row, and what changes is which ones are seen. */
+
+/* A short phone: the bar of the app leaves its place to the list. A tall one has room above. */

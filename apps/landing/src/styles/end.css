@@ -1,0 +1,173 @@
+/* The card of the beginning, with its work done; then the title and the buttons. */
+.end {
+  padding: 56px 0 44px;
+  text-align: center;
+
+  @variant lg {
+    padding: 56px 0 128px;
+  }
+  @variant max-lg {
+    /* Its piece of the way goes on under the footer. */
+    overflow: visible;
+    clip-path: inset(0 0 -140px);
+  }
+
+  & > h2 {
+    width: 296px;
+    margin: 28px auto 22px;
+    font-size: 28px;
+    line-height: 34px;
+
+    @variant lg {
+      width: auto;
+      margin: 48px 0 28px;
+      font-size: 56px;
+      line-height: 1.08;
+    }
+    @variant compact {
+      font-size: 46px;
+    }
+  }
+}
+.end-hook {
+  position: relative;
+  top: 95px;
+  height: 0;
+
+  @variant lg {
+    display: none;
+  }
+}
+.end-sheet {
+  position: relative;
+  width: 272px;
+  height: 190px;
+  margin: 0 auto;
+  padding: 20px 14px;
+
+  @variant lg {
+    width: var(--sheet-w);
+    height: var(--sheet-h);
+    padding: 32px 0 36px;
+  }
+  & > .number {
+    gap: 13px;
+    font-size: 56px;
+
+    @variant lg {
+      gap: 20px;
+      font-size: 88px;
+    }
+  }
+}
+.end-actions {
+  position: relative;
+
+  & > .way {
+    top: 26px;
+  }
+  & > .actions {
+    @variant max-lg {
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+
+      & > * {
+        width: 216px;
+      }
+    }
+  }
+}
+.way-box-end {
+  @variant lg {
+    /* The way ends in the button: the center of the card, the title and the buttons. */
+    & > .way {
+      top: calc(50% - 36px);
+    }
+  }
+}
+
+.footer {
+  position: relative;
+  color: var(--muted-foreground);
+  font-size: 14px;
+
+  @variant lg {
+    background: var(--way-tone);
+  }
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 296px;
+    margin: 0 auto;
+    padding-bottom: 22px;
+
+    @variant lg {
+      flex-wrap: nowrap;
+      gap: 32px;
+      width: var(--total);
+      height: 96px;
+      margin: 0 0 0 var(--left);
+      padding: 0;
+    }
+  }
+  & .brand {
+    color: var(--foreground);
+  }
+  & p {
+    order: 1;
+    flex: 0 0 100%;
+    text-align: center;
+
+    @variant lg {
+      order: 0;
+      flex: 1;
+    }
+  }
+}
+.footer-up {
+  @apply font-serif;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  color: var(--primary);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+
+  @variant lg {
+    flex-direction: row;
+    font-size: 16px;
+  }
+  & > i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--card);
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+
+    @variant lg {
+      width: 36px;
+      height: 36px;
+      background: none;
+    }
+  }
+  &:hover > i {
+    border-color: var(--input);
+    background: var(--accent);
+  }
+  &:focus-visible {
+    border-radius: 22px;
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+}

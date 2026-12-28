@@ -1,0 +1,184 @@
+/*
+ * THE WAY: the pieces of the line (lib/way.ts) and how the scroll draws them. The end of the line
+ * is always where the story is: between two scenes it stays at one height of the window, because
+ * the piece that ends and the one that begins are drawn in the same px of scroll.
+ */
+.way {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.way-box {
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+
+  & > .way {
+    top: 50%;
+  }
+}
+.way-tone {
+  fill: var(--way-tone);
+}
+.way-hero .way-tone {
+  fill: url(#dawn);
+}
+.way-dawn-from {
+  stop-color: var(--way-tone);
+  stop-opacity: 0;
+}
+.way-dawn-to {
+  stop-color: var(--way-tone);
+}
+.way-ink,
+.way-stops {
+  fill: none;
+  stroke: var(--way-line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+
+  @variant lg {
+    stroke-width: 2.5;
+  }
+}
+.way-born {
+  fill: var(--way-full);
+}
+
+/* The shape that the window needs. */
+[data-shape="compact"],
+[data-shape="tall"],
+[data-shape="phone-tall"] {
+  display: none;
+}
+[data-shape="wide"] {
+  @variant compact {
+    display: none;
+  }
+}
+[data-shape="compact"] {
+  @variant compact {
+    display: block;
+  }
+}
+
+/* The 40 stops are dots on the line itself: a dash of 0 with a round end, one each --gap. */
+.way-stops {
+  --from: var(--stop-from);
+  --gap: var(--stop-gap);
+  stroke-width: 7;
+  stroke-dashoffset: var(--from);
+  stroke-dasharray: 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0
+    var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0
+    var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 var(--gap) 0 9999px;
+
+  @variant lg {
+    stroke-width: 8;
+  }
+}
+.way-stops-hole {
+  stroke: var(--way-hole);
+  stroke-width: 3.8;
+
+  @variant lg {
+    stroke-width: 4.4;
+  }
+}
+.way-stops-full {
+  display: none;
+  stroke: var(--way-full);
+}
+/* From the chat to the operation that answers, and back with its file. */
+.way-link {
+  display: none;
+  position: absolute;
+  left: var(--chat);
+  width: var(--gap);
+  height: 2.5px;
+  background: var(--way-line);
+
+  @variant lg {
+    display: block;
+  }
+}
+.way-link-ask {
+  top: 142px;
+  transform-origin: 0 0;
+
+  .round:first-child > & {
+    display: none;
+  }
+}
+.way-link-back {
+  top: 248px;
+  transform-origin: 100% 0;
+}
+.way-link-down {
+  display: none;
+}
+
+/* Where each piece hangs from in the still page. The phone ones hang from what they pass by. */
+.way-box-hero {
+  bottom: -124px;
+
+  & > .way {
+    top: 360px;
+  }
+}
+.way-box-pile {
+  top: 124px;
+  bottom: 330px;
+
+  & > .way {
+    top: 320px;
+  }
+}
+.way-box-app {
+  top: -330px;
+
+  & > .way {
+    top: 384px;
+  }
+}
+.way-box-chat > .way {
+  top: 416px;
+}
+.way-box-keys > .way {
+  top: 0;
+}
+.way-pan {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  @variant max-lg {
+    display: none;
+  }
+  & > .way-box-chat {
+    display: none;
+  }
+}
+/* While the 40 are counted the line gets to the stop of each one: the first 20 at one side, then
+   it goes behind the pile and comes out at the other. --shut (pile.css) takes the stops into it. */
+.way-pile .way-ink-in {
+  --left-to-come: max(0, 19 - var(--sheets));
+  --behind: clamp(0, var(--sheets) - 19, 1);
+}
+.way-stops-full {
+  & > .way-stops-first {
+    stroke-dashoffset: calc(var(--from) - max(0, 19 - var(--sheets)) * var(--gap));
+  }
+  & > .way-stops-last {
+    stroke-dashoffset: calc(var(--from) + min(20, 39 - var(--sheets)) * var(--gap));
+  }
+}
+
+/* The wide pieces are as tall as the window and are drawn from its center. */
+/* The app and the chats: when the app has gone, the way goes up one window. */
+/* All the chats stay in a tall window, and so does what joins them. */

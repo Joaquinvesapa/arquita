@@ -1,3 +1,19 @@
 @import "@arquita/ui/globals.css";
+@import "../styles/base.css" layer(components);
+@import "../styles/stops.css" layer(components);
+@import "../styles/way.css" layer(components);
+@import "../styles/hero.css" layer(components);
+@import "../styles/pile.css" layer(components);
+@import "../styles/run.css" layer(components);
+@import "../styles/messages.css" layer(components);
+@import "../styles/keys.css" layer(components);
+@import "../styles/end.css" layer(components);
 
 @source "../";
+
+/* Between the phone and the width that the design was drawn for: laptops at 1280, tablets on their side. */
+@custom-variant compact {
+  @media (min-width: 64rem) and (max-width: 82.49rem) {
+    @slot;
+  }
+}
