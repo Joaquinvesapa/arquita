@@ -24,7 +24,9 @@ packages/
   crypto/    AES-256-GCM for the claves fiscales
   config/    shared tsconfig files
 docker/      dev Postgres, production images and compose, Caddy, backups
-docs/        PRD, deploy guide, design system
+docs/        PRD, deploy guide, design system, landing, ARCA screen maps
+scripts/     environment of a worktree (copy:up, copy:down)
+design/      design directions and the design system board
 odd/         development task tracking
 ```
 
@@ -163,6 +165,9 @@ is due. Details: _Stored files: retention and cleanup_ in [`docs/deploy.md`](doc
 | `pnpm lint` / `pnpm lint:fix` | oxlint with type-aware rules                                                          |
 | `pnpm fmt` / `pnpm fmt:check` | oxfmt, which also sorts Tailwind classes                                              |
 | `pnpm check`                  | fmt:check + lint + typecheck + test                                                   |
+| `pnpm test:github`            | Tests of the scripts in `.github/scripts/` and `scripts/`                             |
+| `pnpm test:backups`           | End-to-end test of the backup and restore scripts (needs Docker)                      |
+| `pnpm test:deploy`            | End-to-end test of the deploy scripts (needs Docker)                                  |
 | `pnpm db:*`                   | Database: see [Database](#database)                                                   |
 | `pnpm copy:*`, `pnpm test:db` | Another copy: see [Several copies at the same time](#several-copies-at-the-same-time) |
 
@@ -180,7 +185,7 @@ stop the containers or reboot your machine.
 | Password | `arquita`                                             |
 | URL      | `postgresql://arquita:arquita@localhost:5433/arquita` |
 
-### Comandos
+### Commands
 
 | Command           | What it does                                                                                                                         | When to use it                                                |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
@@ -247,10 +252,9 @@ pnpm db:admin
 
 Agent and contributor rules: [AGENTS.md](AGENTS.md).
 
-- **Add an ARCA operation:** create `packages/arca/src/operations/<id>/` with
-  `defineOperation({ id, label, description, paramsSchema, run })` and register
-  it in `packages/arca/src/registry.ts`. The worker picks it up with no other
-  changes.
+- **Add an ARCA operation:** follow the
+  [`arca-new-service`](.agents/skills/arca-new-service/SKILL.md) skill. Folders and lists it
+  touches: [AGENTS.md](AGENTS.md#branches-and-code).
 - **Claves fiscales:** stored only encrypted with `@arquita/crypto`
   (`aad` = client id). Never logged and never sent back to the browser. Losing
   `CREDENTIALS_ENCRYPTION_KEY` makes every clave unreadable: keep it separate
