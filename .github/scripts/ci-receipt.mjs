@@ -1,16 +1,19 @@
 // CI receipts, used by .github/workflows/ci.yml (see CONTRIBUTING.md).
 //
-// A receipt says "CI passed for this exact Git tree". Every successful CI run
-// uploads one as the `ci-receipt` artifact. Before running the full CI, a run
-// looks for the receipt of the run that already tested the same code:
+// A receipt says "CI passed for this exact Git tree, with this scope" (see
+// ci-scope.mjs). Every successful CI run uploads one as the `ci-receipt`
+// artifact. Before running the CI, a run looks for the receipt of the run that
+// already tested the same code:
 //   - push (after a merge): the merged PR's successful pull_request run;
 //   - release PR (development → main): development's successful push run for
 //     the PR head.
 // The receipt is found by provenance, never by its hash, and then it must
 // match: same tree as the one this run computed, same run, event, PR and head.
+// A push to development takes over a receipt with any scope, and keeps that
+// scope; whatever goes to main needs `full`.
 // Anything missing or different means the full CI runs.
 //
-// Usage: node ci-receipt.mjs verify        → writes verified/tree/source-run outputs
+// Usage: node ci-receipt.mjs verify        → writes verified/tree/source-run/scope outputs
 //        node ci-receipt.mjs write <file>   → writes the receipt of this run
 // No dependencies on purpose: the workflow runs it with the runner's Node.
 
@@ -27,9 +30,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const RECEIPT_VERSION = 1;
+import { isScope } from "./ci-scope.mjs";
+
+const RECEIPT_VERSION = 2;
 const RELEASE_BASE = "main";
 const RELEASE_HEAD = "development";
+const DEVELOPMENT_REF = `refs/heads/${RELEASE_HEAD}`;
 const WORKFLOW_FILE = "ci.yml";
 const ARTIFACT_NAME = "ci-receipt";
 const POLL_MS = 15_000;
@@ -41,13 +47,14 @@ const GIT_SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
 /**
  * @typedef {{ number: number, baseRef: string, headRef: string, headRepo: string, headSha: string }} PullRequestContext
- * @typedef {{ event: string, sha: string, repo: string, pr: PullRequestContext | null }} RunContext
+ * @typedef {import("./ci-scope.mjs").Scope} Scope
+ * @typedef {{ event: string, sha: string, ref?: string, repo: string, pr: PullRequestContext | null }} RunContext
  * @typedef {{
- *   version: number, tree: string, commit: string, event: string,
+ *   version: number, tree: string, scope: Scope, commit: string, event: string,
  *   pr: number | null, headSha: string | null, runId: number,
  *   verifiedBy: "ci" | "receipt", sourceRunId: number | null,
  * }} Receipt
- * @typedef {{ tree: string, runId: number, event: string, pr?: number, headSha?: string, commit?: string }} ExpectedReceipt
+ * @typedef {{ tree: string, runId: number, event: string, scope?: Scope, pr?: number, headSha?: string, commit?: string }} ExpectedReceipt
  * @typedef {{
  *   mergedPullRequest: (sha: string) => Promise<{ number: number, headSha: string } | null>,
  *   successfulRuns: (query: { event: string, headSha: string, branch?: string, waitForPending?: boolean }) => Promise<{ id: number }[]>,
@@ -111,7 +118,8 @@ export function checkReceipt(value, expected) {
     return [`La corrida ${expected.runId} no tiene recibo.`];
   if (
     typeof value !== "object" ||
-    /** @type {{ version?: unknown }} */ (value).version !== RECEIPT_VERSION
+    /** @type {{ version?: unknown }} */ (value).version !== RECEIPT_VERSION ||
+    !isScope(/** @type {{ scope?: unknown }} */ (value).scope)
   )
     return [`${run} tiene un formato desconocido.`];
 
@@ -123,6 +131,8 @@ export function checkReceipt(value, expected) {
     errors.push(`${run} dice ser de la corrida ${receipt.runId}.`);
   if (receipt.event !== expected.event)
     errors.push(`${run} es de un evento ${receipt.event}, se esperaba ${expected.event}.`);
+  if (expected.scope !== undefined && receipt.scope !== expected.scope)
+    errors.push(`${run} es de alcance ${receipt.scope}, se necesita ${expected.scope}.`);
   if (expected.pr !== undefined && receipt.pr !== expected.pr)
     errors.push(`${run} es del PR #${receipt.pr}, se esperaba #${expected.pr}.`);
   if (expected.headSha !== undefined && receipt.headSha !== expected.headSha)
@@ -134,11 +144,11 @@ export function checkReceipt(value, expected) {
 
 /**
  * @param {{ context: RunContext, tree: string, api: ReceiptApi }} input
- * @returns {Promise<{ verified: boolean, sourceRunId: number | null, reasons: string[] }>}
+ * @returns {Promise<{ verified: boolean, sourceRunId: number | null, scope?: Scope, reasons: string[] }>}
  */
 export async function findReceipt({ context, tree, api }) {
   const source = receiptSource(context);
-  if (source === null) return notVerified(["Los PRs a development siempre corren el CI completo."]);
+  if (source === null) return notVerified(["Los PRs a development no usan recibos."]);
 
   try {
     /** @type {{ id: number }[]} */ let runs;
@@ -153,6 +163,7 @@ export async function findReceipt({ context, tree, api }) {
         tree,
         runId,
         event: "pull_request",
+        scope: context.ref === DEVELOPMENT_REF ? undefined : "full",
         pr: pr.number,
         headSha: pr.headSha,
       });
@@ -168,15 +179,19 @@ export async function findReceipt({ context, tree, api }) {
         return notVerified([
           `No hay una corrida exitosa de CI en ${RELEASE_HEAD} para ${headSha}.`,
         ]);
-      expectedFor = (runId) => ({ tree, runId, event: "push", commit: headSha });
+      expectedFor = (runId) => ({ tree, runId, event: "push", scope: "full", commit: headSha });
     }
 
     const reasons = [];
     for (const run of runs.slice(0, MAX_RUNS)) {
       // Sequential on purpose: stop at the newest run whose receipt matches.
       // oxlint-disable-next-line no-await-in-loop
-      const errors = checkReceipt(await api.readReceipt(run.id), expectedFor(run.id));
-      if (errors.length === 0) return { verified: true, sourceRunId: run.id, reasons: [] };
+      const receipt = await api.readReceipt(run.id);
+      const errors = checkReceipt(receipt, expectedFor(run.id));
+      if (errors.length === 0) {
+        const { scope } = /** @type {Receipt} */ (receipt);
+        return { verified: true, sourceRunId: run.id, scope, reasons: [] };
+      }
       reasons.push(...errors);
     }
     return notVerified(reasons);
@@ -185,6 +200,19 @@ export async function findReceipt({ context, tree, api }) {
       `No se pudo buscar el recibo: ${error instanceof Error ? error.message : String(error)}`,
     ]);
   }
+}
+
+/**
+ * Scope that the receipt records. ci.yml runs every step when it does not know
+ * the scope, so that is `full`; a scope carried over is never guessed.
+ * @param {string | undefined} scope
+ * @param {number | null} sourceRunId
+ * @returns {Scope}
+ */
+function recordedScope(scope, sourceRunId) {
+  if (isScope(scope)) return scope;
+  if (sourceRunId !== null) throw new Error(`SCOPE inválido: "${scope ?? ""}"`);
+  return "full";
 }
 
 /**
@@ -199,6 +227,7 @@ export function buildReceipt(env) {
   return {
     version: RECEIPT_VERSION,
     tree,
+    scope: recordedScope(env.SCOPE, sourceRunId),
     commit: env.GITHUB_SHA ?? "",
     event: env.GITHUB_EVENT_NAME ?? "",
     pr: optionalNumber(env.PR_NUMBER),
@@ -324,6 +353,7 @@ async function verify() {
   const context = {
     event,
     sha: requireEnv("GITHUB_SHA"),
+    ref: requireEnv("GITHUB_REF"),
     repo,
     pr:
       event === "pull_request"
@@ -339,15 +369,18 @@ async function verify() {
 
   const result = await findReceipt({ context, tree, api: githubApi(repo) });
   if (result.verified) {
-    console.log(`Recibo verificado: la corrida ${result.sourceRunId} ya probó el tree ${tree}.`);
+    console.log(
+      `Recibo verificado: la corrida ${result.sourceRunId} ya probó el tree ${tree} con alcance ${result.scope}.`,
+    );
   } else {
-    console.log(`Sin recibo válido para el tree ${tree}; corre el CI completo.`);
+    console.log(`Sin recibo válido para el tree ${tree}.`);
     for (const reason of result.reasons) console.log(`  - ${reason}`);
   }
   writeOutputs({
     verified: String(result.verified),
     tree,
     "source-run": result.sourceRunId === null ? "" : String(result.sourceRunId),
+    scope: result.scope ?? "",
   });
 }
 

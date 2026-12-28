@@ -18,8 +18,9 @@ const HEAD_SHA = "2".repeat(40);
 /** Receipt as a pull_request run of PR #7 writes it. */
 function prReceipt(overrides = {}) {
   return {
-    version: 1,
+    version: 2,
     tree: TREE,
+    scope: "full",
     commit: "3".repeat(40),
     event: "pull_request",
     pr: 7,
@@ -128,6 +129,7 @@ describe("findReceipt", () => {
     assert.deepEqual(await findReceipt({ context: pushContext, tree: TREE, api }), {
       verified: true,
       sourceRunId: 100,
+      scope: "full",
       reasons: [],
     });
     assert.deepEqual(api.calls.slice(0, 2), [
@@ -182,6 +184,7 @@ describe("findReceipt", () => {
     assert.deepEqual(await findReceipt({ context: releaseContext, tree: TREE, api }), {
       verified: true,
       sourceRunId: 100,
+      scope: "full",
       reasons: [],
     });
     assert.deepEqual(api.calls[0], [
@@ -196,7 +199,7 @@ describe("findReceipt", () => {
     assert.deepEqual(await findReceipt({ context: { ...releaseContext, pr }, tree: TREE, api }), {
       verified: false,
       sourceRunId: null,
-      reasons: ["Los PRs a development siempre corren el CI completo."],
+      reasons: ["Los PRs a development no usan recibos."],
     });
     assert.deepEqual(api.calls, []);
   });
@@ -240,10 +243,12 @@ describe("buildReceipt", () => {
         PR_NUMBER: "",
         HEAD_SHA: "",
         SOURCE_RUN_ID: "100",
+        SCOPE: "full",
       }),
       {
-        version: 1,
+        version: 2,
         tree: TREE,
+        scope: "full",
         commit: MERGE_SHA,
         event: "push",
         pr: null,
@@ -290,7 +295,7 @@ describe("regressions from the independent verification", () => {
   });
 
   it("rejects receipts with an unknown format", async () => {
-    for (const receipt of [prReceipt({ version: "1" }), [prReceipt()], "receipt", 1]) {
+    for (const receipt of [prReceipt({ version: "2" }), [prReceipt()], "receipt", 1]) {
       // oxlint-disable-next-line no-await-in-loop
       assert.equal((await verifyPush(receipt)).verified, false, JSON.stringify(receipt));
     }
@@ -386,5 +391,85 @@ describe("ciJobName", () => {
 
   it("names it `ci (push)` on pushes, so a push run never satisfies a PR's required check", () => {
     assert.equal(ciJobName("push"), "ci (push)");
+  });
+});
+
+describe("scope of a receipt", () => {
+  const developmentPush = { ...pushContext, ref: "refs/heads/development" };
+  const mainPush = { ...pushContext, ref: "refs/heads/main" };
+
+  /** @param {object} context @param {unknown} receipt */
+  async function find(context, receipt) {
+    return findReceipt({ context, tree: TREE, api: fakeApi({ receipts: { 100: receipt } }) });
+  }
+
+  it("lets a push to development carry over any scope, unchanged", async () => {
+    for (const scope of ["docs", "code", "full"]) {
+      // oxlint-disable-next-line no-await-in-loop
+      assert.deepEqual(await find(developmentPush, prReceipt({ scope })), {
+        verified: true,
+        sourceRunId: 100,
+        scope,
+        reasons: [],
+      });
+    }
+  });
+
+  it("needs `full` for a push to main or to an unknown branch", async () => {
+    assert.equal((await find(mainPush, prReceipt())).verified, true);
+    for (const context of [mainPush, pushContext]) {
+      for (const scope of ["docs", "code"]) {
+        // oxlint-disable-next-line no-await-in-loop
+        assert.deepEqual(await find(context, prReceipt({ scope })), {
+          verified: false,
+          sourceRunId: null,
+          reasons: [`El recibo de la corrida 100 es de alcance ${scope}, se necesita full.`],
+        });
+      }
+    }
+  });
+
+  it("needs `full` for a release PR", async () => {
+    for (const scope of ["docs", "code"]) {
+      // oxlint-disable-next-line no-await-in-loop
+      assert.deepEqual(await find(releaseContext, developmentReceipt({ scope })), {
+        verified: false,
+        sourceRunId: null,
+        reasons: [`El recibo de la corrida 100 es de alcance ${scope}, se necesita full.`],
+      });
+    }
+  });
+
+  it("rejects a receipt of the old format or with an unknown scope", async () => {
+    const { scope: _, ...withoutScope } = prReceipt();
+    for (const receipt of [
+      { ...withoutScope, version: 1 },
+      prReceipt({ version: 1 }),
+      withoutScope,
+      prReceipt({ scope: "" }),
+      prReceipt({ scope: "all" }),
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop
+      assert.deepEqual(await find(developmentPush, receipt), {
+        verified: false,
+        sourceRunId: null,
+        reasons: ["El recibo de la corrida 100 tiene un formato desconocido."],
+      });
+    }
+  });
+
+  const env = { GITHUB_EVENT_NAME: "push", GITHUB_SHA: MERGE_SHA, GITHUB_RUN_ID: "1", TREE };
+
+  it("records the scope that ran, or `full` when it is not known", () => {
+    for (const scope of ["docs", "code", "full"])
+      assert.equal(buildReceipt({ ...env, SCOPE: scope }).scope, scope);
+    for (const scope of [undefined, "", "all"])
+      assert.equal(buildReceipt({ ...env, SCOPE: scope }).scope, "full");
+  });
+
+  it("carries the scope of the source over, and never guesses it", () => {
+    assert.equal(buildReceipt({ ...env, SOURCE_RUN_ID: "100", SCOPE: "docs" }).scope, "docs");
+    for (const scope of [undefined, "", "all"])
+      assert.throws(() => buildReceipt({ ...env, SOURCE_RUN_ID: "100", SCOPE: scope }), /SCOPE/);
   });
 });

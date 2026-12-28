@@ -112,8 +112,9 @@ it with the [`release-deploy`](.agents/skills/release-deploy/SKILL.md) skill.
   reruns by itself; closing the issue afterwards does not rerun it. Tests:
   `pnpm test:github`.
 - **`ci`** (`.github/workflows/ci.yml`): format, lint, typecheck, tests, tests
-  of the `.github` and `scripts/` scripts, and build. On every PR to `development` it runs in
-  full, on the code as it would look once merged. On push runs (after a merge)
+  of the `.github` and `scripts/` scripts, of the backups and of the deploy, and
+  build. A PR to `development` runs the part that its files need (see
+  [CI scopes](#ci-scopes)), on the code as it would look once merged. On push runs (after a merge)
   the job is named `ci (push)`: this way a push to `development` cannot satisfy
   the `ci` check of the release PR, which points to the same commit.
 
@@ -122,11 +123,32 @@ change `docker/*.Dockerfile`, `docker/compose.prod.yml`, `.dockerignore` or the
 workflow itself, and builds the five images without pushing. On a release tag it
 publishes them and deploys them (see [Releases](#releases)). Tag check tests: `pnpm test:github`.
 
+### CI scopes
+
+A PR to `development` runs one of three scopes. The highest one of all its files wins:
+
+| Scope  | Files                                                                                                   | Runs                                              |
+| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `docs` | `*.md` anywhere; `.html`, `.css` and `.json` inside `docs/`, `odd/` and `design/`                       | install and `pnpm fmt:check`                      |
+| `code` | everything else                                                                                         | all, except `pnpm test:backups` and `test:deploy` |
+| `full` | `docker/**` and `.github/**` (also their `.md`), and `.gitignore`, `.nvmrc`, `package.json` in the root | all                                               |
+
+- **The files** are the ones that differ between `development` and the code under
+  test, so a layer of a stack also counts the layers below it. A file that moves
+  counts in both places.
+- **Always `full`:** a PR to `main`, a push without a valid receipt, and a scope
+  that cannot be determined.
+- **Which one ran, and why:** the line `Alcance ...` in the step _Decide the scope_
+  of the job `receipt`.
+
+Script and tests: `.github/scripts/ci-scope.mjs`. Do not use `paths` or
+`paths-ignore` for this: a required check that does not start stays pending.
+
 ### CI receipts
 
 Every passing `ci` run uploads a **receipt** (artifact `ci-receipt`): the hash
 of the Git _tree_ that was tested (`git rev-parse HEAD^{tree}`, the fingerprint
-of the exact content), the commit, the event, the PR and the run. It exists so
+of the exact content), the scope that ran, the commit, the event, the PR and the run. It exists so
 CI does not run twice on the same code:
 
 - **After the merge to `development` or `main`:** the run finds the PR that
@@ -134,10 +156,13 @@ CI does not run twice on the same code:
   receipt. It computes the merged commit's tree and requires it to be **equal**
   to the receipt's (and the run, PR and head to match). If it matches, it
   finishes in seconds; if the receipt is missing or does not match, it runs the
-  full CI.
+  full CI. On `development` the receipt can have any scope, and the run records
+  that same scope; on `main` it has to be `full`.
 - **On the release PR (`development` → `main`):** it looks for the receipt of
   the green `development` run for that commit and compares it the same way.
-  Since `main` only receives `development`, the tree is the same. If that run is
+  Since `main` only receives `development`, the tree is the same. The scope has to
+  be `full`: when the last PR merged was `docs` or `code`, the release PR runs the
+  full CI. If that run is
   still in progress (for example, because something entered `development` while
   the release PR was open), it waits up to 10 minutes before running the full CI.
 
