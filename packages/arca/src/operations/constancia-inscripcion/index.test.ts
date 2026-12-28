@@ -294,9 +294,9 @@ describe("Chrome print header and footer (measured on IMPRIMIR PANTALLA PDFs)", 
   });
 
   it("shows the Sistema Registral URL of the person and the page count", () => {
-    const footer = printFooter("27160336922");
+    const footer = printFooter("27000002009");
     expect(footer).toContain(
-      "https://seti.afip.gob.ar/padron-puc-consulta-internet/ResponsiveIndexInternetAction.do?idPersona=27160336922",
+      "https://seti.afip.gob.ar/padron-puc-consulta-internet/ResponsiveIndexInternetAction.do?idPersona=27000002009",
     );
     expect(footer).toContain('<span class="pageNumber"></span>/<span class="totalPages"></span>');
   });
