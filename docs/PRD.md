@@ -113,3 +113,5 @@ clients, this work is repetitive, slow, and error-prone.
 | **Server resources**           | Chromium uses a lot of memory    | VPS with at least 4 GB of RAM and configurable concurrency.                                                                                       |
 
 **Dependencies:** ARCA (external service with no API for "Mis Comprobantes"), DonWeb Cloud Server, two domains with DNS pointing to the server.
+
+<!-- CI timing test, not to be merged. -->
