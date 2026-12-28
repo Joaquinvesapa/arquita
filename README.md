@@ -265,6 +265,9 @@ Agent and contributor rules: [AGENTS.md](AGENTS.md).
 - **Branches, issues and PRs:** `development` is the default branch and `main`
   is production. Every change goes through issue + PR, no direct push. See
   [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Task board:** ideas and tasks are on the owner's private
+  [Trello board](https://trello.com/b/EzGHsaV3/arquita). How agents use it:
+  [AGENTS.md](AGENTS.md#task-board).
 - **Commits:** Conventional Commits, description in English, imperative mood,
   lowercase, no trailing period, no emojis (e.g.
   `feat(app): add client login form`).

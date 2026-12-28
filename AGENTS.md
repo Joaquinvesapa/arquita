@@ -220,6 +220,17 @@ No direct pushes, force pushes or branch deletion on `development` or `main`.
 templates or releases updates this section (and `CONTRIBUTING.md`) in the same PR, so the next
 agent follows the new process.
 
+## Task board
+
+The owner's ideas and tasks are on a private Trello board: [Arquita](https://trello.com/b/EzGHsaV3/arquita).
+
+- Lists: **Ideas** → **Por hacer** (to do) → **En curso** (in progress) → **A revisar** (to review)
+  → **Listo** (done).
+- The owner and their orchestrator keep it up to date. Any other agent does not create, move or edit
+  cards unless the user asks.
+- It does not replace the workflow above: every change still needs its issue and its PR.
+- This repository is public: do not copy private content from the board into issues, PRs or docs.
+
 ## Working alongside other agents
 
 Several agents may work on this repo at once. Never switch branches, stash, reset or edit files
