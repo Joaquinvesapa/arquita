@@ -32,8 +32,8 @@ Decided in December 2026, with one client:
   landing on `arquita.com.ar` (`www` redirects to it) and the app on
   `app.arquita.com.ar`. The `sslip.io` hostnames were only for testing
   (`deploy.md` step 2).
-- **Local testing uses seed data only.** Production data never leaves the
-  server: its database holds the clients' claves fiscales.
+- **Local testing uses test data entered by hand.** The local database starts empty: there is no
+  seed script. Production data never leaves the server: its database holds the clients' claves fiscales.
 
 ## Stage 0: Foundations (local, no cost)
 
@@ -60,32 +60,32 @@ Steps 1 to 3 of [`deploy.md`](deploy.md), which cover:
 
 ## Stage 2: First manual deploy
 
-- [ ] Follow [`deploy.md`](deploy.md) exactly, understanding each command before
-      running it.
-- [ ] Repeat it by hand a couple of times before automating it.
+- [x] Follow [`deploy.md`](deploy.md) exactly, understanding each command before
+      running it (`v0.1.0`, issue #128).
+- [x] Repeat it by hand a couple of times before automating it (up to `v0.5.0`).
 
 ## Stage 3: Backups
 
 Three layers. A backup that lives on the same server as the database does not
-protect you.
+protect you. The owner confirmed on 2026-12-28 that the ticked items run in production.
 
 - [ ] **DonWeb snapshots.** Always take one before any risky change.
-- [ ] **`docker/scripts/backup.sh` via cron** every night, and
+- [x] **`docker/scripts/backup.sh` via cron** every night, and
       `backup.sh --predeploy <label>` before every deploy.
-- [ ] **Off-server copy** with restic, encrypted, in Cloudflare R2 (`docker/backup.env`, setup in
+- [x] **Off-server copy** with restic, encrypted, in Cloudflare R2 (`docker/backup.env`, setup in
       [`deploy.md`](deploy.md#off-site-setup-cloudflare-r2-once)).
-- [ ] **Weekly restore drill** with `docker/scripts/restore-drill.sh` via cron.
-- [ ] **Alerts** for failed or missing runs with healthchecks.io (`HC_BACKUP_URL`,
+- [x] **Weekly restore drill** with `docker/scripts/restore-drill.sh` via cron.
+- [x] **Alerts** for failed or missing runs with healthchecks.io (`HC_BACKUP_URL`,
       `HC_DRILL_URL`).
 - [ ] `CREDENTIALS_ENCRYPTION_KEY` stored in a password manager, **separate**
       from the backups.
 
 ## Stage 4: Automatic deploy with GitHub Actions
 
-A workflow connects to the server over SSH, checks out the version, runs
-`backup.sh`, and then `docker compose pull && docker compose up -d`.
+Pushing a release tag builds the images and deploys them over SSH. The steps, in order, are in
+[`deploy.md`](deploy.md#automatic-deploy).
 
-- [ ] Push to `main` → deploy to **staging**.
+- [ ] Merge to `main` → deploy to **staging** (when it exists, [Stage 5](#stage-5-staging)).
 - [x] Tag `v*` (for example `v1.2.0`) → deploy to **production** (`deploy` job
       in `release.yml`, `docker/scripts/deploy.sh`; see `docs/deploy.md`).
 - [x] SSH key dedicated to deploys, restricted to the deploy command, stored in
@@ -95,15 +95,15 @@ A workflow connects to the server over SSH, checks out the version, runs
 - [x] `pnpm check` before deploying: covered by the tag check. The tag must be
       on `main`, which only receives code through PRs with a green `ci`.
 - [x] Images are built in GitHub Actions and published to GHCR (`release.yml`);
-      the server only pulls them. Rollback is changing `ARQUITA_VERSION`.
+      the server only pulls them. Rollback: [`deploy.md`](deploy.md#rollback).
 
 ## Stage 5: Staging
 
-Postponed: with one client, production plus local (seed data) is enough. When
+Postponed: with one client, production plus local (test data) is enough. When
 we add it:
 
-- [ ] A second Cloud Server (2 vCPU and 4 GB: 2 GB is not enough to build the
-      Next.js images and run Chromium), separate from production.
+- [ ] A second Cloud Server (2 vCPU and 4 GB: 2 GB is not enough to run
+      Chromium), separate from production.
       That way Chromium does not compete for RAM, and it also lets us test Debian,
       Docker or Postgres upgrades before applying them in production.
 - [ ] Staging **never** uses real data: no client claves fiscales and no copies
@@ -111,10 +111,12 @@ we add it:
 - [ ] Each environment has its own `CREDENTIALS_ENCRYPTION_KEY`.
 
 ```
-feature branch ──PR──► main ──auto──► STAGING (testing)
-                                          │ ok
-                            tag v* ──► PRODUCTION
+working branch ──PR──► development ──release PR──► main ──auto──► STAGING (postponed)
+                                                    │
+                                                    └── tag vX.Y.Z ──► PRODUCTION
 ```
+
+Today there is no staging: a tag on `main` deploys straight to production.
 
 ## Stage 6: Monitoring
 

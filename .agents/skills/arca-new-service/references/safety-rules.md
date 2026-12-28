@@ -5,8 +5,8 @@ Source of truth: `docs/arca-automation-research.md` (sections 4 and 5) and
 
 ## Session
 
-- One ARCA session at a time. Never run the driver while the worker is processing jobs for
-  the same client.
+- One ARCA session at a time. Never run the driver while a worker is processing jobs, for any
+  client.
 - One password submission per run. If the login fails, stop and report the error code; never
   rerun without the human's ok (3-5 wrong attempts lock the clave).
 - Saved sessions last 30 min; use `--fresh` when the last login is older or unknown.

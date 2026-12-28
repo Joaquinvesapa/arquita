@@ -24,7 +24,7 @@ In DonWeb, create a **Cloud Server** with these settings:
 | Setting  | Value                                                                      |
 | -------- | -------------------------------------------------------------------------- |
 | Image    | **Debian 13 (trixie)**, minimal install (not the marketplace Docker image) |
-| vCPU/RAM | **4 vCPU / 4 GB** (at least 2 vCPU / 4 GB: Next.js builds and Chromium)    |
+| vCPU/RAM | **4 vCPU / 4 GB** (at least 2 vCPU / 4 GB: Chromium needs the memory)      |
 | Storage  | **40 GB**. It can grow later but never shrink, so do not over-buy          |
 | Backup   | Daily, since the server holds real client data                             |
 | Licenses | None                                                                       |
@@ -156,19 +156,19 @@ chmod 600 docker/prod.env
 Fill in `docker/prod.env`. Each variable is documented in the template, and the
 file is in `.gitignore`.
 
-| Variable                                          | Value                                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `DOMAIN_APP` / `DOMAIN_LANDING`                   | The domains from step 2                                                        |
-| `ACME_EMAIL`                                      | Email for Let's Encrypt                                                        |
-| `ARQUITA_VERSION`                                 | The release tag to run, for example `v0.5.0` (every deploy updates it)         |
-| `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain (runtime only; images bake in the GitHub variables)   |
-| `BETTER_AUTH_URL`                                 | Same as `NEXT_PUBLIC_APP_URL`                                                  |
-| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `arquita`                                                         |
-| `POSTGRES_PASSWORD`                               | `openssl rand -hex 32`. Must be URL-safe because it goes inside `DATABASE_URL` |
-| `BETTER_AUTH_SECRET`                              | `openssl rand -base64 32`                                                      |
-| `CREDENTIALS_ENCRYPTION_KEY`                      | `openssl rand -base64 32`                                                      |
-| `WORKER_CONCURRENCY`                              | `1`: one ARCA session at a time (see `arca-automation-research.md`)            |
-| `HEADLESS`                                        | `false`: headful Chromium inside Xvfb, without the headless marker             |
+| Variable                                          | Value                                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `DOMAIN_APP` / `DOMAIN_LANDING`                   | The domains from step 2                                                                           |
+| `ACME_EMAIL`                                      | Email for Let's Encrypt                                                                           |
+| `ARQUITA_VERSION`                                 | The release tag to run, for example `v0.5.0` (every deploy updates it)                            |
+| `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_LANDING_URL` | `https://` + each domain (runtime only; images bake in the GitHub variables)                      |
+| `BETTER_AUTH_URL`                                 | Same as `NEXT_PUBLIC_APP_URL`                                                                     |
+| `POSTGRES_USER` / `POSTGRES_DB`                   | For example, `arquita`                                                                            |
+| `POSTGRES_PASSWORD`                               | `openssl rand -hex 32`. Must be URL-safe because it goes inside `DATABASE_URL`                    |
+| `BETTER_AUTH_SECRET`                              | `openssl rand -base64 32`                                                                         |
+| `CREDENTIALS_ENCRYPTION_KEY`                      | `openssl rand -base64 32`                                                                         |
+| `WORKER_CONCURRENCY`                              | Always `1`: one ARCA session at a time ([why](arca-automation-research.md#5-behavior-profile-v0)) |
+| `HEADLESS`                                        | `false`: headful Chromium inside Xvfb, without the headless marker                                |
 
 > ⚠️ **`CREDENTIALS_ENCRYPTION_KEY` must not be lost or changed lightly.**
 > Without that key, all stored claves fiscales (ARCA tax passwords) become
@@ -339,13 +339,13 @@ Once, by the maintainer. Steps 1-4 on the laptop unless they say "on the server"
 5. **Tag ruleset**, so only the maintainer can create release tags: **Settings → Rules →
    Rulesets → New ruleset → New tag ruleset**:
 
-   | Field       | Value                                                    |
-   | ----------- | -------------------------------------------------------- |
-   | Name        | `release tags`                                           |
-   | Enforcement | Active                                                   |
-   | Bypass list | Repository admin                                         |
-   | Target      | Include by pattern `v*`                                  |
-   | Rules       | Restrict creations, Restrict updates, Restrict deletions |
+   | Field       | Value                                                                        |
+   | ----------- | ---------------------------------------------------------------------------- |
+   | Name        | `release tags`                                                               |
+   | Enforcement | Active                                                                       |
+   | Bypass list | Repository admin                                                             |
+   | Target      | Include by pattern `v*`                                                      |
+   | Rules       | Restrict creations, Restrict updates, Restrict deletions, Block force pushes |
 
 6. **Bootstrap.** The first release that contains `deploy.sh` is deployed by hand on the server
    (the scripts are not there yet):
@@ -678,7 +678,6 @@ the client view, and the accountant can ask for a new one.
 | One-off dump       | `docker/scripts/backup.sh` (also copies off-site), `scp` to download                                     |
 | Restart the worker | `dc restart worker`                                                                                      |
 | Create an account  | `dc run --rm user-create --username <username> [--name "<name>"]` (pulls the image of `ARQUITA_VERSION`) |
-| Scale parallelism  | Raise `WORKER_CONCURRENCY` in `prod.env` and run `dc up -d worker`                                       |
 
 ### Resource usage
 

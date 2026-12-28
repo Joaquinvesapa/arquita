@@ -186,7 +186,7 @@ Lives in GitHub, not in the code. If it has to be redone:
   `main`: merge commit only; does not require an up-to-date branch because it
   only receives `development`.
 - Tag ruleset `release tags` (pattern `v*`, bypass: Repository admin): restrict
-  creations, updates and deletions, so only the maintainer creates release tags
+  creations, updates and deletions, and block force pushes, so only the maintainer creates release tags
   (each one deploys to production).
 - Environment `production`: tags `v*` only; variables `NEXT_PUBLIC_APP_URL`,
   `NEXT_PUBLIC_LANDING_URL`, `DEPLOY_HOST`, `DEPLOY_USER`; secrets

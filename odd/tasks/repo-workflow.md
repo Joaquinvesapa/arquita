@@ -11,7 +11,7 @@ Plan agreed with the user on 2026-12-02. CI (S6) approved after the research; de
 - S4 Releases. User: "Cuando querramos sacar una nueva version en proudccion vamos a tener que hacer un merge de development a main, indicar un nuevo tag y recien ahi se va a hacer el deploy en el cloud server." PRs into `main` must come from `development` of this repository.
 - S5 Merge methods (user decision, 2026-12-02): squash into `development`, merge commit into `main`. No required approvals ("No, por ahora trabajo solo").
 - S6 CI. User: "quiero que armemos un CI que va a tener que correr cada vez que se haga un PR y luego cuando se mergee, igual esto que te digo quiero que antes lo investiguemos a ver si no es redundante hacer 2 corridas de ci sobre lo mismo o si lo mejor es tratar de hacer algun sistema de recibo que me permita mergear si es que no sambio ese recibo que aprobo el CI." And: "ademas de verificar que el recibo exista, tenemos que validar tambien que coincida el recibo guardado con el que mergeamos". Design (approved: "si. vamos con eso"): full CI on every PR into `development` (strict up-to-date); every successful run uploads a receipt (artifact `ci-receipt`: tree, commit, event, PR, head, run). After a merge, and on a release PR, the run finds the receipt by provenance (push: merged PR -> its successful `pull_request` run for the final head; release PR: `development`'s successful push run for the PR head), computes the tree itself and requires it to equal the receipt's tree, plus same run, event, PR/head or commit. Missing or different receipt -> full CI. Required check: `ci`.
-- S7 Deploy (pending, first deploy): tag on `main` triggers the deploy; protect release tags.
+- S7 Deploy (done, see T6): tag on `main` triggers the deploy; protect release tags.
 
 ## Tasks
 
@@ -24,7 +24,7 @@ Plan agreed with the user on 2026-12-02. CI (S6) approved after the research; de
 - T5b S6 Find receipts by the `ci` job conclusion, not the run conclusion (L9). Inline. Done: commit a9400d4 (PR #17, issue #16).
 - T5c S6 Regression tests from the second verification and a bounded wait on release PRs for development's run (L10). Inline. Done: commit b07b0a0 (PR #19, issue #18).
 - T5d S6 Push runs report `ci (push)` so only the PR's own run satisfies the required `ci` (L11). Inline. Done: commit 322e06d (PR #23, issue #22).
-- T6 S7 Tag-driven deploy and tag protection. Waits for the first deploy.
+- T6 S7 Tag-driven deploy and tag protection. Done: PR #165 (issue #164), log in [`auto-deploy.md`](auto-deploy.md).
 
 ## Log
 
