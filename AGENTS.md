@@ -160,18 +160,20 @@ are updated and how an audit reports what it finds) and
 [`natural-writing`](.agents/skills/natural-writing/SKILL.md) (writing rules for docs, PRs, issues
 and messages).
 
-| Doc                                              | Owns                                     |
-| ------------------------------------------------ | ---------------------------------------- |
-| [`README.md`](README.md)                         | setup, scripts, database, conventions    |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md)             | branches, issues, PRs, releases, CI      |
-| [`docs/PRD.md`](docs/PRD.md)                     | product requirements                     |
-| [`docs/deploy.md`](docs/deploy.md)               | deployment and operations                |
-| [`docs/releasing.md`](docs/releasing.md)         | release and production deploy procedure  |
-| [`docs/infra-roadmap.md`](docs/infra-roadmap.md) | infrastructure stages                    |
-| [`docs/design-system.md`](docs/design-system.md) | design system for humans                 |
-| [`design/system.md`](design/system.md)           | design tokens for design tooling         |
-| `docs/arca/<operation>.md`                       | ARCA screen map of one operation         |
-| `odd/tasks/<feature>.md`                         | specs, tasks and log of a larger feature |
+| Doc                                                                    | Owns                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------- |
+| [`README.md`](README.md)                                               | setup, scripts, database, conventions        |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                                   | branches, issues, PRs, releases, CI          |
+| [`docs/PRD.md`](docs/PRD.md)                                           | product requirements                         |
+| [`docs/deploy.md`](docs/deploy.md)                                     | deployment and operations                    |
+| [`docs/releasing.md`](docs/releasing.md)                               | release and production deploy procedure      |
+| [`docs/infra-roadmap.md`](docs/infra-roadmap.md)                       | infrastructure stages                        |
+| [`docs/design-system.md`](docs/design-system.md)                       | design system for humans                     |
+| [`docs/landing.md`](docs/landing.md)                                   | how the public landing is built              |
+| [`docs/arca-automation-research.md`](docs/arca-automation-research.md) | legal framework and behavior profile in ARCA |
+| [`design/system.md`](design/system.md)                                 | design tokens for design tooling             |
+| `docs/arca/<operation>.md`                                             | ARCA screen map of one operation             |
+| `odd/tasks/<feature>.md`                                               | specs, tasks and log of a larger feature     |
 
 ## UI design
 

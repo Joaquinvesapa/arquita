@@ -210,7 +210,7 @@ Owner: `docs/design-system.md#ui-copy-less-text`. Every artboard follows it:
 ## Component rules
 
 - **Button** (`packages/ui/src/components/button.tsx`): variants `default|destructive|outline|secondary|ghost|link`; sizes `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg`; `default` hovers with `--primary-hover`; `outline` uses `--input` border on `--card`; `destructive` uses `--destructive` + `--destructive-foreground`.
-- **Badge** (`packages/ui/src/components/badge.tsx`): pill-shaped (`rounded-full`), variants `default|secondary|destructive|outline|ghost|link` plus status variants `queued|running|success|failed` (`En cola`, `En curso`, `Completado`, `Fallido`) using `--status-*` tokens; always icon + text, never color alone.
+- **Badge** (`packages/ui/src/components/badge.tsx`): pill-shaped (`rounded-full`), variants `default|secondary|destructive|outline|ghost|link` plus status variants `queued|running|success|failed` (labels: `docs/design-system.md#badge`) using `--status-*` tokens; always icon + text, never color alone.
 - **Card** (`packages/ui/src/components/card.tsx`): flat (`box-shadow: none`), `rounded-xl`, `border` (`--border`), `--card` background; `CardTitle` in `--font-serif`.
 - **Input** (`packages/ui/src/components/input.tsx`): `h-9`, `rounded-md`, `--input` border, `--card` background, `focus-visible` with `--ring` (`ring-[3px] ring-ring/50`), `aria-invalid` with `--destructive` border and visible error text.
 - **Separator** (`packages/ui/src/components/separator.tsx`): 1px `--border` line (`horizontal` or `vertical`).

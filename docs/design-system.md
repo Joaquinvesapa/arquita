@@ -158,14 +158,29 @@ They live in `packages/ui/src/components/`.
 
 ### Badge
 
-Keeps its existing variants and adds four status variants, pill-shaped and designed for icon + label. Labels are UI copy and stay in Spanish:
+Keeps its existing variants and adds four status variants, pill-shaped and designed for icon + label:
 
-| Variant   | Label                  | Icon (Lucide)  | When                                  |
-| --------- | ---------------------- | -------------- | ------------------------------------- |
-| `queued`  | En cola (queued)       | `Clock`        | The operation is waiting for its turn |
-| `running` | En curso (running)     | `LoaderCircle` | The worker is executing it            |
-| `success` | Completado (completed) | `CircleCheck`  | Finished successfully                 |
-| `failed`  | Fallido (failed)       | `CircleX`      | Finished with an error                |
+| Variant   | Icon (Lucide)  | When                                  |
+| --------- | -------------- | ------------------------------------- |
+| `queued`  | `Clock`        | The operation is waiting for its turn |
+| `running` | `LoaderCircle` | The worker is executing it            |
+| `success` | `CircleCheck`  | Finished successfully                 |
+| `failed`  | `CircleX`      | Finished with an error                |
+
+The label depends on what the badge describes. These are the texts of a gestión:
+
+| Variant   | One job (`PHASE_LABELS`)           | The whole gestión (`OVERALL_LABELS`) | One CCMA job when it ends (`CCMA_STATE_LABELS`) |
+| --------- | ---------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| `queued`  | «En cola», «Esperando turno»       |                                      | «Sin CCMA»                                      |
+| `running` | «Ingresando a ARCA», «Descargando» | «En curso»                           |                                                 |
+| `success` | «Listo»                            | «Completada»                         | «Completado»                                    |
+| `failed`  | «Falló»                            | «Terminó con fallas», «Falló»        | «Fallido»                                       |
+
+The first two lists are in `apps/app/src/lib/gestion-states.ts` and the third in
+`apps/app/src/gestiones/ccma/run.ts`. Each gestión can replace «Descargando» with its own
+`workingLabel`: CCMA says «Calculando la deuda», and Constancia de inscripción and Datos registrales
+say «Generando PDF». «Esperando turno», «Terminó con fallas» and
+«Sin CCMA» use another icon: `Hourglass`, `TriangleAlert` and `Info`.
 
 They use the `--status-*` and `--status-*-bg` tokens. Always show icon and label together.
 
@@ -176,6 +191,10 @@ No shadow, with a `--border` border. `CardTitle` uses the serif font.
 ### Input
 
 `--input` border, `--card` background, focus with `--ring`. In the invalid state (`aria-invalid`) the border and message use `--destructive`; the error message is shown as text, not only as a red border.
+
+### AlertDialog
+
+Modal dialog: asks before an action with consequences, or confirms that a gestión was launched. `--card` dialog of up to 440px over a `--scrim` backdrop, with a serif title and an optional round `AlertDialogIcon`.
 
 ### InfoPopover
 
@@ -215,7 +234,7 @@ Accessibility: the "Menú" button exposes `aria-controls` and `aria-expanded`; d
 
 ## Theme
 
-Follows the system, with a button to switch. Uses `next-themes` with `attribute="class"`, `defaultTheme="system"`, `enableSystem`, and the choice is stored. `<html>` carries `suppressHydrationWarning`. The button is in the sidebar footer and reads "Modo oscuro" (dark mode) or "Modo claro" (light mode). The landing page follows the system and has no button.
+Follows the system, with a button to switch. Uses `next-themes` with `attribute="class"`, `defaultTheme="system"`, `enableSystem`, and the choice is stored. `<html>` carries `suppressHydrationWarning`. The button is in the sidebar footer and reads "Modo oscuro" (dark mode) or "Modo claro" (light mode). The landing page is always light and has no button ([`landing.md`](landing.md)).
 
 ## Accessibility
 

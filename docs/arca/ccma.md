@@ -136,6 +136,9 @@ Nro 27562», «Ajuste Pago Obligacion Mensual Autonomo.».
   inválido.», «El Período Hasta debe ser posterior o igual al Período Desde.», «El Período Desde
   debe ser posterior o igual al 04/2000 y anterior o igual al <hasta>».
 
+The target CUIT is not in `select[name=selectCuit]`: the job fails with `NO_CCMA` and is not
+retried. The app shows it as «Sin CCMA».
+
 Any alert after «CALCULO DE DEUDA» means invalid params: fail the job, never retry blindly.
 Session expired, ARCA down and other stop signals: see
 `.agents/skills/arca-new-service/references/safety-rules.md`.
@@ -152,5 +155,3 @@ Session expired, ARCA down and other stop signals: see
 
 - Represented persons that are not monotributista or autónomo: CCMA may not list them or may
   show an error. Not observed yet.
-- How the operation should behave when the target CUIT is not in `select[name=selectCuit]`
-  (likely a typed "not represented / service not delegated" failure; to decide).

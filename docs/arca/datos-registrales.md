@@ -6,15 +6,15 @@ Read before changing `packages/arca/src/operations/datos-registrales/`. Template
 `.agents/skills/arca-new-service/`. The portal card and the person picker are the same as in
 [`constancia-inscripcion.md`](constancia-inscripcion.md).
 
-| Field         | Value                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| Operation id  | `datos-registrales`                                                                                      |
-| Portal card   | `a.panel[title="padron-puc-consulta-internet"]` (SISTEMA REGISTRAL)                                      |
-| Opens in      | popup on `seti.afip.gob.ar/padron-puc-consulta-internet/`; content in `iframe#iconte` (name `contenido`) |
-| Person picker | «Elegí una persona para ingresar», links `ResponsiveIndexInternetAction.do?idPersona=<CUIT>`             |
-| Output        | `resumen_<CUIT>.pdf`: ARCA's own report (Apache FOP), A4 landscape, 2–4 pages, CUIT on every page        |
-| Files kept    | PDF: 183 days after the download                                                                         |
-| Last verified | 2026-12-10, a person with no represented persons, a monotributista and her represented sucesión          |
+| Field         | Value                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operation id  | `datos-registrales`                                                                                                                                                         |
+| Portal card   | `a.panel[title="padron-puc-consulta-internet"]` (SISTEMA REGISTRAL)                                                                                                         |
+| Opens in      | popup on `seti.afip.gob.ar/padron-puc-consulta-internet/`; content in `iframe#iconte` (name `contenido`)                                                                    |
+| Person picker | «Elegí una persona para ingresar», links `ResponsiveIndexInternetAction.do?idPersona=<CUIT>`                                                                                |
+| Output        | `resumen_<CUIT>.pdf` in ARCA, saved as `resumen_<CUIT>_<YYYY-MM-DD>.pdf` (day of the download): ARCA's own report (Apache FOP), A4 landscape, 2–4 pages, CUIT on every page |
+| Files kept    | PDF: 183 days after the download                                                                                                                                            |
+| Last verified | 2026-12-10, a person with no represented persons, a monotributista and her represented sucesión                                                                             |
 
 ## Flow
 

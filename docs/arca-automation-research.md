@@ -14,9 +14,10 @@ Tags: **[V]** primary source read; **[S]** search summary only; **[U]** unverifi
    portal). No tool changes that.
 2. **Official web services are the allowed route.** The constancia de inscripción has one
    (`ws_sr_constancia_inscripcion`). Mis Comprobantes does not.
-3. **Decision (2026-12-03):** the product accepts the risk and automates the portal for Mis
-   Comprobantes, following the conservative [behavior profile](#5-behavior-profile-v0). Client
-   claves fiscales stay stored for now and are reviewed once there is a legal opinion.
+3. **Decision (2026-12-03, extended on 2026-12-28):** the owner accepts the risk and automates the
+   portal for the four gestiones: Mis Comprobantes, Constancia de inscripción, Datos registrales
+   and CCMA. All follow the conservative [behavior profile](#5-behavior-profile-v0). Client claves
+   fiscales stay stored for now and are reviewed once there is a legal opinion.
 
 ## 1. Legal framework
 
@@ -116,7 +117,8 @@ Rejected tools:
 Starting values, tuned by measuring. Implemented in `packages/arca/src/pacing.ts`,
 `packages/arca/src/queue.ts` and `apps/worker`.
 
-- **Concurrency:** one ARCA session at a time (`WORKER_CONCURRENCY=1`). One active job per
+- **Concurrency:** one ARCA session at a time, across all clients (`WORKER_CONCURRENCY=1`). This
+  is a fixed rule (owner's decision, 2026-12-28): do not raise it to go faster. One active job per
   client (`singleton` queue keyed by client id).
 - **Logins:** started 45 to 120 seconds apart at random. One password submission per attempt;
   no automatic retry on a wrong clave.
