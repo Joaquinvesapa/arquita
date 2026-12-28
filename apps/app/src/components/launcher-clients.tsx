@@ -103,7 +103,9 @@ export function LauncherClients({
 
   const visible = clients.filter((c) => {
     const q = query.trim().toLowerCase();
-    const matches = !q || c.name.toLowerCase().includes(q) || c.cuit.includes(digits(q));
+    const cuit = digits(q);
+    const matches =
+      !q || c.name.toLowerCase().includes(q) || (cuit !== "" && c.cuit.includes(cuit));
     if (!matches) return false;
     if (filter === "need") return needsColumn(c);
     if (filter === "relations") return hasRelations(c);
