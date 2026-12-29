@@ -127,11 +127,12 @@ Fonts are loaded with `next/font/google` in each app's `layout.tsx`, using the v
 
 ## Shape
 
-| Element                    | Rule                                          |
-| -------------------------- | --------------------------------------------- |
-| Controls (buttons, inputs) | 6px radius (`--radius: 0.375rem`)             |
-| Cards and sidebar items    | ≈10px (`rounded-xl`, derived from `--radius`) |
-| Separation                 | Thin borders (`--border`) instead of shadows  |
+| Element                 | Rule                                              |
+| ----------------------- | ------------------------------------------------- |
+| Buttons and inputs      | 4px (`rounded-md`, derived from `--radius`)       |
+| Rows and small boxes    | 6px (`rounded-lg`, equal to `--radius: 0.375rem`) |
+| Cards and sidebar items | ≈10px (`rounded-xl`, derived from `--radius`)     |
+| Separation              | Thin borders (`--border`) instead of shadows      |
 
 Cards have no shadow.
 

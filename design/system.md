@@ -171,10 +171,10 @@ Numbers in tables and counters use tabular figures (`tabular-nums`). Scale: disp
 
 | Token         | Value                       | Usage                           | Source                               |
 | ------------- | --------------------------- | ------------------------------- | ------------------------------------ |
-| `--radius`    | `0.375rem`                  | Base: 6px on controls           | `packages/ui/src/styles/globals.css` |
+| `--radius`    | `0.375rem`                  | Base (6px); the others derive from it | `packages/ui/src/styles/globals.css` |
 | `--radius-sm` | `calc(var(--radius) - 4px)` | Small details (2px)             | `packages/ui/src/styles/globals.css` |
-| `--radius-md` | `calc(var(--radius) - 2px)` | Compact controls (4px)          | `packages/ui/src/styles/globals.css` |
-| `--radius-lg` | `var(--radius)`             | Buttons and inputs (6px)        | `packages/ui/src/styles/globals.css` |
+| `--radius-md` | `calc(var(--radius) - 2px)` | Buttons and inputs (4px)        | `packages/ui/src/styles/globals.css` |
+| `--radius-lg` | `var(--radius)`             | Rows and small boxes, "Menú" button (6px) | `packages/ui/src/styles/globals.css` |
 | `--radius-xl` | `calc(var(--radius) + 4px)` | Cards and sidebar items (≈10px) | `packages/ui/src/styles/globals.css` |
 | `.sh-top` + `.sh-main` | `calc(var(--radius) + 6px)` | Content sheet (top corners on the top bar, bottom corners on main; `0` on `<1024px`) | `packages/ui/src/styles/globals.css` |
 
@@ -209,7 +209,7 @@ Owner: `docs/design-system.md#ui-copy-less-text`. Every artboard follows it:
 
 ## Component rules
 
-- **Button** (`packages/ui/src/components/button.tsx`): variants `default|destructive|outline|secondary|ghost|link`; sizes `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg`; `default` hovers with `--primary-hover`; `outline` uses `--input` border on `--card`; `destructive` uses `--destructive` + `--destructive-foreground`.
+- **Button** (`packages/ui/src/components/button.tsx`): `rounded-md`; variants `default|destructive|outline|secondary|ghost|link`; sizes `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg`; `default` hovers with `--primary-hover`; `outline` uses `--input` border on `--card`; `destructive` uses `--destructive` + `--destructive-foreground`.
 - **Badge** (`packages/ui/src/components/badge.tsx`): pill-shaped (`rounded-full`), variants `default|secondary|destructive|outline|ghost|link` plus status variants `queued|running|success|failed` (labels: `docs/design-system.md#badge`) using `--status-*` tokens; always icon + text, never color alone.
 - **Card** (`packages/ui/src/components/card.tsx`): flat (`box-shadow: none`), `rounded-xl`, `border` (`--border`), `--card` background; `CardTitle` in `--font-serif`.
 - **Input** (`packages/ui/src/components/input.tsx`): `h-9`, `rounded-md`, `--input` border, `--card` background, `focus-visible` with `--ring` (`ring-[3px] ring-ring/50`), `aria-invalid` with `--destructive` border and visible error text.
