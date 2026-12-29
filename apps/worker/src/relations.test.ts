@@ -11,33 +11,33 @@ describe("planRelationsSync", () => {
       {
         loginCuit: "20111111112",
         representees: [
-          { cuit: "20143923410", name: "NEGRINI", services: ["Mis Comprobantes"] },
-          { cuit: "27160336922", name: null, services: [] },
+          { cuit: "20200000103", name: "GOMEZ", services: ["Mis Comprobantes"] },
+          { cuit: "27000002009", name: null, services: [] },
         ],
       },
       NOW,
     );
     expect(plan.upserts).toEqual([
       {
-        where: { clientId_cuit: { clientId: "client-1", cuit: "20143923410" } },
+        where: { clientId_cuit: { clientId: "client-1", cuit: "20200000103" } },
         create: {
           clientId: "client-1",
-          cuit: "20143923410",
-          name: "NEGRINI",
+          cuit: "20200000103",
+          name: "GOMEZ",
           services: ["Mis Comprobantes"],
         },
-        update: { name: "NEGRINI", services: ["Mis Comprobantes"] },
+        update: { name: "GOMEZ", services: ["Mis Comprobantes"] },
       },
       {
         // A null name never overwrites a name already stored.
-        where: { clientId_cuit: { clientId: "client-1", cuit: "27160336922" } },
-        create: { clientId: "client-1", cuit: "27160336922", name: null, services: [] },
+        where: { clientId_cuit: { clientId: "client-1", cuit: "27000002009" } },
+        create: { clientId: "client-1", cuit: "27000002009", name: null, services: [] },
         update: { services: [] },
       },
     ]);
     expect(plan.deleteWhere).toEqual({
       clientId: "client-1",
-      cuit: { notIn: ["20143923410", "27160336922"] },
+      cuit: { notIn: ["20200000103", "27000002009"] },
     });
     expect(plan.clientUpdate).toEqual({ relationsSyncedAt: NOW, relationsSyncError: null });
   });

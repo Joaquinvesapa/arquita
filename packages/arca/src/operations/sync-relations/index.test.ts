@@ -81,17 +81,17 @@ describe("sync-relations operation", () => {
           services: ["Mis Comprobantes"],
         },
         {
-          cuit: "20143923410",
-          name: "SUCESION DE NEGRINI SERGIO GERARDO",
+          cuit: "20200000103",
+          name: "SUCESION DE GOMEZ ANA",
           services: ["Mis Comprobantes", "Sistema de Cuentas Tributarias"],
         },
-        { cuit: "27160336922", name: null, services: [] },
+        { cuit: "27000002009", name: null, services: [] },
       ].sort((a, b) => a.cuit.localeCompare(b.cuit)),
     });
     expect(fake.detailRequests).toHaveLength(3);
     // Only counts and step names: no names or CUITs.
     const text = logs.join("\n");
-    expect(text).not.toMatch(/\d{11}|PEREZ|NEGRINI|Mis Comprobantes/);
+    expect(text).not.toMatch(/\d{11}|PEREZ|GOMEZ|Mis Comprobantes/);
   });
 
   it("works when ARCA lands directly on main.aspx", async () => {
@@ -131,7 +131,7 @@ describe("sync-relations operation", () => {
   });
 
   it("fails with UNEXPECTED_PAGE when the login person is not selectable", async () => {
-    const { result } = await run({ authority: [{ cuit: "20143923410", name: "OTRO" }] });
+    const { result } = await run({ authority: [{ cuit: "20200000103", name: "OTRO" }] });
     expect(await errorOf(result)).toMatchObject({ code: "UNEXPECTED_PAGE" });
   });
 });
