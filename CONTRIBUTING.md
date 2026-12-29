@@ -171,6 +171,22 @@ origin and then compared. Script and tests: `.github/scripts/ci-receipt.mjs`.
 Limit: a PR that modifies `ci.yml` or the `.github` scripts changes its own CI;
 that is reviewed in the diff like any other change.
 
+## Test and example data
+
+This repo is public. Docs, tests and fixtures use **invented data only**: never the CUIT or the
+name of a real person or company. The same goes for issues, PRs and commit messages.
+
+If a real identifier gets in, replace it with an invented one in a normal PR. Do not repeat the
+value, or say where it was, in the issue, the PR or the commit.
+
+**Git history is not rewritten.** Identifiers that were replaced with placeholders are still in old
+commits and in the diffs of the PRs that replaced them. The owner decided on 2026-12-28 to leave
+them there, because a rewrite would mean:
+
+- lifting the protection of `development` and `main`, which blocks force pushes;
+- pushing the release tags again while `AUTO_DEPLOY` is on, and each tag push deploys to production;
+- asking GitHub support to purge the refs of the PRs, which keep the old commits.
+
 ## Repo configuration (reference)
 
 Lives in GitHub, not in the code. If it has to be redone:
