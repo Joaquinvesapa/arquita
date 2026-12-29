@@ -51,7 +51,7 @@ function html(route: Route, body: string): Promise<void> {
 
 export const DEFAULT_REPRESENTEES: FakeRepresentee[] = [
   {
-    cuit: "20143923410",
+    cuit: "20200000103",
     rows: [
       [FAKE_LOGIN_CUIT, "Mis Comprobantes", "SI"],
       [FAKE_LOGIN_CUIT, "Mis Comprobantes", "SI"],
@@ -61,12 +61,12 @@ export const DEFAULT_REPRESENTEES: FakeRepresentee[] = [
     ],
   },
   { cuit: FAKE_LOGIN_CUIT, rows: [[FAKE_LOGIN_CUIT, "Mis Comprobantes", "SI"]] },
-  { cuit: "27160336922", rows: [["27999999995", "Solo Otro", "SI"]] },
+  { cuit: "27000002009", rows: [["27999999995", "Solo Otro", "SI"]] },
 ];
 
 export const DEFAULT_AUTHORITY = [
   { cuit: FAKE_LOGIN_CUIT, name: "PEREZ JUAN" },
-  { cuit: "20143923410", name: "SUCESION DE NEGRINI SERGIO GERARDO" },
+  { cuit: "20200000103", name: "SUCESION DE GOMEZ ANA" },
 ];
 
 export async function installFakeRelations(

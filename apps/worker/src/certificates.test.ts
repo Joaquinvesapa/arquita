@@ -45,7 +45,7 @@ describe("planCertificates", () => {
     expect(() =>
       planCertificates({
         operationType: CONSTANCIA_OPERATION,
-        result: { ...result, targetCuit: "27160336922" },
+        result: { ...result, targetCuit: "27000002009" },
         job,
         artifacts,
       }),

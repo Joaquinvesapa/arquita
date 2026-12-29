@@ -5,7 +5,7 @@ import { csvHeaderNames, parseMisComprobantesCsv, PARSER_VERSION, V1_HEADERS } f
 
 const header = V1_HEADERS.map((name) => `"${name}"`).join(";");
 const row =
-  "2026-11-06;18;81;63609748;63609748;37430006563501;80;30657866330;LITORAL GAS S A;;;1,00;$;0,00;0,00;0,00;0,00;0,00;0,00;0,00;2520,26;12000,86;0,00;0,00;12000,86;0,00;0,00;0,00;2520,26;14406,12";
+  "2026-11-06;18;81;12345678;12345678;70000000000001;80;30000003006;PROVEEDOR S A;;;1,00;$;0,00;0,00;0,00;0,00;0,00;0,00;0,00;2520,26;12000,86;0,00;0,00;12000,86;0,00;0,00;0,00;2520,26;14406,12";
 
 const csvHeaderNamesOriginal = (line: string) => line.split(";").map((n) => n.replaceAll('"', ""));
 
@@ -22,10 +22,10 @@ describe("parseMisComprobantesCsv", () => {
     const at = (name: string) => cells?.[V1_HEADERS.indexOf(name as never)];
     expect(at("Fecha de Emisión")).toBe("2026-11-06");
     expect(at("Tipo de Comprobante")).toBe(18);
-    expect(at("Número Desde")).toBe(63609748);
-    expect(at("Cód. Autorización")).toBe("37430006563501");
-    expect(at("Nro. Doc. Emisor")).toBe("30657866330");
-    expect(at("Denominación Emisor")).toBe("LITORAL GAS S A");
+    expect(at("Número Desde")).toBe(12345678);
+    expect(at("Cód. Autorización")).toBe("70000000000001");
+    expect(at("Nro. Doc. Emisor")).toBe("30000003006");
+    expect(at("Denominación Emisor")).toBe("PROVEEDOR S A");
     expect(at("Nro. Doc. Receptor")).toBeNull();
     expect(at("Tipo Cambio")).toBe(1);
     expect(at("Moneda")).toBe("$");
@@ -34,7 +34,7 @@ describe("parseMisComprobantesCsv", () => {
   });
 
   it("accepts a BOM, a missing final newline and quoted cells with separators", () => {
-    const quoted = row.replace("LITORAL GAS S A", '"GAS; S ""A"""');
+    const quoted = row.replace("PROVEEDOR S A", '"GAS; S ""A"""');
     const parsed = parseMisComprobantesCsv(`﻿${header}\n${quoted}`);
     expect(parsed.rows[0]?.[V1_HEADERS.indexOf("Denominación Emisor")]).toBe('GAS; S "A"');
   });
@@ -53,7 +53,7 @@ describe("parseMisComprobantesCsv", () => {
     const emitidosHeader =
       '"Fecha de Emisión";"Tipo de Comprobante";"Punto de Venta";"Número Desde";"Número Hasta";"Cód. Autorización";"Tipo Doc. Receptor";"Nro. Doc. Receptor";"Denominación Receptor";"Tipo Cambio";"Moneda";"Imp. Neto Gravado Total";"Total IVA";"Imp. Total"';
     const emitidosRow =
-      "2026-11-06;11;5;123;123;70123456789012;80;30657866330;CLIENTE SRL;1,00;$;1000,00;210,00;1210,00";
+      "2026-11-06;11;5;123;123;70123456789012;80;30000003006;CLIENTE SRL;1,00;$;1000,00;210,00;1210,00";
 
     it("parses a realistic row with numeric amounts and a text receptor CUIT", () => {
       const parsed = parseMisComprobantesCsv(`${emitidosHeader}\r\n${emitidosRow}\r\n`);
@@ -64,7 +64,7 @@ describe("parseMisComprobantesCsv", () => {
       expect(at("Fecha de Emisión")).toBe("2026-11-06");
       expect(at("Tipo de Comprobante")).toBe(11);
       expect(at("Tipo Doc. Receptor")).toBe(80);
-      expect(at("Nro. Doc. Receptor")).toBe("30657866330");
+      expect(at("Nro. Doc. Receptor")).toBe("30000003006");
       expect(at("Denominación Receptor")).toBe("CLIENTE SRL");
       expect(at("Cód. Autorización")).toBe("70123456789012");
       expect(at("Imp. Neto Gravado Total")).toBe(1000);
